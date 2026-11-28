@@ -1,8 +1,8 @@
 # Pre-registrazione congiunta — ipotesi, metriche, soglie e disegno del confronto B0–B6 (ticket #20)
 
-**Stato: testo definitivo corretto dopo la revisione e dopo il pilota a utilità finte. Non ancora congelato.** Niente hash, niente commit: lo congela il coordinatore.
+**Stato: CONGELATO il 2026-11-28 dal coordinatore su decisione di Dennis.** SHA-256 in `00_preregistrazione_congiunta.sha256`; la data è quella del commit che lo introduce.
 - Vale solo se il commit precede ogni esecuzione di A1–A4 e B0–B6 sulle basi vere (§9).
-- DD-1…DD-7 sono chiuse; resta aperta la **DD-8** (risolutore di B2, §0.3).
+- DD-1…DD-8 sono chiuse (DD-8 (a) il 28/11; anche il vettore delle riserve sulla partizione di T\* e il secondo giro delle riserve morbide sono confermati da Dennis). I valori marcati "provvisorio" sono definitivi.
 - L'hash del seme segreto è nel §5.5; i valori del pilota sono nel §9.
 
 Scritto il 2026-11-28 dall'agente `scelta-sociale-computazionale`. Fonti:
@@ -50,7 +50,7 @@ Le scelte DD-1…DD-5 vengono dalla decisione 2: nel meccanismo entrano **tutti 
 - **T8.** T\* con i canoni d'annuncio si calcola con il codice della Base P, che ricalcola ISEE e netto con il canone d'annuncio [V, r. 357–359].
 - **T9.** Un lotto della classe "lotto edificabile" ha `gruppo_ambito = 'GFU'` [V, `lotti_v7.gpkg`]. La Base L lo classifica edificabile e qui resta nel bacino, ma va segnalato [L: da chiarire con una nuova versione della Base L, non qui].
 
-### 0.3 DA DECIDERE (Dennis) dopo il pilota: DD-8
+### 0.3 DD-8 — chiusa il 28/11 da Dennis: (a)
 **DD-8 — Risolutore di B2.**
 - Il problema: con le opzioni predefinite di HiGHS, a 40 × 8.000 il risolutore non trova **nessuna** soluzione ammissibile entro il limite, in 3 repliche su 3, e impiega 108–135 s di orologio. Il testo precedente diceva "migliore soluzione trovata", che in questo caso non esiste [V, `esperimenti/prereg_pilota/PILOTA.md` §1 e ambiguità 1].
 - Opzioni:

@@ -107,3 +107,6 @@ Sulle 17 domande della bozza (`esperimenti/prereg/BOZZA_preregistrazione_congiun
 
 ## 2026-11-28 — Decisioni di Dennis su DD-1…DD-7 della pre-registrazione congiunta
 Dennis: "procedi" sulle raccomandazioni: DD-1 (b) nel target solo gli studenti idonei DSU (17.714); DD-2 (a) 45 m² e sostenibilità degli studenti come tabella a parte; DD-3 (a) riserve proporzionali con minimo al 50% per le cinque categorie; DD-4 (a) studenti in B1 come ISEE 16.000 (non neutrale, dichiarato); DD-5 (a) 40 lotti × 8.000 nuclei con ripiego 20 × 4.000; DD-6 (a) d solo descrittivo, decide la soglia −0,05; DD-7 (a) 15 lotti considerati per tutti i metodi (modifica la decisione 7 per i metodi diversi da B6). κ_T base = 4,86. Seme segreto S estratto dal coordinatore, hash nel §5.5, S consegnato a Dennis.
+
+## 2026-11-28 — DD-8 e congelamento della pre-registrazione congiunta (#20)
+Dennis: "procedi". DD-8 (a): B2 risolve prima il rilassamento continuo, il programma intero solo se frazionario; istanza 40 × 8.000 con ripiego automatico a 20 × 4.000. Confermati anche il vettore delle riserve come partizione di T* (riserva C = 10,1%) e il secondo giro delle riserve morbide. Pre-registrazione congelata (`esperimenti/prereg/00_preregistrazione_congiunta.sha256`) prima di ogni esecuzione sulle basi vere.
