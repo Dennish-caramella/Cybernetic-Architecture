@@ -5,6 +5,7 @@ import os, sys, json, hashlib, zipfile, datetime as dt
 import numpy as np, pandas as pd, geopandas as gpd
 from scipy.stats import rankdata, spearmanr
 
+if not any(x.startswith("--max-memory") for x in sys.argv): sys.argv += ["--max-memory", "4G"]  # prima di importare r5py (registro)
 QUI = os.path.dirname(os.path.abspath(__file__))
 ESP = os.path.join(QUI, "..")
 CACHE = os.path.join(ESP, "_cache", "A2_accessibilita"); RAW = os.path.join(CACHE, "raw"); OUT = os.path.join(CACHE, "out")
@@ -102,7 +103,6 @@ def osm():
 
 _NET = []
 def rete():
-    if not any(x.startswith("--max-memory") for x in sys.argv): sys.argv += ["--max-memory", "4G"]  # memoria condivisa (registro)
     import r5py
     if not _NET:  # calendar.txt di ATM ha solo l'intestazione e R5 lo rifiuta: copia senza quel file (registro)
         atm = os.path.join(OUT, "gtfs_atm_senza_calendar.zip")
