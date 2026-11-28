@@ -1,0 +1,1 @@
+hash_contenuto f2d594fbf18f9287ebf8c71d7b99f8ebb529caa057ddffd8eb82eba2d037c0c1 {"A3-0": true, "A3-2": true, "A3-1": true, "A3-3": true, "A3-4": true, "I4": true, "I5": true, "T_star": null, "A3-6": true, "hash_contenuto": "f2d594fbf18f9287ebf8c71d7b99f8ebb529caa057ddffd8eb82eba2d037c0c1", "A3-5_test": true, "E5_base_E": "errore di taratura non misurato"}

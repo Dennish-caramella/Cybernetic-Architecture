@@ -73,23 +73,31 @@ def x1(r, regione="tarata", q="cstar_q50"):
 def smaa(X2, X4, rec, s_new, s_rec, rng, m=M, k=K, tie=True):
     """SMAA-2 a livello di nucleo su {1,2,4}: estrazione = (nucleo uniforme, w ~ Dirichlet(1,1,1)). Restituisce b (n,k),
     pesi centrali (n,3), conteggi da primo. tie=True: pari merito rotti a caso; False: per indice di lotto."""
-    n = len(X2); b = np.zeros((n, k)); wc = np.zeros((n, 3))
+    n = len(X2); b = np.zeros((n, k)); wc = np.zeros((n, 3)); kp = tenuti(X2, X4, rec, s_new, s_rec, k); X2, X4, rec = X2[kp], X4[kp], rec[kp]
     for s0 in range(0, m, 5000):
         c = min(5000, m - s0); i = rng.integers(len(s_new), size=c); w = rng.dirichlet(np.ones(3), c)
         U = w[:, :1] * np.where(rec[None], s_rec[i, None], s_new[i, None]) + w[:, 1:2] * X2[None] + w[:, 2:] * X4[None]
-        o = np.lexsort((rng.random((c, n)) if tie else np.broadcast_to(np.arange(n), (c, n)), -U), axis=-1)[:, :k]
+        o = kp[np.lexsort((rng.random(U.shape) if tie else np.broadcast_to(np.arange(len(kp)), U.shape), -U), axis=-1)[:, :k]]
         for r in range(k): b[:, r] += np.bincount(o[:, r], minlength=n)
         np.add.at(wc, o[:, 0], w)
     f = b[:, 0].copy()
     return b / m, np.divide(wc, f[:, None], out=np.full_like(wc, np.nan), where=f[:, None] > 0), f
 
 
+def tenuti(X2, X4, rec, s_new, s_rec, k=K):
+    """Lotti che possono stare nei primi k. Escluso chi ha >= k lotti che lo superano per ogni w > 0 e ogni nucleo: x2 e x4 non
+    peggiori, classe non peggiore (s_rec >= s_new per ogni nucleo, controllato), e x2 o x4 strettamente migliore. Esatto."""
+    assert (s_rec >= s_new).all()
+    d = ((X2[None] >= X2[:, None]) & (X4[None] >= X4[:, None]) & (rec[None] >= rec[:, None]) & ((X2[None] > X2[:, None]) | (X4[None] > X4[:, None]))).sum(1)
+    return np.where(d < k)[0]
+
+
 def confidenza(X2, X4, rec, s_new, s_rec, wc, rng):
-    i = rng.integers(len(s_new), size=M_CONF); x1m = np.where(rec[None], s_rec[i, None], s_new[i, None]); pc = np.full(len(X2), np.nan)
-    tie = rng.random((M_CONF, len(X2)))
-    for l in np.where(~np.isnan(wc[:, 0]))[0]:
-        U = wc[l, 0] * x1m + wc[l, 1] * X2[None] + wc[l, 2] * X4[None]
-        pc[l] = (np.lexsort((tie, -U), axis=-1)[:, 0] == l).mean()
+    kp = tenuti(X2, X4, rec, s_new, s_rec); i = rng.integers(len(s_new), size=M_CONF); pc = np.full(len(X2), np.nan)
+    x1m = np.where(rec[kp][None], s_rec[i, None], s_new[i, None])
+    for l in np.where(~np.isnan(wc[:, 0]))[0]:                                       # pari merito: quota 1/(n. lotti al massimo)
+        U = wc[l, 0] * x1m + wc[l, 1] * X2[kp][None] + wc[l, 2] * X4[kp][None]; mx = U.max(1, keepdims=True); j = np.searchsorted(kp, l)
+        pc[l] = ((U[:, j] == mx[:, 0]) / (U == mx).sum(1)).mean()
     return pc
 
 
@@ -201,14 +209,14 @@ def sobol(g, B, r, pool, S, nb=14, nboot=1000):
         sel = pr.index[pr.a10 >= .1][np.argsort(-pr.a10[pr.a10 >= .1].values)][:10]
         if not len(sel): continue
         rng = np.random.default_rng(np.random.SeedSequence([SEME_A1, 99, ci])); A, Bm = rng.random((N, 4)), rng.random((N, 4))
-        p = pool[c]; a, bb = sn[p], sr[p]
+        p = pool[c]; a, bb = sn[p], sr[p]; kp = tenuti(X2, X4, rec, a, bb)
 
         def f(Z):
             from scipy.stats import gamma
             G = gamma.ppf(Z[:, :3], 1); w = G / G.sum(1, keepdims=True); i = np.minimum((Z[:, 3] * len(a)).astype(int), len(a) - 1)
-            U = w[:, :1] * np.where(rec[None], bb[i, None], a[i, None]) + w[:, 1:2] * X2[None] + w[:, 2:] * X4[None]
-            o = np.lexsort((np.broadcast_to(np.arange(len(X2)), U.shape), -U), axis=-1)[:, :K]
-            Y = np.zeros(U.shape, bool); np.put_along_axis(Y, o, True, 1); return Y[:, sel].astype(float)
+            U = w[:, :1] * np.where(rec[kp][None], bb[i, None], a[i, None]) + w[:, 1:2] * X2[kp][None] + w[:, 2:] * X4[kp][None]
+            o = kp[np.lexsort((np.broadcast_to(np.arange(len(kp)), U.shape), -U), axis=-1)[:, :K]]
+            Y = np.zeros((len(Z), len(X2)), bool); np.put_along_axis(Y, o, True, 1); return Y[:, sel].astype(float)
         fA, fB = f(A), f(Bm); fAB = []
         for j in range(4): Z = A.copy(); Z[:, j] = Bm[:, j]; fAB.append(f(Z))
 
@@ -253,7 +261,7 @@ if __name__ == "__main__":
     c1.to_csv(os.path.join(TAB, "criteri_2_4.csv"), index=False, float_format="%.6f")
     nt.to_csv(os.path.join(TAB, "nil.csv"), index=False, float_format="%.6f")
     pv.to_csv(os.path.join(TAB, "percentile_per_bacino.csv"), index=False, float_format="%.6f")
-    S.to_csv(os.path.join(TAB, "smaa.csv.gz"), index=False, float_format="%.6f")
+    S.to_csv(os.path.join(TAB, "smaa.csv.gz"), index=False, float_format="%.6f", compression=dict(method="gzip", mtime=0))
     dom.to_csv(os.path.join(TAB, "dominanza_V_media.csv"), index=False)
     T = stabilita(S); T.to_csv(os.path.join(TAB, "stabilita.csv"), index=False, float_format="%.4f")
     E, C = etichette(S, T); E.to_csv(os.path.join(TAB, "etichette_lotti.csv"), index=False, float_format="%.4f")

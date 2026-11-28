@@ -1,0 +1,384 @@
+id,classe,zona,fascia,canone_omi_P,ripiego_P,canone_omi_E,nel_bacino,peso_capacita
+R00001,lotto da riusare,E5,E,10.4,False,11.8,True,1.0
+R00002,lotto da riusare,D25,D,12.0,False,13.7,True,6.0
+R00003,lotto da riusare,D25,D,12.0,False,13.7,True,2.0
+R00004,lotto da riusare,E8,E,8.75,False,9.9,True,139.0
+R00005,lotto da riusare,D21,D,12.75,False,15.0,True,1.0
+R00006,lotto da riusare,D40,D,12.25,False,14.5,True,19.0
+R00007,lotto da riusare,D21,D,12.75,False,15.0,False,0.0
+R00008,lotto da riusare,D32,D,10.65,False,11.8,False,0.0
+R00009,lotto da riusare,D21,D,12.75,False,15.0,True,10.0
+R00010,lotto da riusare,D32,D,10.65,False,11.8,True,1.0
+R00011,lotto da riusare,D21,D,12.75,False,15.0,True,2.0
+R00012,lotto da riusare,D32,D,10.65,False,11.8,True,2.0
+R00013,lotto da riusare,D21,D,12.75,False,15.0,True,2.0
+R00014,lotto da riusare,C17,C,17.25,False,18.5,True,9.0
+R00015,lotto da riusare,D21,D,12.75,False,15.0,False,0.0
+R00016,lotto da riusare,D24,D,14.25,False,16.0,False,0.0
+R00017,lotto da riusare,D21,D,12.75,False,15.0,True,1.0
+R00018,lotto da riusare,D24,D,14.25,False,16.0,True,3.0
+R00019,lotto da riusare,D32,D,10.65,False,11.8,True,4.0
+R00020,lotto da riusare,D32,D,10.65,False,11.8,False,0.0
+R00021,lotto da riusare,D32,D,10.65,False,11.8,True,1.0
+R00022,lotto da riusare,D31,D,12.4,False,14.5,True,44.0
+R00023,lotto da riusare,D32,D,10.65,False,11.8,True,1.0
+R00024,lotto da riusare,D31,D,12.4,False,14.5,True,3.0
+R00025,lotto da riusare,D31,D,12.4,False,14.5,True,11.0
+R00026,lotto da riusare,D32,D,10.65,False,11.8,True,1.0
+R00027,lotto da riusare,D21,D,12.75,False,15.0,True,1.0
+R00028,lotto da riusare,D31,D,12.4,False,14.5,False,0.0
+R00029,lotto da riusare,D32,D,10.65,False,11.8,True,5.0
+R00030,lotto da riusare,D32,D,10.65,False,11.8,True,2.0
+R00031,lotto da riusare,D32,D,10.65,False,11.8,True,8.0
+R00032,lotto da riusare,B17,B,22.0,False,26.4,True,1.0
+R00033,lotto da riusare,B21,B,18.5,False,22.0,False,0.0
+R00034,lotto da riusare,D32,D,10.65,False,11.8,True,9.0
+R00035,lotto da riusare,D32,D,10.65,False,11.8,True,125.0
+R00036,lotto da riusare,D32,D,10.65,False,11.8,True,94.0
+R00037,lotto da riusare,D32,D,10.65,False,11.8,True,8.0
+R00038,lotto da riusare,D32,D,10.65,False,11.8,True,11.0
+R00039,lotto da riusare,C18,C,17.45,False,19.9,True,8.0
+R00040,lotto da riusare,C16,C,15.75,False,18.0,True,45.0
+R00041,lotto da riusare,C16,C,15.75,False,18.0,False,0.0
+R00042,lotto da riusare,D31,D,12.4,False,14.5,True,11.0
+R00043,lotto da riusare,C16,C,15.75,False,18.0,True,37.0
+R00044,lotto da riusare,D18,D,12.9,False,15.0,True,13.0
+R00045,lotto da riusare,D31,D,12.4,False,14.5,True,35.0
+R00046,lotto da riusare,D32,D,10.65,False,11.8,True,25.0
+R00047,lotto da riusare,B21,B,18.5,False,22.0,True,18.0
+R00048,lotto da riusare,B16,B,25.25,False,28.5,False,0.0
+R00049,lotto da riusare,B17,B,22.0,False,26.4,True,2.0
+R00050,lotto da riusare,D33,D,12.8,False,14.6,True,7.0
+R00051,lotto da riusare,D32,D,10.65,False,11.8,True,2.0
+R00052,lotto da riusare,D33,D,12.8,False,14.6,False,0.0
+R00053,lotto da riusare,D31,D,12.4,False,14.5,True,5.0
+R00054,lotto da riusare,D36,D,11.6,False,14.0,True,50.0
+R00055,lotto da riusare,C16,C,15.75,False,18.0,True,6.0
+R00056,lotto da riusare,D31,D,12.4,False,14.5,True,1.0
+R00057,lotto da riusare,D31,D,12.4,False,14.5,False,0.0
+R00058,lotto da riusare,D36,D,11.6,False,14.0,True,4.0
+R00059,lotto da riusare,C15,C,16.25,False,19.0,True,31.0
+R00060,lotto da riusare,C15,C,16.25,False,19.0,True,44.0
+R00061,lotto da riusare,D33,D,12.8,False,14.6,True,7.0
+R00062,lotto da riusare,D36,D,11.6,False,14.0,True,3.0
+R00063,lotto da riusare,B18,B,25.25,False,29.0,True,2.0
+R00064,lotto da riusare,B16,B,25.25,False,28.5,True,7.0
+R00065,lotto da riusare,C12,C,19.75,False,23.5,False,0.0
+R00066,lotto da riusare,C15,C,16.25,False,19.0,False,0.0
+R00067,lotto da riusare,D33,D,12.8,False,14.6,True,3.0
+R00068,lotto da riusare,C15,C,16.25,False,19.0,True,2.0
+R00069,lotto da riusare,D33,D,12.8,False,14.6,False,0.0
+R00070,lotto da riusare,D33,D,12.8,False,14.6,False,0.0
+R00071,lotto da riusare,D36,D,11.6,False,14.0,False,0.0
+R00072,lotto da riusare,D33,D,12.8,False,14.6,True,1.0
+R00073,lotto da riusare,D18,D,12.9,False,15.0,True,13.0
+R00074,lotto da riusare,D36,D,11.6,False,14.0,True,1.0
+R00075,lotto da riusare,D33,D,12.8,False,14.6,True,26.0
+R00076,lotto da riusare,D33,D,12.8,False,14.6,True,1.0
+R00077,lotto da riusare,D18,D,12.9,False,15.0,True,1.0
+R00078,lotto da riusare,D33,D,12.8,False,14.6,True,3.0
+R00079,lotto da riusare,D36,D,11.6,False,14.0,True,1.0
+R00080,lotto da riusare,D36,D,11.6,False,14.0,False,0.0
+R00081,lotto da riusare,D33,D,12.8,False,14.6,True,5.0
+R00082,lotto da riusare,D33,D,12.8,False,14.6,True,5.0
+R00083,lotto da riusare,D36,D,11.6,False,14.0,True,10.0
+R00084,lotto da riusare,D36,D,11.6,False,14.0,True,1.0
+R00085,lotto da riusare,D36,D,11.6,False,14.0,False,0.0
+R00086,lotto da riusare,D36,D,11.6,False,14.0,False,0.0
+R00087,lotto da riusare,D36,D,11.6,False,14.0,True,19.0
+R00088,lotto da riusare,D36,D,11.6,False,14.0,True,1.0
+R00089,lotto da riusare,D36,D,11.6,False,14.0,True,2.0
+R00090,lotto da riusare,D36,D,11.6,False,14.0,True,42.0
+R00091,lotto da riusare,D36,D,11.6,False,14.0,True,21.0
+R00092,lotto da riusare,D18,D,12.9,False,15.0,True,40.0
+R00093,lotto da riusare,C12,C,19.75,False,23.5,False,0.0
+R00094,lotto da riusare,D36,D,11.6,False,14.0,False,0.0
+R00095,lotto da riusare,D20,D,12.7,False,14.9,False,0.0
+R00096,lotto da riusare,D20,D,12.7,False,14.9,True,4.0
+R00097,lotto da riusare,D20,D,12.7,False,14.9,True,1.0
+R00098,lotto da riusare,D36,D,11.6,False,14.0,True,1.0
+R00099,lotto da riusare,D35,D,11.35,False,13.7,True,2.0
+R00100,lotto da riusare,D35,D,11.35,False,13.7,False,0.0
+R00101,lotto da riusare,D35,D,11.35,False,13.7,True,2.0
+R00102,lotto da riusare,D36,D,11.6,False,14.0,True,20.0
+R00103,lotto da riusare,D36,D,11.6,False,14.0,True,4.0
+R00104,lotto da riusare,D36,D,11.6,False,14.0,False,0.0
+R00105,lotto da riusare,D35,D,11.35,False,13.7,True,150.0
+R00106,lotto da riusare,D18,D,12.9,False,15.0,True,2.0
+R00107,lotto da riusare,D35,D,11.35,False,13.7,True,15.0
+R00108,lotto da riusare,D35,D,11.35,False,13.7,False,0.0
+R00109,lotto da riusare,D16,D,13.0,False,15.0,True,1.0
+R00110,lotto da riusare,D35,D,11.35,False,13.7,True,11.0
+R00111,lotto da riusare,D16,D,13.0,False,15.0,True,10.0
+R00112,lotto da riusare,D35,D,11.35,False,13.7,True,1.0
+R00113,lotto da riusare,D35,D,11.35,False,13.7,False,0.0
+R00114,lotto da riusare,D16,D,13.0,False,15.0,True,25.0
+R00115,lotto da riusare,D16,D,13.0,False,15.0,True,178.0
+R00116,lotto da riusare,D35,D,11.35,False,13.7,True,2.0
+R00117,lotto da riusare,D36,D,11.6,False,14.0,True,1.0
+R00118,lotto da riusare,D16,D,13.0,False,15.0,True,6.0
+R00119,lotto da riusare,D36,D,11.6,False,14.0,True,6.0
+R00120,lotto da riusare,D16,D,13.0,False,15.0,True,10.0
+R00121,lotto da riusare,D16,D,13.0,False,15.0,True,2.0
+R00122,lotto da riusare,D16,D,13.0,False,15.0,True,14.0
+R00123,lotto da riusare,D35,D,11.35,False,13.7,True,1.0
+R00124,lotto da riusare,D35,D,11.35,False,13.7,True,6.0
+R00125,lotto da riusare,D18,D,12.9,False,15.0,False,0.0
+R00126,lotto da riusare,D12,D,13.75,False,15.5,True,1.0
+R00127,lotto da riusare,D18,D,12.9,False,15.0,True,72.0
+R00128,lotto da riusare,D35,D,11.35,False,13.7,True,2.0
+R00129,lotto da riusare,D35,D,11.35,False,13.7,False,0.0
+R00130,lotto da riusare,D35,D,11.35,False,13.7,True,2.0
+R00131,lotto da riusare,D35,D,11.35,False,13.7,True,2.0
+R00132,lotto da riusare,D18,D,12.9,False,15.0,True,103.0
+R00133,lotto da riusare,D37,D,13.45,False,14.9,True,63.0
+R00134,lotto da riusare,D16,D,13.0,False,15.0,True,20.0
+R00135,lotto da riusare,D12,D,13.75,False,15.5,False,0.0
+R00136,lotto da riusare,D38,D,12.5,False,14.0,True,10.0
+R00137,lotto da riusare,D13,D,14.45,False,16.9,False,0.0
+R00138,lotto da riusare,D38,D,12.5,False,14.0,True,10.0
+R00139,lotto da riusare,D37,D,13.45,False,14.9,True,9.0
+R00140,lotto da riusare,D35,D,11.35,False,13.7,True,3.0
+R00141,lotto da riusare,D35,D,11.35,False,13.7,True,26.0
+R00142,lotto da riusare,D13,D,14.45,False,16.9,False,0.0
+R00143,lotto da riusare,D35,D,11.35,False,13.7,True,2.0
+R00144,lotto da riusare,D35,D,11.35,False,13.7,True,2.0
+R00145,lotto da riusare,D37,D,13.45,False,14.9,True,35.0
+R00146,lotto da riusare,D37,D,13.45,False,14.9,True,37.0
+R00147,lotto da riusare,D13,D,14.45,False,16.9,True,56.0
+R00148,lotto da riusare,D13,D,14.45,False,16.9,False,0.0
+R00149,lotto da riusare,D13,D,14.45,False,16.9,True,9.0
+R00150,lotto da riusare,D13,D,14.45,False,16.9,True,6.0
+R00151,lotto da riusare,D13,D,14.45,False,16.9,True,107.0
+R00152,lotto da riusare,D37,D,13.45,False,14.9,False,0.0
+R00153,lotto da riusare,D35,D,11.35,False,13.7,True,5.0
+R00154,lotto da riusare,D37,D,13.45,False,14.9,True,26.0
+R00155,lotto da riusare,D38,D,12.5,False,14.0,False,0.0
+R00156,lotto da riusare,D37,D,13.45,False,14.9,True,2.0
+R00157,lotto da riusare,D10,D,13.35,False,15.7,False,0.0
+R00158,lotto da riusare,D35,D,11.35,False,13.7,False,0.0
+R00159,lotto da riusare,D35,D,11.35,False,13.7,True,1.0
+R00160,lotto da riusare,D35,D,11.35,False,13.7,True,2.0
+R00161,lotto da riusare,D13,D,14.45,False,16.9,True,701.0
+R00162,lotto da riusare,D37,D,13.45,False,14.9,True,2.0
+R00163,lotto da riusare,D37,D,13.45,False,14.9,False,0.0
+R00164,lotto da riusare,D10,D,13.35,False,15.7,True,1.0
+R00165,lotto da riusare,D38,D,12.5,False,14.0,True,2.0
+R00166,lotto da riusare,D13,D,14.45,False,16.9,True,1.0
+R00167,lotto da riusare,D10,D,13.35,False,15.7,True,15.0
+E00168,lotto edificabile,E5,E,10.4,False,11.8,True,215.0
+E00169,lotto edificabile,E5,E,10.4,False,11.8,True,35.0
+E00170,lotto edificabile,E5,E,10.4,False,11.8,False,407.0
+E00171,lotto edificabile,E5,E,10.4,False,11.8,True,17.0
+E00172,lotto edificabile,E6,E,12.0,False,14.0,True,166.0
+E00173,lotto edificabile,E5,E,10.4,False,11.8,True,46.0
+E00174,lotto edificabile,D39,D,17.5,True,14.0,True,290.0
+E00175,lotto edificabile,E6,E,12.0,False,14.0,True,118.0
+E00176,lotto edificabile,D39,D,17.5,True,14.0,True,55.0
+E00177,lotto edificabile,D39,D,17.5,True,14.0,True,57.0
+E00178,lotto edificabile,D39,D,17.5,True,14.0,True,350.0
+E00179,lotto edificabile,E5,E,10.4,False,11.8,True,35.0
+E00180,lotto edificabile,D39,D,17.5,True,14.0,True,318.0
+E00181,lotto edificabile,D39,D,17.5,True,14.0,True,197.0
+E00182,lotto edificabile,D39,D,17.5,True,14.0,True,77.0
+E00183,lotto edificabile,D25,D,12.0,False,13.7,True,27.0
+E00184,lotto edificabile,D39,D,17.5,True,14.0,True,18.0
+E00185,lotto edificabile,D39,D,17.5,True,14.0,True,114.0
+E00186,lotto edificabile,D25,D,12.0,False,13.7,True,54.0
+E00187,lotto edificabile,D39,D,17.5,True,14.0,True,224.0
+E00188,lotto edificabile,D39,D,17.5,True,14.0,True,84.0
+E00189,lotto edificabile,D25,D,12.0,False,13.7,True,412.0
+E00190,lotto edificabile,D40,D,12.25,False,14.5,True,110.0
+E00191,lotto edificabile,D40,D,12.25,False,14.5,True,38.0
+E00192,lotto edificabile,D25,D,12.0,False,13.7,True,212.0
+E00193,lotto edificabile,D28,D,13.5,False,15.5,True,65.0
+E00194,lotto edificabile,D25,D,12.0,False,13.7,True,735.0
+E00195,lotto edificabile,D25,D,12.0,False,13.7,True,314.0
+E00196,lotto edificabile,D28,D,13.5,False,15.5,True,139.0
+E00197,lotto edificabile,D40,D,12.25,False,14.5,True,23.0
+E00198,lotto edificabile,D28,D,13.5,False,15.5,True,109.0
+E00199,lotto edificabile,E6,E,12.0,False,14.0,True,88.0
+E00200,lotto edificabile,D28,D,13.5,False,15.5,True,102.0
+E00201,lotto edificabile,D40,D,12.25,False,14.5,True,47.0
+E00202,lotto edificabile,D28,D,13.5,False,15.5,True,360.0
+E00203,lotto edificabile,D28,D,13.5,False,15.5,True,449.0
+E00204,lotto edificabile,D40,D,12.25,False,14.5,True,112.0
+E00205,lotto edificabile,D21,D,12.75,False,15.0,True,59.0
+E00206,lotto edificabile,D21,D,12.75,False,15.0,True,83.0
+E00207,lotto edificabile,D40,D,12.25,False,14.5,True,18.0
+E00208,lotto edificabile,D25,D,12.0,False,13.7,True,25.0
+E00209,lotto edificabile,D40,D,12.25,False,14.5,True,148.0
+E00210,lotto edificabile,D40,D,12.25,False,14.5,True,69.0
+E00211,lotto edificabile,D40,D,12.25,False,14.5,True,18.0
+E00212,lotto edificabile,D40,D,12.25,False,14.5,True,54.0
+E00213,lotto edificabile,D40,D,12.25,False,14.5,True,29.0
+E00214,lotto edificabile,D40,D,12.25,False,14.5,True,347.0
+E00215,lotto edificabile,E8,E,8.75,False,9.9,True,83.0
+E00216,lotto edificabile,D21,D,12.75,False,15.0,True,131.0
+E00217,lotto edificabile,D21,D,12.75,False,15.0,True,118.0
+E00218,lotto edificabile,D21,D,12.75,False,15.0,True,13.0
+E00219,lotto edificabile,C17,C,17.25,False,18.5,True,57.0
+E00220,lotto edificabile,D24,D,14.25,False,16.0,True,114.0
+E00221,lotto edificabile,E8,E,8.75,False,9.9,True,32.0
+E00222,lotto edificabile,D21,D,12.75,False,15.0,True,26.0
+E00223,lotto edificabile,D32,D,10.65,False,11.8,True,64.0
+E00224,lotto edificabile,E8,E,8.75,False,9.9,True,24.0
+E00225,lotto edificabile,D21,D,12.75,False,15.0,True,97.0
+E00226,lotto edificabile,D21,D,12.75,False,15.0,True,97.0
+E00227,lotto edificabile,C17,C,17.25,False,18.5,True,67.0
+E00228,lotto edificabile,C17,C,17.25,False,18.5,True,24.0
+E00229,lotto edificabile,D21,D,12.75,False,15.0,True,69.0
+E00230,lotto edificabile,D24,D,14.25,False,16.0,True,67.0
+E00231,lotto edificabile,D21,D,12.75,False,15.0,True,18.0
+E00232,lotto edificabile,D24,D,14.25,False,16.0,True,17.0
+E00233,lotto edificabile,D21,D,12.75,False,15.0,True,32.0
+E00234,lotto edificabile,C13,C,34.0,True,28.0,True,207.0
+E00235,lotto edificabile,D31,D,12.4,False,14.5,True,92.0
+E00236,lotto edificabile,C13,C,34.0,True,28.0,True,64.0
+E00237,lotto edificabile,D31,D,12.4,False,14.5,True,33.0
+E00238,lotto edificabile,D21,D,12.75,False,15.0,True,68.0
+E00239,lotto edificabile,C16,C,15.75,False,18.0,True,40.0
+E00240,lotto edificabile,E7,E,8.2,False,9.9,True,38.0
+E00241,lotto edificabile,D31,D,12.4,False,14.5,True,130.0
+E00242,lotto edificabile,C18,C,17.45,False,19.9,True,273.0
+E00243,lotto edificabile,D32,D,10.65,False,11.8,True,58.0
+E00244,lotto edificabile,C16,C,15.75,False,18.0,True,124.0
+E00245,lotto edificabile,D32,D,10.65,False,11.8,True,95.0
+E00246,lotto edificabile,E7,E,8.2,False,9.9,True,254.0
+E00247,lotto edificabile,C18,C,17.45,False,19.9,True,39.0
+E00248,lotto edificabile,C16,C,15.75,False,18.0,True,626.0
+E00249,lotto edificabile,C16,C,15.75,False,18.0,True,25.0
+E00250,lotto edificabile,D32,D,10.65,False,11.8,True,406.0
+E00251,lotto edificabile,D21,D,12.75,False,15.0,True,62.0
+E00252,lotto edificabile,C18,C,17.45,False,19.9,True,335.0
+E00253,lotto edificabile,C16,C,15.75,False,18.0,True,367.0
+E00254,lotto edificabile,D31,D,12.4,False,14.5,True,57.0
+E00255,lotto edificabile,E7,E,8.2,False,9.9,True,22.0
+E00256,lotto edificabile,D32,D,10.65,False,11.8,True,561.0
+E00257,lotto edificabile,C16,C,15.75,False,18.0,True,763.0
+E00258,lotto edificabile,C16,C,15.75,False,18.0,True,301.0
+E00259,lotto edificabile,C16,C,15.75,False,18.0,True,858.0
+E00260,lotto edificabile,D32,D,10.65,False,11.8,True,81.0
+E00261,lotto edificabile,C16,C,15.75,False,18.0,True,543.0
+E00262,lotto edificabile,D21,D,12.75,False,15.0,True,32.0
+E00263,lotto edificabile,C16,C,15.75,False,18.0,True,802.0
+E00264,lotto edificabile,C16,C,15.75,False,18.0,True,286.0
+E00265,lotto edificabile,D20,D,12.7,False,14.9,True,70.0
+E00266,lotto edificabile,D36,D,11.6,False,14.0,True,49.0
+E00267,lotto edificabile,C16,C,15.75,False,18.0,True,18.0
+E00268,lotto edificabile,B17,B,22.0,False,26.4,True,16.0
+E00269,lotto edificabile,C16,C,15.75,False,18.0,True,20.0
+E00270,lotto edificabile,D36,D,11.6,False,14.0,True,94.0
+E00271,lotto edificabile,B18,B,25.25,False,29.0,True,13.0
+E00272,lotto edificabile,D20,D,12.7,False,14.9,True,13.0
+E00273,lotto edificabile,D36,D,11.6,False,14.0,True,75.0
+E00274,lotto edificabile,D20,D,12.7,False,14.9,True,150.0
+E00275,lotto edificabile,D33,D,12.8,False,14.6,True,41.0
+E00276,lotto edificabile,D33,D,12.8,False,14.6,True,29.0
+E00277,lotto edificabile,C12,C,19.75,False,23.5,True,44.0
+E00278,lotto edificabile,B19,B,23.0,False,27.0,True,408.0
+E00279,lotto edificabile,D20,D,12.7,False,14.9,True,73.0
+E00280,lotto edificabile,D33,D,12.8,False,14.6,True,16.0
+E00281,lotto edificabile,D33,D,12.8,False,14.6,True,29.0
+E00282,lotto edificabile,D18,D,12.9,False,15.0,True,61.0
+E00283,lotto edificabile,D33,D,12.8,False,14.6,True,97.0
+E00284,lotto edificabile,D33,D,12.8,False,14.6,True,135.0
+E00285,lotto edificabile,D20,D,12.7,False,14.9,True,352.0
+E00286,lotto edificabile,D33,D,12.8,False,14.6,True,22.0
+E00287,lotto edificabile,D20,D,12.7,False,14.9,True,44.0
+E00288,lotto edificabile,D33,D,12.8,False,14.6,True,18.0
+E00289,lotto edificabile,D20,D,12.7,False,14.9,True,582.0
+E00290,lotto edificabile,D20,D,12.7,False,14.9,True,53.0
+E00291,lotto edificabile,D33,D,12.8,False,14.6,True,109.0
+E00292,lotto edificabile,D33,D,12.8,False,14.6,True,62.0
+E00293,lotto edificabile,D20,D,12.7,False,14.9,True,88.0
+E00294,lotto edificabile,D18,D,12.9,False,15.0,True,210.0
+E00295,lotto edificabile,D20,D,12.7,False,14.9,True,546.0
+E00296,lotto edificabile,D20,D,12.7,False,14.9,True,30.0
+E00297,lotto edificabile,D18,D,12.9,False,15.0,True,64.0
+E00298,lotto edificabile,D20,D,12.7,False,14.9,True,392.0
+E00299,lotto edificabile,D18,D,12.9,False,15.0,True,114.0
+E00300,lotto edificabile,D33,D,12.8,False,14.6,True,109.0
+E00301,lotto edificabile,D36,D,11.6,False,14.0,True,129.0
+E00302,lotto edificabile,D35,D,11.35,False,13.7,True,14.0
+E00303,lotto edificabile,D36,D,11.6,False,14.0,True,45.0
+E00304,lotto edificabile,D34,D,13.0,False,15.0,True,37.0
+E00305,lotto edificabile,D34,D,13.0,False,15.0,True,309.0
+E00306,lotto edificabile,D34,D,13.0,False,15.0,True,260.0
+E00307,lotto edificabile,D35,D,11.35,False,13.7,True,135.0
+E00308,lotto edificabile,D35,D,11.35,False,13.7,True,133.0
+E00309,lotto edificabile,D36,D,11.6,False,14.0,True,41.0
+E00310,lotto edificabile,D35,D,11.35,False,13.7,True,19.0
+E00311,lotto edificabile,D16,D,13.0,False,15.0,True,151.0
+E00312,lotto edificabile,D12,D,13.75,False,15.5,True,104.0
+E00313,lotto edificabile,D35,D,11.35,False,13.7,True,44.0
+E00314,lotto edificabile,D12,D,13.75,False,15.5,True,239.0
+E00315,lotto edificabile,D35,D,11.35,False,13.7,True,17.0
+E00316,lotto edificabile,D16,D,13.0,False,15.0,True,436.0
+E00317,lotto edificabile,D16,D,13.0,False,15.0,True,239.0
+E00318,lotto edificabile,D16,D,13.0,False,15.0,True,23.0
+E00319,lotto edificabile,D16,D,13.0,False,15.0,True,507.0
+E00320,lotto edificabile,D16,D,13.0,False,15.0,True,20.0
+E00321,lotto edificabile,D35,D,11.35,False,13.7,True,24.0
+E00322,lotto edificabile,D37,D,13.45,False,14.9,True,33.0
+E00323,lotto edificabile,D35,D,11.35,False,13.7,True,80.0
+E00324,lotto edificabile,D18,D,12.9,False,15.0,True,178.0
+E00325,lotto edificabile,D16,D,13.0,False,15.0,True,36.0
+E00326,lotto edificabile,D37,D,13.45,False,14.9,True,24.0
+E00327,lotto edificabile,D12,D,13.75,False,15.5,True,15.0
+E00328,lotto edificabile,D18,D,12.9,False,15.0,True,74.0
+E00329,lotto edificabile,D10,D,13.35,False,15.7,True,52.0
+E00330,lotto edificabile,D35,D,11.35,False,13.7,True,81.0
+E00331,lotto edificabile,D38,D,12.5,False,14.0,True,27.0
+E00332,lotto edificabile,D13,D,14.45,False,16.9,True,17.0
+E00333,lotto edificabile,D10,D,13.35,False,15.7,True,26.0
+E00334,lotto edificabile,D35,D,11.35,False,13.7,True,166.0
+E00335,lotto edificabile,D38,D,12.5,False,14.0,True,388.0
+E00336,lotto edificabile,D10,D,13.35,False,15.7,True,42.0
+E00337,lotto edificabile,D35,D,11.35,False,13.7,True,74.0
+E00338,lotto edificabile,D13,D,14.45,False,16.9,True,511.0
+E00339,lotto edificabile,D37,D,13.45,False,14.9,True,18.0
+E00340,lotto edificabile,D37,D,13.45,False,14.9,True,60.0
+E00341,lotto edificabile,D35,D,11.35,False,13.7,True,147.0
+E00342,lotto edificabile,D37,D,13.45,False,14.9,True,61.0
+E00343,lotto edificabile,D13,D,14.45,False,16.9,True,52.0
+E00344,lotto edificabile,D35,D,11.35,False,13.7,True,48.0
+E00345,lotto edificabile,D38,D,12.5,False,14.0,True,37.0
+E00346,lotto edificabile,D37,D,13.45,False,14.9,True,75.0
+E00347,lotto edificabile,D35,D,11.35,False,13.7,True,37.0
+E00348,lotto edificabile,D13,D,14.45,False,16.9,True,99.0
+E00349,lotto edificabile,D13,D,14.45,False,16.9,True,126.0
+E00350,lotto edificabile,D38,D,12.5,False,14.0,True,137.0
+E00351,lotto edificabile,D37,D,13.45,False,14.9,True,24.0
+E00352,lotto edificabile,D13,D,14.45,False,16.9,True,59.0
+E00353,lotto edificabile,D38,D,12.5,False,14.0,True,81.0
+E00354,lotto edificabile,D13,D,14.45,False,16.9,True,50.0
+E00355,lotto edificabile,D38,D,12.5,False,14.0,True,47.0
+E00356,lotto edificabile,D38,D,12.5,False,14.0,True,28.0
+E00357,lotto edificabile,D38,D,12.5,False,14.0,True,91.0
+E00358,lotto edificabile,D35,D,11.35,False,13.7,True,92.0
+E00359,lotto edificabile,D38,D,12.5,False,14.0,True,17.0
+E00360,lotto edificabile,D35,D,11.35,False,13.7,True,72.0
+E00361,lotto edificabile,D38,D,12.5,False,14.0,True,455.0
+E00362,lotto edificabile,D38,D,12.5,False,14.0,True,78.0
+E00363,lotto edificabile,D13,D,14.45,False,16.9,True,85.0
+E00364,lotto edificabile,D38,D,12.5,False,14.0,True,31.0
+E00365,lotto edificabile,D38,D,12.5,False,14.0,True,327.0
+E00366,lotto edificabile,D38,D,12.5,False,14.0,True,593.0
+E00367,lotto edificabile,D10,D,13.35,False,15.7,True,20.0
+E00368,lotto edificabile,D37,D,13.45,False,14.9,True,135.0
+E00369,lotto edificabile,D38,D,12.5,False,14.0,True,470.0
+E00370,lotto edificabile,D38,D,12.5,False,14.0,True,489.0
+E00371,lotto edificabile,D38,D,12.5,False,14.0,True,557.0
+E00372,lotto edificabile,D13,D,14.45,False,16.9,True,121.0
+E00373,lotto edificabile,D38,D,12.5,False,14.0,True,615.0
+E00374,lotto edificabile,D13,D,14.45,False,16.9,True,599.0
+E00375,lotto edificabile,D38,D,12.5,False,14.0,True,378.0
+E00376,lotto edificabile,D13,D,14.45,False,16.9,True,429.0
+E00377,lotto edificabile,D13,D,14.45,False,16.9,True,513.0
+E00378,lotto edificabile,D13,D,14.45,False,16.9,True,442.0
+E00379,lotto edificabile,D13,D,14.45,False,16.9,True,92.0
+E00380,lotto edificabile,D38,D,12.5,False,14.0,True,36.0
+E00381,lotto edificabile,D10,D,13.35,False,15.7,True,13.0
+E00382,lotto edificabile,D13,D,14.45,False,16.9,True,16.0
+E00383,lotto edificabile,D10,D,13.35,False,15.7,True,76.0

@@ -1,0 +1,273 @@
+2026-11-28T20:03:43Z
+principale famiglie con figli minorenni
+principale anziani soli
+principale giovani soli e nuovi arrivati
+principale studenti fuori sede
+principale giovani coppie
+principale nessuna categoria
+principale tutti
+F1_con_E00170 famiglie con figli minorenni
+F1_con_E00170 anziani soli
+F1_con_E00170 giovani soli e nuovi arrivati
+F1_con_E00170 studenti fuori sede
+F1_con_E00170 giovani coppie
+F1_con_E00170 nessuna categoria
+F1_con_E00170 tutti
+F2_con_riuso_cap0 famiglie con figli minorenni
+F2_con_riuso_cap0 anziani soli
+F2_con_riuso_cap0 giovani soli e nuovi arrivati
+F2_con_riuso_cap0 studenti fuori sede
+F2_con_riuso_cap0 giovani coppie
+F2_con_riuso_cap0 nessuna categoria
+F2_con_riuso_cap0 tutti
+F3_senza_AdP famiglie con figli minorenni
+F3_senza_AdP anziani soli
+F3_senza_AdP giovani soli e nuovi arrivati
+F3_senza_AdP studenti fuori sede
+F3_senza_AdP giovani coppie
+F3_senza_AdP nessuna categoria
+F3_senza_AdP tutti
+F4_senza_riuso famiglie con figli minorenni
+F4_senza_riuso anziani soli
+F4_senza_riuso giovani soli e nuovi arrivati
+F4_senza_riuso studenti fuori sede
+F4_senza_riuso giovani coppie
+F4_senza_riuso nessuna categoria
+F4_senza_riuso tutti
+F5_con_GFU famiglie con figli minorenni
+F5_con_GFU anziani soli
+F5_con_GFU giovani soli e nuovi arrivati
+F5_con_GFU studenti fuori sede
+F5_con_GFU giovani coppie
+F5_con_GFU nessuna categoria
+F5_con_GFU tutti
+F6_senza_E00205 famiglie con figli minorenni
+F6_senza_E00205 anziani soli
+F6_senza_E00205 giovani soli e nuovi arrivati
+F6_senza_E00205 studenti fuori sede
+F6_senza_E00205 giovani coppie
+F6_senza_E00205 nessuna categoria
+F6_senza_E00205 tutti
+N1_minmax famiglie con figli minorenni
+N1_minmax anziani soli
+N1_minmax giovani soli e nuovi arrivati
+N1_minmax studenti fuori sede
+N1_minmax giovani coppie
+N1_minmax nessuna categoria
+N1_minmax tutti
+D1_densita_costo famiglie con figli minorenni
+D1_densita_costo anziani soli
+D1_densita_costo giovani soli e nuovi arrivati
+D1_densita_costo studenti fuori sede
+D1_densita_costo giovani coppie
+D1_densita_costo nessuna categoria
+D1_densita_costo tutti
+P1_con_arrivi famiglie con figli minorenni
+P1_con_arrivi anziani soli
+P1_con_arrivi giovani soli e nuovi arrivati
+P1_con_arrivi studenti fuori sede
+P1_con_arrivi giovani coppie
+P1_con_arrivi nessuna categoria
+P1_con_arrivi tutti
+T1_target famiglie con figli minorenni
+T1_target anziani soli
+T1_target giovani soli e nuovi arrivati
+T1_target studenti fuori sede
+T1_target giovani coppie
+T1_target nessuna categoria
+T1_target tutti
+C_cubo famiglie con figli minorenni
+C_cubo anziani soli
+C_cubo giovani soli e nuovi arrivati
+C_cubo studenti fuori sede
+C_cubo giovani coppie
+C_cubo nessuna categoria
+C_cubo tutti
+C_bandi_deserti famiglie con figli minorenni
+C_bandi_deserti anziani soli
+C_bandi_deserti giovani soli e nuovi arrivati
+C_bandi_deserti studenti fuori sede
+C_bandi_deserti giovani coppie
+C_bandi_deserti nessuna categoria
+C_bandi_deserti tutti
+C_tarata_q05 famiglie con figli minorenni
+C_tarata_q05 anziani soli
+C_tarata_q05 giovani soli e nuovi arrivati
+C_tarata_q05 studenti fuori sede
+C_tarata_q05 giovani coppie
+C_tarata_q05 nessuna categoria
+C_tarata_q05 tutti
+C_tarata_q95 famiglie con figli minorenni
+C_tarata_q95 anziani soli
+C_tarata_q95 giovani soli e nuovi arrivati
+C_tarata_q95 studenti fuori sede
+C_tarata_q95 giovani coppie
+C_tarata_q95 nessuna categoria
+C_tarata_q95 tutti
+V_media famiglie con figli minorenni
+V_media anziani soli
+V_media giovani soli e nuovi arrivati
+V_media studenti fuori sede
+V_media giovani coppie
+V_media nessuna categoria
+V_media tutti
+sobol famiglie con figli minorenni
+sobol anziani soli
+sobol giovani soli e nuovi arrivati
+sobol studenti fuori sede
+sobol giovani coppie
+sobol nessuna categoria
+sobol tutti
+/home/user/cybernetic-architecture/esperimenti/A1_multicriterio/run.py:242: Pandas4Warning: Starting with pandas version 4.0 all arguments of max will be keyword-only.
+  p = p[p.max(1) >= .1].sort_values("tutti", ascending=False)
+
+real	3m36.754s
+user	3m26.168s
+sys	0m5.420s
+2026-11-28T20:07:20Z
+principale famiglie con figli minorenni
+principale anziani soli
+principale giovani soli e nuovi arrivati
+principale studenti fuori sede
+principale giovani coppie
+principale nessuna categoria
+principale tutti
+F1_con_E00170 famiglie con figli minorenni
+F1_con_E00170 anziani soli
+F1_con_E00170 giovani soli e nuovi arrivati
+F1_con_E00170 studenti fuori sede
+F1_con_E00170 giovani coppie
+F1_con_E00170 nessuna categoria
+F1_con_E00170 tutti
+F2_con_riuso_cap0 famiglie con figli minorenni
+F2_con_riuso_cap0 anziani soli
+F2_con_riuso_cap0 giovani soli e nuovi arrivati
+F2_con_riuso_cap0 studenti fuori sede
+F2_con_riuso_cap0 giovani coppie
+F2_con_riuso_cap0 nessuna categoria
+F2_con_riuso_cap0 tutti
+F3_senza_AdP famiglie con figli minorenni
+F3_senza_AdP anziani soli
+F3_senza_AdP giovani soli e nuovi arrivati
+F3_senza_AdP studenti fuori sede
+F3_senza_AdP giovani coppie
+F3_senza_AdP nessuna categoria
+F3_senza_AdP tutti
+F4_senza_riuso famiglie con figli minorenni
+F4_senza_riuso anziani soli
+F4_senza_riuso giovani soli e nuovi arrivati
+F4_senza_riuso studenti fuori sede
+F4_senza_riuso giovani coppie
+F4_senza_riuso nessuna categoria
+F4_senza_riuso tutti
+F5_con_GFU famiglie con figli minorenni
+F5_con_GFU anziani soli
+F5_con_GFU giovani soli e nuovi arrivati
+F5_con_GFU studenti fuori sede
+F5_con_GFU giovani coppie
+F5_con_GFU nessuna categoria
+F5_con_GFU tutti
+F6_senza_E00205 famiglie con figli minorenni
+F6_senza_E00205 anziani soli
+F6_senza_E00205 giovani soli e nuovi arrivati
+F6_senza_E00205 studenti fuori sede
+F6_senza_E00205 giovani coppie
+F6_senza_E00205 nessuna categoria
+F6_senza_E00205 tutti
+N1_minmax famiglie con figli minorenni
+N1_minmax anziani soli
+N1_minmax giovani soli e nuovi arrivati
+N1_minmax studenti fuori sede
+N1_minmax giovani coppie
+N1_minmax nessuna categoria
+N1_minmax tutti
+D1_densita_costo famiglie con figli minorenni
+D1_densita_costo anziani soli
+D1_densita_costo giovani soli e nuovi arrivati
+D1_densita_costo studenti fuori sede
+D1_densita_costo giovani coppie
+D1_densita_costo nessuna categoria
+D1_densita_costo tutti
+P1_con_arrivi famiglie con figli minorenni
+P1_con_arrivi anziani soli
+P1_con_arrivi giovani soli e nuovi arrivati
+P1_con_arrivi studenti fuori sede
+P1_con_arrivi giovani coppie
+P1_con_arrivi nessuna categoria
+P1_con_arrivi tutti
+T1_target famiglie con figli minorenni
+T1_target anziani soli
+T1_target giovani soli e nuovi arrivati
+T1_target studenti fuori sede
+T1_target giovani coppie
+T1_target nessuna categoria
+T1_target tutti
+C_cubo famiglie con figli minorenni
+C_cubo anziani soli
+C_cubo giovani soli e nuovi arrivati
+C_cubo studenti fuori sede
+C_cubo giovani coppie
+C_cubo nessuna categoria
+C_cubo tutti
+C_bandi_deserti famiglie con figli minorenni
+C_bandi_deserti anziani soli
+C_bandi_deserti giovani soli e nuovi arrivati
+C_bandi_deserti studenti fuori sede
+C_bandi_deserti giovani coppie
+C_bandi_deserti nessuna categoria
+C_bandi_deserti tutti
+C_tarata_q05 famiglie con figli minorenni
+C_tarata_q05 anziani soli
+C_tarata_q05 giovani soli e nuovi arrivati
+C_tarata_q05 studenti fuori sede
+C_tarata_q05 giovani coppie
+C_tarata_q05 nessuna categoria
+C_tarata_q05 tutti
+C_tarata_q95 famiglie con figli minorenni
+C_tarata_q95 anziani soli
+C_tarata_q95 giovani soli e nuovi arrivati
+C_tarata_q95 studenti fuori sede
+C_tarata_q95 giovani coppie
+C_tarata_q95 nessuna categoria
+C_tarata_q95 tutti
+V_media famiglie con figli minorenni
+V_media anziani soli
+V_media giovani soli e nuovi arrivati
+V_media studenti fuori sede
+V_media giovani coppie
+V_media nessuna categoria
+V_media tutti
+sobol famiglie con figli minorenni
+sobol anziani soli
+sobol giovani soli e nuovi arrivati
+sobol studenti fuori sede
+sobol giovani coppie
+sobol nessuna categoria
+sobol tutti
+/home/user/cybernetic-architecture/esperimenti/A1_multicriterio/run.py:242: Pandas4Warning: Starting with pandas version 4.0 all arguments of max will be keyword-only.
+  p = p[p.max(1) >= .1].sort_values("tutti", ascending=False)
+
+real	3m32.815s
+user	3m27.337s
+sys	0m4.505s
+2026-11-28T20:10:52Z
+principale famiglie con figli minorenni
+principale anziani soli
+principale giovani soli e nuovi arrivati
+principale studenti fuori sede
+principale giovani coppie
+principale nessuna categoria
+principale tutti
+principale famiglie con figli minorenni
+principale anziani soli
+principale giovani soli e nuovi arrivati
+principale studenti fuori sede
+principale giovani coppie
+principale nessuna categoria
+principale tutti
+{'2121-2122': {'max_abs_delta_a10': 0.005489999999999995, 'max_abs_delta_b1': 0.00291000000000001}, '2121-2123': {'max_abs_delta_a10': 0.0031899999999999984, 'max_abs_delta_b1': 0.0038600000000000023}, '2122-2123': {'max_abs_delta_a10': 0.00601999999999997, 'max_abs_delta_b1': 0.0042200000000000015}, 'soglia': 0.011, 'passa': True}
+
+real	0m16.624s
+user	0m15.625s
+sys	0m1.263s
+2026-11-28T20:11:09Z

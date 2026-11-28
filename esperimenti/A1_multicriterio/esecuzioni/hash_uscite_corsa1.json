@@ -1,0 +1,9 @@
+{
+ "criteri_2_4.csv": "2923903bd9a59a195730d802c2e29d0329ffaf4aabaf027734c674d7c3a0cc05",
+ "nil.csv": "a231ec6b1fe61ec471981d07ca7f87ca04e0c67da3f140ac64a2ffcd173caae9",
+ "percentile_per_bacino.csv": "5c08b0820e17d296be1765241e60a4310f2b0131fd9b4ec1e8834f8581d0a755",
+ "smaa.csv.gz": "252b83c1112f5ee792088e648fc14c85ece03435dd0cd355cfeed4afbc9a17cd",
+ "dominanza_V_media.csv": "8f94b8258b428fdb55d222578eb525bcc63490ca44feb170a668894f0faa5bf0",
+ "stabilita.csv": "ce69f7e65678078a944d3d16bcbee34b78323d92f22588060fe39f9ca5a76097",
+ "sobol.csv": "68a71c6eca267a061a891c5404ce1547119dcf34d31a832beb6d3a113b6159d8"
+}

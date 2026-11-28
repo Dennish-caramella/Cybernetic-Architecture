@@ -1,0 +1,2 @@
+A3 (ticket #23): `pip install -r ../L_lotti_v7/requirements.txt`, `python test_a3.py`, poi `python run.py` (importa senza modificarlo il motore della Base E v2, verifica gli hash, esegue due volte e i test --reali, scrive tabelle/ ed esito_criteri.json; circa 10 minuti, seme 4519 della Base E).
+Pre-registrazione in esecuzioni/00_preregistrazione.txt (commit 02443ee), registro in esecuzioni/registro.txt; report in REPORT.md.

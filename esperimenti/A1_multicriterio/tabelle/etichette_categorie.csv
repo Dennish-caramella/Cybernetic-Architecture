@@ -1,0 +1,8 @@
+categoria,spearman_min,jaccard_min,etichetta,filtro_peggiore
+anziani soli,0.6446,0.0000,sensibile ai filtri,F4_senza_riuso
+famiglie con figli minorenni,0.6449,0.0000,sensibile ai filtri,F4_senza_riuso
+giovani coppie,0.6445,0.0000,sensibile ai filtri,F4_senza_riuso
+giovani soli e nuovi arrivati,0.6448,0.0000,sensibile ai filtri,F4_senza_riuso
+nessuna categoria,0.6448,0.0000,sensibile ai filtri,F4_senza_riuso
+studenti fuori sede,0.6425,0.0000,sensibile ai filtri,F4_senza_riuso
+tutti,0.6446,0.0000,sensibile ai filtri,F4_senza_riuso

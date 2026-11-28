@@ -1,0 +1,88 @@
+{
+ "A3-0": true,
+ "A3-2": {
+  "passa": true,
+  "n_Theta_star": 18982,
+  "n_Theta_star_cal": 10912,
+  "n_Theta_rov_star": 9419
+ },
+ "A3-1": {
+  "passa": true,
+  "scarto_max": 0.0
+ },
+ "A3-3": {
+  "righe_f": 138180,
+  "righe_r": 138180,
+  "solo_un_lato": 0,
+  "cstar": {
+   "scarto_max": 0.0,
+   "nan_discordi": 0,
+   "passa": true
+  },
+  "quota": {
+   "scarto_max": 0.0,
+   "nan_discordi": 0,
+   "passa": true
+  },
+  "dL": {
+   "scarto_max": 0.0,
+   "nan_discordi": 0,
+   "passa": true
+  },
+  "VRA": {
+   "scarto_max": 0.0,
+   "nan_discordi": 0,
+   "passa": true
+  },
+  "Lstar": {
+   "scarto_max": 0.0,
+   "nan_discordi": 0,
+   "passa": true
+  },
+  "Lmkt": {
+   "scarto_max": 0.0,
+   "nan_discordi": 0,
+   "passa": true
+  },
+  "passa": true,
+  "a_prodotto": {
+   "scarto_max": 0.0,
+   "passa": true
+  }
+ },
+ "A3-4": {
+  "passa": true,
+  "ripiego_P": 13
+ },
+ "I4": true,
+ "I5": true,
+ "T_star": {
+  "non_studenti": 154092,
+  "studenti": 17714
+ },
+ "A3-6": {
+  "hash_1": "f2d594fbf18f9287ebf8c71d7b99f8ebb529caa057ddffd8eb82eba2d037c0c1",
+  "hash_2": "f2d594fbf18f9287ebf8c71d7b99f8ebb529caa057ddffd8eb82eba2d037c0c1",
+  "passa": true
+ },
+ "hash_contenuto": "f2d594fbf18f9287ebf8c71d7b99f8ebb529caa057ddffd8eb82eba2d037c0c1",
+ "A3-5_test": {
+  "passa": true,
+  "uscita": [
+   "OK  quote: soglie 50/200/500",
+   "OK  quote pesata",
+   "OK  ordine ces ≤ ds0,5 ≤ ds0,8 ≤ acq (centrale)",
+   "OK  c* ces scende con T (centrale)",
+   "OK  I1 383 lotti, id unici, 345 nel bacino (215 + 130)",
+   "OK  I1 E00170 fuori dal bacino",
+   "OK  I2 q05 ≤ q50 ≤ q95",
+   "OK  I3 c* ces uguale per variante, T, regione (tutti i lotti e FAR)",
+   "OK  I6 canoni > 0, nessun mancante, ripiego in 13 lotti",
+   "OK  I7 nessuna colonna di fattibilità",
+   "OK  I8 quote in [0,1]",
+   "OK  I8 quote non crescenti q05→q95"
+  ],
+  "errore": ""
+ },
+ "E5_base_E": "errore di taratura non misurato"
+}

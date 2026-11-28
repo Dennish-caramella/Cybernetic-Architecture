@@ -1,0 +1,2 @@
+A1 multicriterio (ticket #21), PRIMO TEMPO in attesa di A2: criteri 2 e 4, superficie dei NIL, SMAA parziale {1,2,4} per categoria. Regole in `esecuzioni/00_preregistrazione.txt`, passi in `esecuzioni/registro.txt`.
+Da zero: `python3 -I verifica_p.py && python3 -I run.py && python3 -I run.py --semi-extra && python3 -I test_a1.py` (seme 2121; `test_a1.py` vuole due corse di `run.py` con gli hash in `esecuzioni/hash_uscite_corsa{1,2}.json`).

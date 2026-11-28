@@ -1,0 +1,45 @@
+gruppo,n,regione,regime,quantile,lotti,quota_pesata,quota_non_pesata
+idonei DSU,17714,bandi deserti,ces,q05,nuovo,0.6639,0.6639
+idonei DSU,17714,bandi deserti,ces,q05,R1 recupero,1.0,1.0
+idonei DSU,17714,bandi deserti,ces,q50,nuovo,0.3282,0.3282
+idonei DSU,17714,bandi deserti,ces,q50,R1 recupero,0.6639,0.6639
+idonei DSU,17714,bandi deserti,ces,q95,nuovo,0.0,0.0
+idonei DSU,17714,bandi deserti,ces,q95,R1 recupero,0.0,0.0
+idonei DSU,17714,cubo,ces,q05,nuovo,1.0,1.0
+idonei DSU,17714,cubo,ces,q05,R1 recupero,1.0,1.0
+idonei DSU,17714,cubo,ces,q50,nuovo,0.6639,0.6639
+idonei DSU,17714,cubo,ces,q50,R1 recupero,1.0,1.0
+idonei DSU,17714,cubo,ces,q95,nuovo,0.0,0.0
+idonei DSU,17714,cubo,ces,q95,R1 recupero,0.0,0.0
+idonei DSU,17714,tarata,ces,q05,nuovo,1.0,1.0
+idonei DSU,17714,tarata,ces,q05,R1 recupero,1.0,1.0
+idonei DSU,17714,tarata,ces,q50,nuovo,1.0,1.0
+idonei DSU,17714,tarata,ces,q50,R1 recupero,1.0,1.0
+idonei DSU,17714,tarata,ces,q95,nuovo,0.3282,0.3282
+idonei DSU,17714,tarata,ces,q95,R1 recupero,0.3282,0.3282
+idonei DSU,17714,-,dev_P,-,nuovo,0.4612,0.5153
+idonei DSU,17714,-,dev_P,-,R1 recupero,0.5418,0.6001
+idonei DSU,17714,-,dev_E,-,nuovo,0.2376,0.2756
+idonei DSU,17714,-,dev_E,-,R1 recupero,0.2692,0.3192
+non idonei,41286,bandi deserti,ces,q05,nuovo,0.832,0.832
+non idonei,41286,bandi deserti,ces,q05,R1 recupero,0.9778,0.9778
+non idonei,41286,bandi deserti,ces,q50,nuovo,0.6128,0.6128
+non idonei,41286,bandi deserti,ces,q50,R1 recupero,0.7556,0.7556
+non idonei,41286,bandi deserti,ces,q95,nuovo,0.2696,0.2696
+non idonei,41286,bandi deserti,ces,q95,R1 recupero,0.2881,0.2881
+non idonei,41286,cubo,ces,q05,nuovo,0.9784,0.9784
+non idonei,41286,cubo,ces,q05,R1 recupero,0.9979,0.9979
+non idonei,41286,cubo,ces,q50,nuovo,0.7863,0.7863
+non idonei,41286,cubo,ces,q50,R1 recupero,0.8984,0.8984
+non idonei,41286,cubo,ces,q95,nuovo,0.3419,0.3419
+non idonei,41286,cubo,ces,q95,R1 recupero,0.3826,0.3826
+non idonei,41286,tarata,ces,q05,nuovo,0.9856,0.9856
+non idonei,41286,tarata,ces,q05,R1 recupero,0.9989,0.9989
+non idonei,41286,tarata,ces,q50,nuovo,0.8902,0.8902
+non idonei,41286,tarata,ces,q50,R1 recupero,0.9593,0.9593
+non idonei,41286,tarata,ces,q95,nuovo,0.6905,0.6905
+non idonei,41286,tarata,ces,q95,R1 recupero,0.6949,0.6949
+non idonei,41286,-,dev_P,-,nuovo,0.6697,0.6985
+non idonei,41286,-,dev_P,-,R1 recupero,0.718,0.7455
+non idonei,41286,-,dev_E,-,nuovo,0.5355,0.5621
+non idonei,41286,-,dev_E,-,R1 recupero,0.552,0.5862
