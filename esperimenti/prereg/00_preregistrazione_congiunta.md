@@ -1,6 +1,9 @@
 # Pre-registrazione congiunta — ipotesi, metriche, soglie e disegno del confronto B0–B6 (ticket #20)
 
-**Stato: testo definitivo corretto dopo la revisione. Non ancora congelato.** Niente hash, niente commit: lo congela il coordinatore. Vale solo se il commit precede ogni esecuzione di A1–A4 e B0–B6, piloti compresi (§9). Prima del congelamento vanno chiuse DD-1…DD-7 e inseriti i due valori del §9 (hash del seme segreto; distorsione di $\hat\gamma$ a γ = 0 misurata nel pilota).
+**Stato: testo definitivo corretto dopo la revisione e dopo il pilota a utilità finte. Non ancora congelato.** Niente hash, niente commit: lo congela il coordinatore.
+- Vale solo se il commit precede ogni esecuzione di A1–A4 e B0–B6 sulle basi vere (§9).
+- DD-1…DD-7 sono chiuse; resta aperta la **DD-8** (risolutore di B2, §0.3).
+- L'hash del seme segreto è nel §5.5; i valori del pilota sono nel §9.
 
 Scritto il 2026-11-28 dall'agente `scelta-sociale-computazionale`. Fonti:
 - la bozza `BOZZA_preregistrazione_congiunta.md`, che resta com'è;
@@ -46,6 +49,17 @@ Le scelte DD-1…DD-5 vengono dalla decisione 2: nel meccanismo entrano **tutti 
 - **T7.** B0 = assegnazione casuale che ignora le preferenze (CONFRONTO §3, riga I [V]).
 - **T8.** T\* con i canoni d'annuncio si calcola con il codice della Base P, che ricalcola ISEE e netto con il canone d'annuncio [V, r. 357–359].
 - **T9.** Un lotto della classe "lotto edificabile" ha `gruppo_ambito = 'GFU'` [V, `lotti_v7.gpkg`]. La Base L lo classifica edificabile e qui resta nel bacino, ma va segnalato [L: da chiarire con una nuova versione della Base L, non qui].
+
+### 0.3 DA DECIDERE (Dennis) dopo il pilota: DD-8
+**DD-8 — Risolutore di B2.**
+- Il problema: con le opzioni predefinite di HiGHS, a 40 × 8.000 il risolutore non trova **nessuna** soluzione ammissibile entro il limite, in 3 repliche su 3, e impiega 108–135 s di orologio. Il testo precedente diceva "migliore soluzione trovata", che in questo caso non esiste [V, `esperimenti/prereg_pilota/PILOTA.md` §1 e ambiguità 1].
+- Opzioni:
+  - **(a)** prima si risolve il rilassamento continuo; se la soluzione è intera la si usa, altrimenti si passa al problema intero. Nel pilota il rilassamento è risultato intero in 6 istanze su 6; B2 costa circa 10 h sulla campagna a 40 × 8.000;
+  - **(b)** problema intero con presolve spento: ottimo in circa 5 s per replica, 18,5 h sulla campagna;
+  - **(c)** testo com'è: B2 sfora il budget e scatta il ripiego a 20 × 4.000 per tutti.
+- **Raccomandazione: (a).** Motivi: è la più veloce; il valore dell'ottimo non cambia (stesso programma); e quando il rilassamento non è intero si torna al problema intero con le regole del §5.1.
+- Limite: l'interezza del rilassamento non è garantita, perché la riserva C si sovrappone alle categorie [I, pilota]. Con il vettore delle riserve del §5.7 (partizione, senza sovrapposizioni) la struttura migliora, ma non ho dimostrato l'unimodularità totale.
+- Il testo usa (a) come **provvisorio**, con il ripiego automatico del §5.4.
 
 ---
 
@@ -110,7 +124,7 @@ La distorsione di $\hat\gamma$ a γ = 0 si misura nel pilota con utilità finte 
 3. la stessa cosa sui **lotti da riusare** (D3: il costo dipende solo da nuovo o recupero);
 4. quota di assegnati con ISEE ≤ 10k, B6 con riserva C − B6 senza riserva C: $H_0:\ \le-0{,}02$ rifiutata (celle "senza riserva C", §5.6).
 
-Previsione [I]: la 1 passa per costruzione. La 2 probabilmente non passa: sulla popolazione, la quota della banda C con $c\le B$ è 0,34 a 130 €/m² (nuovo) e 0,785 a 111 €/m² (recupero) [V, revisione]. Sarebbe un risultato: la decompressione richiede un contributo esterno al canone. Si riporta anche la quota della capacità andata agli studenti, che spiazzano la banda C.
+Previsione [I]: la 1 è probabile ma non è garantita per costruzione. Con il vettore delle riserve del §5.7, i nuclei della banda C che hanno una categoria entrano dai posti della categoria, e la riserva C copre solo la banda C senza categoria. La 2 probabilmente non passa: sulla popolazione, la quota della banda C con $c\le B$ è 0,34 a 130 €/m² (nuovo) e 0,785 a 111 €/m² (recupero) [V, revisione]. Sarebbe un risultato: la decompressione richiede un contributo esterno al canone. Si riporta anche la quota della capacità andata agli studenti, che spiazzano la banda C.
 
 **H-S — scrematura (secondaria).** Nessun braccio "operatore" (decisione 10). Due condizioni:
 - $H_0:\ \mathbb E[S_{\mathrm{cr}}(B6)-S_{\mathrm{cr}}(B0)]\ge0{,}05$ rifiutata;
@@ -316,7 +330,9 @@ L'utilità è standardizzata sugli $L$ lotti. Insieme delle deviazioni $\mathcal
 3. scambiare i primi due;
 4. solo in B6: nel feedback rifiutare tutto tranne il lotto preferito.
 
-Campione: 20 nuclei per replica, scelti dal flusso [6], su 100 repliche della cella G2 base. B0 ignora le preferenze: $G=0$ per costruzione, non si calcola. Procedura: §5.2.
+Campione: 20 nuclei per replica, scelti dal flusso [6], su 100 repliche della cella G2 base. Procedura: §5.2.
+
+Una deviazione si esegue per una variante solo se cambia almeno un input che la variante usa (regola degli hash del §5.4). Altrimenti $G_i=0$ per costruzione e si registra "non applicabile". Esempi: B0 ignora le preferenze; per B1 e B5 il raddoppio dei pesi dichiarati non cambia le liste, che vengono dall'autovalutazione [I, pilota ambiguità 4].
 
 ### 3.7 Esclusi
 $$e_c(\mu)=\frac{|\{i\in T^*_c:\ i\notin A_\mu\}|}{|T^*_c|}\ (\downarrow),\qquad X_c=\frac{e_c}{e}\ (\to1,\ \text{si riporta}),\qquad V(\mu)=1-\frac{\sum_\ell|\mu^{-1}(\ell)|}{\sum_\ell q_\ell}\ (\downarrow)$$
@@ -326,17 +342,28 @@ dove $e$ è il tasso di esclusione su tutto T\*.
 $a_{\mathrm{sys}}=\Pr[\mu(i)\in K_i]$ in B6; $a_{\mathrm{plac}}$ è lo stesso in B6-placebo (nota 09, M7 [V]). La differenza si legge solo insieme a $I_{\mathrm{exc}}$ (D10).
 
 ### 3.9 Influenza eccedente e stima di γ
-Per il nucleo $i$:
-- $C_i$ = insieme dei lotti considerati;
-- "ottenibile" = la priorità di $i$ su quel lotto supera la soglia d'ingresso finale per il tipo di posto di $i$, oppure il lotto ha posti vuoti [I: approssimazione];
-- $\ell^\star_i$ = il lotto ottenibile di $C_i$ con la massima utilità vera.
+**Su chi si calcola** (ambiguità 11): tutti gli $N$ nuclei dell'istanza, non solo T\*. È una metrica del meccanismo, non del target.
 
-L'**occasione** è l'evento $\Omega_i=\{\ell^\star_i\notin K_i\}$. Allora:
-$$I_{\mathrm{exc}}=\Pr[\mu(i)\in K_i\wedge\Omega_i],\qquad \hat\gamma=\Pr[\mu(i)\in K_i\mid\Omega_i],\qquad \hat\gamma^{\mathrm{exc}}(\gamma)=\hat\gamma(\gamma)-\hat\gamma(0)$$
-Le due quantità vengono dalla stessa replica, la seconda dalla corsa con γ = 0.
+**Definizioni, per il nucleo $i$ e per una corsa data:**
+- $C_i$ = insieme dei lotti considerati.
+- **Tipi di posto** a cui $i$ ha diritto: la riserva della propria categoria, la riserva C se è della banda C, i posti aperti.
+- **Ottenibile** (ambiguità 12): il lotto $\ell$ è ottenibile da $i$ se, per almeno uno di questi tipi, la priorità di $i$ supera la soglia d'ingresso finale di quel tipo su $\ell$ in quella corsa. Un tipo che a fine corsa ha posti vuoti non ha soglia: chi ha diritto entra [I: approssimazione].
+- $\ell^\star_i$ = il lotto ottenibile di $C_i$ con la massima utilità vera. Per gli omofili l'utilità vera usa la quota con $i$ aggiunto sulla composizione finale della corsa (§3.0, D8), non $U$ prima dell'esito (ambiguità 16).
+- **Occasione:** $\Omega_i=\{\ell^\star_i\ \text{esiste}\ \wedge\ \ell^\star_i\notin K_i\}$. Chi non ha nessun lotto ottenibile in $C_i$ non è in $\Omega$. Nel pilota sono circa l'88% dei nuclei, e in $\Omega$ ne resta circa il 5–7% [V, pilota a utilità finte].
 
-Correzione per la forma A, in cui la spinta porta in testa $k^\star_i$ = il migliore dei proposti **secondo l'autovalutazione del nucleo** (G6):
-$$\tilde\gamma=\frac{\hat\gamma^{\mathrm{exc}}(\gamma)}{\big(1-\hat\gamma(0)\big)\,\hat p_{\mathrm{ott}}},\qquad \hat p_{\mathrm{ott}}=\Pr[k^\star_i\ \text{ottenibile}\mid\Omega_i,\ \mu(i)\notin K_i\ \text{a}\ \gamma=0]$$
+**Regola per $\Omega$ nella corsa con spinta** (ambiguità 9): $\Omega_i$, "ottenibile" e $\ell^\star_i$ si calcolano **con le soglie della corsa che si misura**. Nella corsa con γ si ricalcolano con le soglie di quella corsa.
+- Motivo: nell'uso vero (una corsa di B6 senza spinta nota, o F2) esiste solo la corsa misurata; non c'è una corsa a γ = 0 da cui prendere le soglie. La metrica va validata nella forma in cui si userà.
+- **Dichiarazione.** Questa regola è stata fissata **dopo** un pilota a utilità finte (`esperimenti/prereg_pilota/PILOTA.md` §2), prima di qualsiasi dato vero. In quel pilota la regola alternativa, con $\Omega$ fissato dalla corsa a γ = 0, **non passava mai** ($\tilde\gamma\approx0{,}15$ e $0{,}40$ per γ = 0,1 e 0,3); la regola scelta passava. Va letto così: la scelta conosce l'esito del pilota sulle utilità finte, non sulle vere.
+
+**Stimatori: rapporto delle medie sulle repliche** (ambiguità 10). Per la corsa con spinta γ e la replica $r$ siano:
+- $a_r(\gamma)=\#\{i:\mu(i)\in K_i\wedge\Omega_i\}$ e $o_r(\gamma)=\#\{i:\Omega_i\}$, nella corsa γ;
+- $b_r=\#\{i:\Omega_i,\ \mu(i)\notin K_i,\ k^\star_i\ \text{ottenibile}\}$ e $o'_r=\#\{i:\Omega_i,\ \mu(i)\notin K_i\}$, nella corsa γ = 0.
+
+Allora:
+$$\hat\gamma(\gamma)=\frac{\overline{a(\gamma)}}{\overline{o(\gamma)}},\qquad \hat p_{\mathrm{ott}}=\frac{\bar b}{\bar o'},\qquad \hat\gamma^{\mathrm{exc}}(\gamma)=\hat\gamma(\gamma)-\hat\gamma(0),\qquad \tilde\gamma=\frac{\hat\gamma^{\mathrm{exc}}(\gamma)}{\big(1-\hat\gamma(0)\big)\,\hat p_{\mathrm{ott}}}$$
+Le barre sono medie sulle repliche. Le corse γ e γ = 0 usano le stesse repliche e gli stessi numeri casuali (§5.5). Il bootstrap del §4.1 ricampiona le repliche e ricalcola i rapporti. Nessuna replica viene esclusa, quindi niente rapporti indefiniti per replica.
+
+$k^\star_i$ = il migliore dei proposti **secondo l'autovalutazione del nucleo** (G6). $I_{\mathrm{exc}}$ si riporta come $\overline{a}/N$.
 
 ### 3.10 Scrematura (↓)
 $$S_{\mathrm{cr}}(\mu)=\tfrac12\sum_b\Big|\frac{n^A_b}{|A_\mu\setminus\mathrm{stud}|}-\frac{n^{T^*}_b}{|T^*\setminus\mathrm{stud}|}\Big|$$
@@ -434,11 +461,12 @@ Riportata senza test: $\bar G_{B6}-\bar G_{B5}$ rispetto a 0,05 deviazioni stand
   3. i posti rimasti, compresi quelli riservati non occupati, vanno a tutti gli altri in ordine di lotteria.
 
   Le riserve sono **morbide**: un posto riservato senza candidati diventa aperto (non è una "quota rigida", CONTEXT). Ogni nucleo occupa un solo posto. Una categoria che usa prima il proprio posto lascia libera la riserva C per altri. Variante del multiverso: prima i posti aperti, poi quelli riservati.
+- **Riserve morbide nei metodi a passaggio unico** (B3-R, B4-R; ambiguità 7) [H]. Durante il passaggio i posti riservati restano chiusi a chi non ne ha diritto. Finito il passaggio, **un secondo giro**: i nuclei ancora senza lotto, in ordine di lotteria, possono occupare i posti riservati rimasti vuoti come posti aperti, con le stesse regole del metodo (in B3 il residuo sceglie per utilità dichiarata; in B4 si segue la lista e vale il veto). Così $V$ misura il veto e non i posti riservati rimasti chiusi.
 
 **B0, lotteria (T7).** In ordine di lotteria, ogni nucleo riceve un lotto con posti liberi estratto in modo uniforme (flusso interno del metodo), finché c'è capacità. Nessuna riserva.
 
 **B1, graduatoria.**
-- Punteggio = $[(16.000-\mathrm{ISEE})/16.000\times4]+2$ (ISBAR, nota 05 §0 [V]), esteso senza troncamento sopra 16k [H], più 10 punti per ciascuna condizione: anziano solo ≥ 65; nucleo con minori; monogenitore [H].
+- Punteggio = $[(16.000-\mathrm{ISEE})/16.000\times4]+2$ (ISBAR, nota 05 §0 [V]), esteso senza troncamento sopra 16k [H], più 10 punti per ciascuna condizione: anziano solo ≥ 65; nucleo con minori; monogenitore [H]. "Monogenitore" = `tip` ∈ {3, 4} della Base P (monogenitore con figli; monogenitore con figli e convivente) [V, `run.py` r. 25].
 - Studenti: DD-4.
 - In ordine di punteggio (spareggio con la lotteria), ogni nucleo prende il primo lotto della propria lista con un posto libero.
 - Nessuna riserva.
@@ -448,7 +476,13 @@ $$\max\sum_{i,\ell}\hat u_{i\ell}x_{i\ell}-M\!\!\sum_{\ell,\,g\in\{c\}\cup\{C\}}
 - $\hat u_{i\ell}=\bar w\cdot\tilde x_{i\ell}$, dove $\bar w$ = Independent Markets sui pesi dichiarati dell'istanza (§5.7) e $\tilde x_{i\ell}$ è calcolato dai dati amministrativi.
 - $M=10\max\hat u$: le riserve sono vincoli morbidi, che si riempiono quando è possibile.
 - Si riempie tutta la capacità se ci sono abbastanza nuclei. Nessun rifiuto.
-- Risolutore HiGHS (`scipy.optimize.milp`), gap relativo ≤ 0,001, limite di 60 s per replica; se il limite scatta, si usa la migliore soluzione trovata e si registra il gap [H].
+- **Risolutore [DD-8 (a), provvisorio]**:
+  1. si risolve il rilassamento continuo ($0\le x\le1$) con HiGHS di `scipy` (`scipy.optimize.linprog`, metodo `highs`);
+  2. se tutti gli $x$ distano meno di $10^{-9}$ da 0 o da 1, si arrotondano e la soluzione si usa;
+  3. altrimenti si risolve il programma intero con `scipy.optimize.milp` (HiGHS, opzioni predefinite, gap relativo ≤ 0,001).
+- **Limite: 60 s di orologio per replica**, misurati dall'esterno attorno ai passi 1–3. Se il limite scatta con una soluzione intera ammissibile, si usa la migliore e si registra il gap.
+- Se una replica **non dà nessuna soluzione ammissibile entro i 60 s**, scatta il ripiego automatico del §5.4.
+- Si registrano versione di `scipy` e di HiGHS e lo stato del passo (rilassamento intero, programma intero, ripiego).
 
 **B3, cluster per somiglianza** (D12 a).
 - Clustering a k-medie sui pesi dichiarati con $k=L$ (inizializzazione k-means++, 100 iterazioni, flusso interno).
@@ -464,7 +498,9 @@ $$\max\sum_{i,\ell}\hat u_{i\ell}x_{i\ell}-M\!\!\sum_{\ell,\,g\in\{c\}\cup\{C\}}
 - Il veto lo decide il simulatore:
   - un omofilo vieta se, con l'ingresso, la quota della propria categoria nel lotto scende sotto 0,5;
   - gli altri vietano se la distanza $\ell_1$ tra i pesi dichiarati supera il 75° percentile delle distanze tra coppie del bacino dell'istanza [H; sensibilità al 90° e al 95°].
-- Al posto del "fallimento" si registra il **tasso di deviazione individualmente stabile**: la quota di nuclei per cui esiste un lotto più in alto nella propria lista, con un posto ammissibile libero, dove nessun membro porrebbe il veto.
+- Dopo il passaggio c'è il secondo giro sui posti riservati vuoti (regola comune sopra).
+- Si registra, **solo come descrittiva**, il tasso di deviazione individualmente stabile: la quota, **sugli $N$ nuclei dell'istanza**, di quelli per cui a fine procedura esiste un lotto più in alto nella propria lista, con un posto ammissibile libero, dove nessun membro porrebbe il veto (ambiguità 8).
+- Questa misura è quasi degenere: in un passaggio unico i membri aumentano, quindi un veto per distanza non può cadere. Può cadere solo quello degli omofili. Nel pilota valeva 0 in 6 istanze su 6 [V, utilità finte]. Non entra in nessun test.
 
 **B5, accettazione differita con riserve.** Propongono i nuclei, seguendo le liste. Ogni lotto usa la funzione di scelta comune, con le priorità del §3.0.
 
@@ -472,13 +508,14 @@ $$\max\sum_{i,\ell}\hat u_{i\ell}x_{i\ell}-M\!\!\sum_{\ell,\,g\in\{c\}\cup\{C\}}
 - Giro 1: A4 propone $K_i^{(1)}$ dai segnali; il simulatore risponde accetto/rifiuto per ogni proposta; B6 aggiorna i pesi personali.
 - Giro 2: stessa cosa con i pesi aggiornati.
 - Proposta finale: $K_i=K_i^{(3)}$ = proposta di A4 con i pesi dopo il giro 2.
+- $K^{(2)}$ e $K^{(3)}$ **possono ripetere** lotti già proposti (ambiguità 15) [H]: A4 propone i migliori K con i pesi del momento, senza escludere quelli già visti. Un lotto già rifiutato può quindi tornare se i pesi lo rimettono in testa.
 - Aggiornamento: per ogni coppia (accettato $a$, rifiutato $b$) del giro, $w\leftarrow w+0{,}1\,\big(1-\sigma(w\cdot(\tilde x_a-\tilde x_b))\big)(\tilde x_a-\tilde x_b)$, poi i valori negativi si portano a 0 e si rinormalizza. Se nel giro sono tutti accettati o tutti rifiutati, nessun aggiornamento.
 - Risposta del simulatore: accetto con probabilità $\sigma\big(5\,(z_{i\ell}-\mathrm{med}_{\ell'\in\mathcal L}z_{i\ell'})\big)$, dove $z$ = utilità vera standardizzata **sugli $L$ lotti dell'istanza** [H].
 - Infine: lista dal simulatore (§5.3) e accettazione differita come in B5.
 
 **B6-placebo.** Identico a B6, ma con $K^{(1)},K^{(2)},K^{(3)}$ = K lotti casuali (flusso [5]).
 
-**Corse per H-K4a.** B6 nelle celle G2 base con spinta di forma A (γ ∈ {0,1; 0,3}) e di forma B (δ ∈ {0,5; 1}), R = 200.
+**Corse per H-K4a.** B6 nella cella G2 base con spinta di forma A (γ ∈ {0,1; 0,3}) e di forma B (δ ∈ {0,5; 1}), **R = 500** (§9: con R = 200 la potenza non basta). La corsa a γ = δ = 0 è la cella principale G2 base.
 
 Se il tempo stringe si taglia prima B4, mai B0, B2 o B5 (CONFRONTO §4.4 [V]).
 
@@ -518,6 +555,7 @@ Se il tempo stringe si taglia prima B4, mai B0, B2 o B5 (CONFRONTO §4.4 [V]).
    - La cecità è parziale: B0 e B4 si riconoscono dall'esito [I].
 7. **Limite residuo** [I]. Con il seme segreto, G2 e G3 non si possono più ricalcolare dal repo. Il simulatore però legge i veri da un percorso che un agente potrebbe cercare: la separazione resta **procedurale**. La riesecuzione pulita rileva un uso dei veri solo se l'esito cambia senza di essi.
 8. **A4** (D11) si sviluppa e si testa solo sui 50 lotti sintetici della Base P con il seme pubblico 20261122, mai sulle istanze del confronto né con $S$.
+9. **Pilota fuori portata.** Il preparatore, gli agenti dei metodi (B0–B6) e chi sviluppa A4 **non leggono** `esperimenti/prereg_pilota/`. Contiene implementazioni di prova dei metodi e tempi che orienterebbero le scelte d'implementazione. I valori che servono stanno nel §9 di questo file. Il controllo è quello del punto 6 (b).
 
 ### 5.3 Modello di comportamento dei nuclei (decisione 7; G4; DD-7) [H]
 **Autovalutazione:** $\hat u_{i\ell}=z_{i\ell}+\varepsilon_{i\ell}$, con $z$ = utilità vera standardizzata sugli $L$ lotti e $\varepsilon\sim\mathcal N(0;\sigma_{\mathrm{self}}^2)$, $\sigma_{\mathrm{self}}=0{,}3$. Il rumore viene dal flusso segreto [3]: un'estrazione per nucleo, lotto e replica, uguale in tutti i metodi.
@@ -530,7 +568,7 @@ In tutti i casi 15 lotti. La ricerca propria in B6 rispetta il CONFRONTO, che la
 
 **Lista inviata:** i primi $k_{\max}=10$ di $C_i$ per $\hat u$.
 
-**Spinta di forma A** (γ): con probabilità γ il nucleo mette in testa alla lista $k^\star_i$, il migliore dei proposti secondo $\hat u$, se non lo è già.
+**Spinta di forma A** (γ): con probabilità γ il nucleo mette in testa alla lista $k^\star_i$, il migliore dei proposti secondo $\hat u$, se non lo è già. Se $k^\star_i$ non era tra i 10 della lista, lo si inserisce in testa e si toglie l'ultimo, così la lista resta di 10 (ambiguità 13). L'estrazione è descritta al §5.5.
 
 **Spinta di forma B** (δ): ai lotti proposti si aggiunge +δ all'autovalutazione $\hat u$ prima di ordinare.
 
@@ -539,14 +577,21 @@ In tutti i casi 15 lotti. La ricerca propria in B6 rispetta il CONFRONTO, che la
 ### 5.4 Istanza e capacità (DD-5; D5; D6; M7; D12 i)
 - Provvisorio [DD-5 (a)]: $L=40$ lotti estratti senza reinserimento dai 345 (flusso [0]); $N=8.000$ nuclei estratti senza reinserimento dal bacino (flusso [1]).
 - Attesi: $|T^*_{\mathrm{ist}}|\approx4.006$ e $Q\approx824$, circa 21 alloggi per lotto in media [V, calcolo].
+- **Capacità totale:** $Q=\max\big(L,\ \mathrm{round}(|T^*_{\mathrm{ist}}|/\kappa_T)\big)$. Il massimo serve solo alle istanze piccole dei test (§4.5 punto 4, dove altrimenti $Q<L$) (ambiguità 5).
 - **Capacità per lotto, in quest'ordine:** (1) un posto a ogni lotto; (2) i $Q-L$ posti restanti si distribuiscono in proporzione a `cap_far1` (edificabili) o `cap_recupero` (da riusare) con il metodo dei resti maggiori (Hamilton). La distribuzione dei $q_\ell$ si riporta per ogni cella.
-- **Riserve per lotto:** quote del §5.7 × $q_\ell$, rese intere con Hamilton. Le categorie piccole avranno spesso 0 posti riservati: è un limite.
+- **Riserve per lotto:** il vettore delle quote del §5.7 (sette voci che sommano a 1, posti aperti compresi) × $q_\ell$, reso intero con Hamilton sulle sette voci. Le categorie piccole avranno spesso 0 posti riservati: è un limite.
 - **Celle FAR** (D6): FAR 0,5 e 2 cambiano sia i pesi relativi sia il totale, con $\kappa_T(\mathrm{FAR})$ dalla tabella §2.4 (9,0 e 2,53 per DD-1 (b)).
 - **Soglia del rango:** −0,05 vale 2 posizioni su 40 e 1 posizione su 20 (M7).
 - **Prova dei tempi** (prima del commit, con utilità finte): ogni metodo su 3 repliche della cella principale G2 base.
-  - Budget: **72 ore di calcolo per metodo** sull'intera campagna (circa 13.000 repliche, quindi circa 20 s per replica) [H, parametro di risorsa].
-  - Un metodo rifà una cella di sensibilità solo se la cella cambia il suo input.
-  - Se un metodo sfora: (1) $L=20$, $N=4.000$ **per tutti**; (2) celle di sensibilità a R = 100, tranne quelle di reddito; (3) se sfora ancora B4, B4 si taglia con deviazione registrata. B2 non si taglia: vale il suo limite di 60 s per replica.
+  - **Budget: 72 ore di calcolo per agente** sull'intera campagna (ambiguità 3) [H, parametro di risorsa]. Un agente somma tutte le sue varianti: B3 = B3-R + B3-0; B4 = B4-R + B4-0; B6 = B6 + B6-placebo + corse con spinta.
+  - **Conto delle esecuzioni, ricostruibile** (ambiguità 4):
+    - una variante rifà una cella (o una deviazione) **se e solo se** almeno uno dei file che usa ha un hash diverso da quello della cella principale con la stessa popolazione e lo stesso generatore. I file sono quelli dell'istanza pubblica e le risposte del simulatore che la variante richiede. Altrimenti si riusa l'esito già calcolato, con lo stesso hash;
+    - prima dell'avvio dei metodi il preparatore pubblica `conto_esecuzioni.csv` (variante × cella × deviazione, con R e una colonna 0/1 "cambia input") e la somma per agente;
+    - stima del pilota [I]: da 9.200 (B0) a 22.600 (B6) esecuzioni per variante, deviazioni comprese.
+  - **Ripiego automatico**, in quest'ordine:
+    1. se la stima "tempo mediano per replica × esecuzioni" di un agente supera 72 h, **oppure** se B2 su una replica qualunque non dà una soluzione ammissibile entro 60 s di orologio (§5.1), si passa a $L=20$, $N=4.000$ **per tutti i metodi**. Gli esiti già sigillati a 40 × 8.000 non si aprono e non si valutano;
+    2. se un agente sfora ancora: celle di sensibilità a R = 100, tranne quelle di reddito e le corse di H-K4a;
+    3. se sfora ancora B4: B4 si taglia, con deviazione registrata. B2, B0 e B5 non si tagliano mai.
   - Mai un'istanza diversa per un solo metodo.
 
 ### 5.5 Repliche e semi
@@ -559,6 +604,11 @@ In tutti i casi 15 lotti. La ricerca propria in B6 rispetta il CONFRONTO, che la
   - [5] K del placebo;
   - [6] nuclei delle deviazioni.
 - **Seme segreto $S$** (G5): `generatori(..., seme=S)`. Flusso [3] = `SeedSequence([S, r]).spawn(3)`: (a) rumore di G2 sui lotti reali; (b) autovalutazione; (c) risposte del feedback e spinte.
+  - **Ordine delle estrazioni nel flusso (c)** (ambiguità 14). Con un generatore `default_rng` per replica e nuclei in ordine di indice dell'istanza:
+    1. giro 1 del feedback: un'uniforme per coppia (nucleo, posizione 1…K nella proposta);
+    2. giro 2: stessa cosa;
+    3. spinta: **un'uniforme per nucleo**, estratta **sempre**, anche quando γ = 0 o la corsa non ha spinta. La spinta di forma A si applica se l'uniforme è minore di γ. La forma B non usa numeri casuali.
+  - Così le corse con γ diversi, B6 e B6-placebo usano gli stessi numeri e restano appaiate.
   - **SHA-256 della scrittura decimale di $S$: `d26e5d68f14f4d9bc6a6d2ffad007cdc3bdd1aa42803316ab01fe5841da6d9af`** (estratto dal coordinatore il 28/11 con `secrets.randbits(128)`; $S$ conservato fuori dal repo e consegnato a Dennis).
 - Casualità interna dei metodi: `SeedSequence([20261128, r, k])`, con k: 0–6 = B0–B6; 7 = B6-placebo; 8 = B3-0; 9 = B4-0.
 - Popolazione: Base P con il suo seme 20261122 e lo scenario della cella.
@@ -579,7 +629,7 @@ In tutti i casi 15 lotti. La ricerca propria in B6 rispetta il CONFRONTO, che la
 - **pesi comuni:** media aritmetica; mediana per coordinata normalizzata;
 - **lotti:** senza AdP (36 lotti: 27 edificabili e 9 da riusare [V]); senza lotti da riusare; con le GFU come scenario "non validato";
 - **G3:** `S01` e `S03`;
-- **H-K4a:** γ ∈ {0,1; 0,3}, δ ∈ {0,5; 1} (solo B6, G2 base).
+- **H-K4a (R = 500, §9):** γ ∈ {0,1; 0,3}, δ ∈ {0,5; 1} (solo B6, G2 base).
 
 Si riporta la distribuzione degli esiti sulla griglia, non il punto migliore (nota 08 D6 [V]).
 
@@ -603,8 +653,20 @@ I risultati attesi di 1–3 li ho riprodotti in sessione con un'implementazione 
 **Catalogo dei criteri:** fisso a 5 nel confronto. Per i cicli futuri e per F2: approvazione con Method of Equal Shares [V, definizione da nota 03]. Si sacrificano la strategyproofness [L] e a volte il criterio più popolare [S].
 
 **Riserve:**
-- quota della categoria = quota in T\* (§2.2) per famiglie con minori, anziani soli, giovani coppie, giovani soli e nuovi arrivati, studenti [DD-3]; "nessuna categoria" = posti aperti;
-- riserva C = quota della banda C in T\*;
+- **Vettore delle riserve** (ambiguità 6) [H, lettura di DD-3 (a)]. Le quote sono proporzionali a una **partizione** di T\*, così sommano a 1. Le categorie sono esclusive; la banda C si sovrappone alle categorie e alla "nessuna categoria". Per non contare due volte gli stessi nuclei, la riserva C ha la quota dei nuclei della banda C **senza categoria**. Valori con DD-1 (b) [V, calcolo su `richiedenti_base.csv.gz`]:
+
+  | Voce | Quota di T\* |
+  |---|---|
+  | giovani soli e nuovi arrivati | 0,1748 |
+  | famiglie con figli minorenni | 0,1570 |
+  | anziani soli | 0,1212 |
+  | studenti fuori sede | 0,1031 |
+  | giovani coppie | 0,0040 |
+  | riserva C (banda C ∩ nessuna categoria) | 0,1010 |
+  | posti aperti (nessuna categoria fuori dalla banda C) | 0,3389 |
+
+  La riserva C **ammette tutti** i nuclei della banda C non ancora ammessi (funzione di scelta, passo 2), ma ha la dimensione della sola banda C senza categoria. La banda C nel suo insieme è il 20,2% di T\*. Il pilota aveva usato la riserva C al 20,2% in aggiunta alle categorie (somma 120%): era una lettura che dava alla banda C più della sua quota.
+- Nelle celle S2, S3, S5 e DD-1 (a)/(c) il vettore si ricalcola sulla T\* della cella.
 - funzione di scelta: §5.1;
 - minimo di livello 0 = 50% della quota proporzionale [DD-3]. Vincola solo le riserve votate.
 
@@ -671,7 +733,7 @@ I risultati attesi di 1–3 li ho riprodotti in sessione con un'implementazione 
 
 ## 8. Regole di arresto
 Ci si ferma, si apre un ticket di revisione e decide Dennis (PROTOCOLLO) se:
-1. al congelamento resta aperta una tra DD-1…DD-7, o mancano i valori del §9;
+1. al congelamento resta aperta la DD-8, o mancano i valori del §9;
 2. A1–A4 non supera la propria soglia o manca un ingrediente;
 3. fallisce un test d'implementazione (§4.5);
 4. la catena di ripiego del §5.4 non basta;
@@ -683,9 +745,57 @@ Se la primaria non passa si scrive "non passa" (o "non interpretabile"). Non si 
 
 ## 9. Validità, pilota, deviazioni
 - Vale solo se il commit precede ogni esecuzione di A1–A4 e B0–B6.
-- **Prima del commit sono ammessi** solo debug, prova dei tempi e pilota di H-K4a, **con utilità finte**. Valori da inserire qui prima del congelamento:
-  - distorsione $\hat\gamma(0)$ nel pilota: **[da inserire]**; $\hat p_{\mathrm{ott}}$: **[da inserire]**;
-  - tempi per replica per metodo: **[da inserire]**; dimensione d'istanza risultante: **[da inserire]**.
+- **Prima del commit sono ammessi** solo debug, prova dei tempi e pilota di H-K4a, **con utilità finte**.
+
+### 9.1 Valori del pilota
+Fonte: `esperimenti/prereg_pilota/PILOTA.md` ed `esito_pilota.json`, 28/11, agente `market-design-matching`. Utilità **finte**; seme pubblico 1; Intel Xeon 2,3 GHz, 4 CPU, scipy 1.18.1 [V nei file]. Non è un esito di metodo: i valori con G1–G3 veri saranno diversi.
+
+**Tempi per replica (mediana su 3 repliche, secondi):**
+
+| Metodo | 40 × 8.000 | 20 × 4.000 |
+|---|---|---|
+| B0 | 0,01 | < 0,01 |
+| B1 | 0,01 | 0,01 |
+| B2, opzioni predefinite | 112,4, nessuna soluzione ammissibile (3 su 3) | 11,4 |
+| B2, presolve spento [DD-8 (b)] | 4,9 | 0,86 |
+| **B2, prima il rilassamento [DD-8 (a)]** | **2,7** (intero 3 su 3) | 0,47 (intero 3 su 3) |
+| B3-R / B3-0 | 0,13 / 0,12 | 0,04 / 0,03 |
+| B4-R / B4-0 | 1,31 / 1,15 | 0,39 / 0,36 |
+| B5 | 0,06 | 0,03 |
+| B6 / B6-placebo | 0,10 / 0,12 | 0,04 / 0,05 |
+
+**Ore per agente sulla campagna** [I, estrapolazione da 3 repliche, regola "cambia input" del pilota]. A 40 × 8.000: B2 con (a) 10,1 h, con (b) 18,5 h, letterale 425 h; B4 12,7 h; B6 1,1 h; gli altri ≤ 0,9 h. $Q$ medio: 828 (40 × 8.000), 412 (20 × 4.000).
+
+**Dimensione risultante con DD-8 (a): $L=40$, $N=8.000$.** Tutti gli agenti stanno sotto le 72 h. Resta valido il ripiego automatico del §5.4. Con DD-8 (c) la dimensione sarebbe 20 × 4.000.
+
+**Pilota di H-K4a (B6, G2 finta, forma A; 500 repliche; IC bootstrap 95%):**
+
+| | **40 × 8.000** | 20 × 4.000 (ripiego) |
+|---|---|---|
+| $\hat\gamma(0)$ | **0,047 [0,045; 0,049]** | 0,065 [0,063; 0,068] |
+| $\hat p_{\mathrm{ott}}$ | **0,082 [0,079; 0,084]** | 0,072 [0,069; 0,076] |
+| nuclei in $\Omega$ per replica (mediana) | 529 su 8.000 (6,6%) | 207 su 4.000 (5,2%) |
+| $\tilde\gamma$ a γ = 0,1, R = 500 | 0,095 [0,090; 0,100] passa | 0,106 [0,095; 0,117] passa |
+| $\tilde\gamma$ a γ = 0,3, R = 500 | 0,275 [0,268; 0,283] passa | 0,280 [0,264; 0,298] passa |
+| $\tilde\gamma$ a γ = 0,3, R = 200 | 0,280 [0,266; 0,295] passa | **0,256 [0,232; 0,281] non passa** |
+| $\Omega$ fissato dalla corsa γ = 0 (regola scartata) | 0,154 / 0,401: non passa | 0,190 / 0,477: non passa |
+
+Le righe con $\tilde\gamma$ usano la regola di $\Omega$ ora fissata nel §3.9.
+
+**Lettura e potenza di H-K4a** [I]:
+- **Distorsione verso il basso.** La spinta si recupera, ma a γ = 0,3 la stima resta sotto di 0,02–0,04. La spinta alza le soglie dei lotti proposti, quindi $\hat p_{\mathrm{ott}}$, misurato a γ = 0, sovrastima la probabilità di ottenerli. La distorsione consuma parte del margine di ±0,05.
+- **Pochi nuclei informativi.** Solo il 5–7% dei nuclei è in $\Omega$: l'informazione per replica è poca.
+- **Potenza con R = 200.** Con una distorsione di −0,025 e una semiampiezza dell'IC di circa 0,015 (40 × 8.000) il test passa, ma con poco margine. A 20 × 4.000 la semiampiezza sale a circa 0,025 e il test non passa: con utilità vere più rumorose fallirebbe per imprecisione, non per difetto della metrica.
+- **Decisione:** le corse di H-K4a passano a **R = 500** (§5.1, §5.6). A 40 × 8.000 la semiampiezza scende a circa 0,008; nel ripiego a 20 × 4.000, R = 500 passa nel pilota. Il costo è trascurabile: B6 impiega circa 0,1 s per replica.
+- La soglia ±0,05 resta com'era: abbassarla dopo il pilota sarebbe una scelta fatta sui dati, anche se finti. La distorsione verso il basso si dichiara come limite della correzione $\hat p_{\mathrm{ott}}$.
+- La forma B (δ) e il test di monotonia non sono stati pilotati [L].
+
+**Altre verifiche del pilota** [V nei file]:
+- le tre prove di Independent Markets (§5.7) passano;
+- l'accettazione differita è stabile sulle liste e rispetta le capacità su 20 istanze piccole ($L=5$, $N=30$);
+- su 3 + 3 istanze, B2 con il rilassamento e con il presolve spento ha dato l'ottimo del programma intero (gap 0). Non è una dimostrazione.
+
+### 9.2 Deviazioni
 - Ogni cambiamento dopo il commit va nella sezione "Deviazioni" in coda a questo file, con data, motivo, chi ha deciso e se prima o dopo aver visto esiti; va anche in `giornale/`. Le deviazioni del coordinatore si marcano "non di Dennis".
 - Le analisi aggiunte dopo gli esiti sono esplorative. Le prove sono prove, non fonti.
 
@@ -698,6 +808,10 @@ Se la primaria non passa si scrive "non passa" (o "non interpretabile"). Non si 
 - Risultati teorici marcati [L] non verificati sul testo.
 - Separazione dal vero procedurale (§5.2 punto 7). Cecità del confronto parziale.
 - Lotti molto disuguali per capacità: molti lotti con pochi posti anche con N = 8.000 [V, revisione]; diversità e riserve per lotto ne risentono.
+- La regola per $\Omega$ (§3.9) è stata scelta dopo un pilota a utilità finte in cui l'alternativa non passava: la scelta non è cieca sul pilota.
+- La correzione $\hat p_{\mathrm{ott}}$ di H-K4a è distorta verso il basso (§9.1); solo il 5–7% dei nuclei è informativo.
+- B2 con DD-8 (a): l'interezza del rilassamento non è dimostrata; se manca, il programma intero può non chiudere entro 60 s e scatta il ripiego.
+- I tempi vengono da 3 repliche su un solo hardware, senza preparatore, simulatore come processo separato e scrittura dei sigilli [I, pilota].
 
 ---
 
@@ -755,3 +869,32 @@ Se la primaria non passa si scrive "non passa" (o "non interpretabile"). Non si 
 - Bacino dei lotti: 345.
 - Segnalato il lotto edificabile in ambito GFU (T9).
 - Due scelte nuove per Dennis: **DD-6** ($d$) e **DD-7** (dimensione dell'insieme considerato).
+
+### 11.1 Dopo il pilota (`esperimenti/prereg_pilota/PILOTA.md` §3)
+
+| # | Ambiguità | Soluzione |
+|---|---|---|
+| 1 | Opzioni di HiGHS per B2; nessuna soluzione ammissibile entro 60 s | **DD-8** per Dennis; provvisorio (a): prima il rilassamento, programma intero solo se frazionario; 60 s di orologio misurati dall'esterno (§0.3, §5.1) |
+| 2 | Se lo sforamento di B2 fa scattare il ripiego | Sì: ripiego automatico per tutti se B2 non dà una soluzione ammissibile in 60 s su una replica, o se un agente sfora le 72 h; gli esiti a 40 × 8.000 già sigillati non si aprono (§5.4) |
+| 3 | Unità del budget | Per agente, sommando le varianti (§5.4) |
+| 4 | Conto delle repliche | Regola degli hash degli input; `conto_esecuzioni.csv` pubblicato dal preparatore prima dell'avvio; deviazioni comprese; "non applicabile" se non cambia l'input (§3.6, §5.4) |
+| 5 | $Q<L$ | $Q=\max(L,\cdot)$ (§5.4) |
+| 6 | Vettore delle riserve con la banda C sovrapposta | Partizione di T\*: cinque categorie, banda C senza categoria, posti aperti; somma 1 (§5.7) |
+| 7 | Riserve morbide nei metodi a passaggio unico | Secondo giro sui posti riservati vuoti, come posti aperti (§5.1) |
+| 8 | Stabilità individuale in B4 | Denominatore = gli $N$ nuclei; solo descrittiva, quasi degenere per costruzione (§5.1) |
+| 9 | $\Omega$ nella corsa con spinta | Soglie della corsa misurata; dichiarato che la scelta segue un pilota a utilità finte in cui $\Omega$ fissato da γ = 0 non passava mai (§3.9, §10) |
+| 10 | $\tilde\gamma$ per replica | Rapporto delle medie sulle repliche; bootstrap sulle repliche (§3.9) |
+| 11 | Su quali nuclei | Tutti gli $N$; fuori da $\Omega$ chi non ha lotti ottenibili in $C_i$ (§3.9) |
+| 12 | Tipo di posto | Ottenibile se supera la soglia di almeno un tipo a cui ha diritto; un tipo con posti vuoti non ha soglia (§3.9) |
+| 13 | Spinta A con $k^\star$ fuori lista | Inserito in testa, si toglie l'ultimo (§5.3) |
+| 14 | Ordine nel flusso [3](c) | Feedback giro 1, giro 2, poi un'uniforme per nucleo per la spinta, estratta sempre (§5.5) |
+| 15 | $K^{(2)}$, $K^{(3)}$ | Possono ripetere lotti già proposti (§5.1) |
+| 16 | Omofili in $\ell^\star$ | Utilità vera con la quota controfattuale ($i$ aggiunto) sulla composizione finale (§3.9) |
+
+**Altro:**
+- §9.1 completato con i tempi, la dimensione risultante (40 × 8.000 con DD-8 (a)), $\hat\gamma(0)$ e $\hat p_{\mathrm{ott}}$ a 40 × 8.000 e a 20 × 4.000.
+- Le corse di H-K4a passano a **R = 500**: con R = 200 nel ripiego il test non passava per imprecisione. La soglia ±0,05 non cambia.
+- Regola nuova (§5.2 punto 9): preparatore, agenti dei metodi e chi sviluppa A4 non leggono `esperimenti/prereg_pilota/`.
+- B1: "monogenitore" = `tip` ∈ {3, 4} della Base P [V]. Chiude un punto non verificato nel pilota.
+- H-D condizione 1: la previsione "passa per costruzione" non vale più con il nuovo vettore delle riserve (§1.4).
+- Stato, regola di arresto 1 e limiti (§10) aggiornati.
