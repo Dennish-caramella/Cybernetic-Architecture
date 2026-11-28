@@ -180,8 +180,8 @@ Test sugli invarianti (test_a1.py; uno solo che fallisce → arresto o "ripeti",
  I5  Σ_NIL nuclei residenti = 780.935 (nuclei "residente" della popolazione base).
  I6  Percentile: x̃ ∈ [0,1]; media sul bacino = 0,5 (tolleranza 1e-12); valori grezzi uguali → x̃ uguale; Spearman
      tra x̃ e valore grezzo = 1 (criteri 2 e 4) e = −1 (criterio 3).
- I7  Categorie: conteggi dei richiedenti per categoria uguali alle quote della congiunta §2.1 (343.108 in tutto);
-     |T*| = 171.806 con DD-1 (b).
+ I7  Categorie: 343.108 richiedenti in tutto; quote per categoria entro 0,05 punti percentuali dalla tabella della
+     congiunta §2.1 (lì arrotondate a un decimale); |T*| = 171.806 con DD-1 (b).
  I8  SMAA su casi a mano: (a) 2 lotti (1,0) e (0,1), pesi Dirichlet(1,1) → b^1 = 0,5 ± 0,005 ciascuno; (b) un lotto
      che domina tutti → b^1 = 1; (c) lotti con profondità di dominanza ≥ 10 → a^(10) = 0 esatto (V-media);
      (d) Σ_ℓ b^r_ℓ = 1 per ogni r; (e) pesi centrali sul simplesso.
