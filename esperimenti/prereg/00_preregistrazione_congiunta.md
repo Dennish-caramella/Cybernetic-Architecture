@@ -15,6 +15,8 @@ Marche: **[V]** verificato in sessione (file aperto, codice letto o calcolo rifa
 
 ## 0. Scelte aperte per Dennis e conseguenze tecniche
 
+**Chiuse il 28/11 da Dennis ("procedi"): DD-1 (b), DD-2 (a), DD-3 (a), DD-4 (a), DD-5 (a), DD-6 (a), DD-7 (a), come raccomandato** (`tesi/DECISIONI.md`, 28/11). I valori marcati "provvisorio" che seguono queste scelte sono quindi definitivi.
+
 ### 0.1 DA DECIDERE (Dennis)
 Il testo usa il valore raccomandato come **provvisorio**, marcato [DD-n]. Il file non si congela finché queste scelte non sono chiuse (§8, punto 1).
 
@@ -557,7 +559,7 @@ In tutti i casi 15 lotti. La ricerca propria in B6 rispetta il CONFRONTO, che la
   - [5] K del placebo;
   - [6] nuclei delle deviazioni.
 - **Seme segreto $S$** (G5): `generatori(..., seme=S)`. Flusso [3] = `SeedSequence([S, r]).spawn(3)`: (a) rumore di G2 sui lotti reali; (b) autovalutazione; (c) risposte del feedback e spinte.
-  - **SHA-256 della scrittura decimale di $S$: [lo inserisce il coordinatore al congelamento].**
+  - **SHA-256 della scrittura decimale di $S$: `d26e5d68f14f4d9bc6a6d2ffad007cdc3bdd1aa42803316ab01fe5841da6d9af`** (estratto dal coordinatore il 28/11 con `secrets.randbits(128)`; $S$ conservato fuori dal repo e consegnato a Dennis).
 - Casualità interna dei metodi: `SeedSequence([20261128, r, k])`, con k: 0–6 = B0–B6; 7 = B6-placebo; 8 = B3-0; 9 = B4-0.
 - Popolazione: Base P con il suo seme 20261122 e lo scenario della cella.
 
