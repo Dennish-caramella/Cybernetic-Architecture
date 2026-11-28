@@ -1,0 +1,3 @@
+1. 2026-11-28 19:52:39Z  Pre-registrazione v1 committata: 02443ee22201cd5eaa444b1465c17a03f5f8c1bf, SHA-256 bd4036137f90339412d8d45f8d9d61774403699afc6347ae12e6788f85b28dfe (verificato 19:53Z).
+2. 2026-11-28 19:53Z  Scelte del coordinatore, provvisorie e NON di Dennis (tesi/DECISIONI.md 28/11): DA-1 canone_omi_P primaria (canone_omi_E accanto); DA-2 perimetro pieno; DA-3 A3-H1..H9 accettate. Prima di ogni esecuzione.
+3. 2026-11-28 19:53Z  Skill ponytail: non disponibile come strumento in questa sessione; regole seguite a mano (codice minimo, nessuna dipendenza nuova).

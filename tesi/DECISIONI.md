@@ -116,3 +116,6 @@ Il §5.1 della congiunta non fissa cinque dettagli che A4 e B6 devono fare allo 
 
 ## 2026-11-28 — A3: scelte provvisorie del coordinatore (non di Dennis)
 Sulla pre-registrazione di A3 (`esperimenti/A3_fattibilita/esecuzioni/00_preregistrazione.txt`): DA-1 canone OMI primario per S_dev = media in stato normale, come la Base P che definisce T* (statistica della Base E accanto; rapporto max/media 1,07–1,21; scelta presa conoscendo la direzione dell'effetto, dichiarato nel §0 di A3); DA-2 perimetro pieno (c* per regime nelle tre regioni + tabella per categoria, solo descrittiva); DA-3 A3-H1…H9 accettate provvisoriamente. Da confermare con Dennis.
+
+## 2026-11-28 — A1: scelte provvisorie del coordinatore (non di Dennis)
+Sulla pre-registrazione di A1 (`esperimenti/A1_multicriterio/esecuzioni/00_preregistrazione.txt`): DA-1 (b) A1 in due tempi (criteri 2 e 4, superficie NIL, SMAA parziale {1,2,4} subito; criterio 3 e SMAA completa dopo A2); DA-2 A1 consegna entrambe le versioni del percentile, primaria per il preparatore quella ricalcolata sul bacino della cella [H]; DA-3 SMAA a livello di nucleo, media di categoria come variante. Da confermare con Dennis.

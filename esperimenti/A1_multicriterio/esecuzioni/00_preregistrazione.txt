@@ -1,8 +1,9 @@
 PRE-REGISTRAZIONE — A1 multicriterio: criteri 2–4 dei lotti e SMAA per categoria (ticket #21)
 Versione 1, scritta il 28/11/2026 da analista-decisionale-mcda (istanza Claude), PRIMA di ogni esecuzione di A1.
 Nessun codice di A1 scritto, nessun criterio calcolato, nessuna SMAA eseguita.
-Vincolata da: esperimenti/prereg/00_preregistrazione_congiunta.md (CONGELATA, SHA-256 5940e7cd…0a48a, verificato in
-sessione; commit 4e58900). Questo documento NON la modifica: dove la congiunta fissa una scelta la ripeto con il
+Vincolata da: esperimenti/prereg/00_preregistrazione_congiunta.md (CONGELATA, SHA-256 5940e7cd…0a48a al commit
+4e58900, verificato in sessione; poi sezione "Deviazioni" in coda, commit f2ad5bf, 28/11: cinque chiarimenti su
+A4/B6, nessuno riguarda A1 [V, letta]). Questo documento NON la modifica: dove la congiunta fissa una scelta la ripeto con il
 rimando; dove tace lo dico e marco la scelta [H].
 Marche: [V] verificato in questa sessione (file aperto, hash o conteggio rifatto); [S] secondaria; [I] inferenza;
 [H] ipotesi o parametro scelto; [L] lacuna. Termini: CONTEXT.md (nucleo abitativo, categoria, lotto, area di
