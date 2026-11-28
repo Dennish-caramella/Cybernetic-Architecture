@@ -110,3 +110,6 @@ Dennis: "procedi" sulle raccomandazioni: DD-1 (b) nel target solo gli studenti i
 
 ## 2026-11-28 — DD-8 e congelamento della pre-registrazione congiunta (#20)
 Dennis: "procedi". DD-8 (a): B2 risolve prima il rilassamento continuo, il programma intero solo se frazionario; istanza 40 × 8.000 con ripiego automatico a 20 × 4.000. Confermati anche il vettore delle riserve come partizione di T* (riserva C = 10,1%) e il secondo giro delle riserve morbide. Pre-registrazione congelata (`esperimenti/prereg/00_preregistrazione_congiunta.sha256`) prima di ogni esecuzione sulle basi vere.
+
+## 2026-11-28 — A4: interpretazioni tecniche della pre-registrazione congiunta (coordinatore, non di Dennis)
+Il §5.1 della congiunta non fissa cinque dettagli che A4 e B6 devono fare allo stesso modo. Il coordinatore accetta le scelte [H] di A4 (`esperimenti/A4_raccomandazione/esecuzioni/00_preregistrazione.txt`), prima di ogni esecuzione: (1) aggiornamento dei pesi in blocco, non in sequenza; (2) segnali proiettati sul simplesso (tronco a 0 e rinormalizzo); (3) α̂ = λ̂ = 1 nell'utilità di A4; (4) spareggio all'indice di lotto più basso; (5) ramo delle penalità provato su lotti costruiti a mano (non istanze del confronto). Valgono anche per l'agente di B6 e vanno registrate nella sezione "Deviazioni" della congiunta come chiarimenti prima degli esiti.

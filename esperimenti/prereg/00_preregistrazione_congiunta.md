@@ -898,3 +898,6 @@ Le righe con $\tilde\gamma$ usano la regola di $\Omega$ ora fissata nel §3.9.
 - B1: "monogenitore" = `tip` ∈ {3, 4} della Base P [V]. Chiude un punto non verificato nel pilota.
 - H-D condizione 1: la previsione "passa per costruzione" non vale più con il nuovo vettore delle riserve (§1.4).
 - Stato, regola di arresto 1 e limiti (§10) aggiornati.
+
+## Deviazioni
+- **2026-11-28, chiarimenti prima di ogni esito (coordinatore, non di Dennis).** Cinque dettagli non fissati dal §5.1, decisi con la pre-registrazione di A4 e vincolanti anche per B6: aggiornamento dei pesi in blocco; segnali proiettati sul simplesso; α̂ = λ̂ = 1 in A4; spareggio all'indice di lotto più basso; ramo delle penalità di A4 provato su lotti costruiti a mano. Vedi `tesi/DECISIONI.md` (28/11). Il file `00_preregistrazione_congiunta.sha256` resta quello del congelamento: questa sezione è in coda e la differenza è tracciata da git.

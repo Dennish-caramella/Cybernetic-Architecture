@@ -1,0 +1,110 @@
+PRE-REGISTRAZIONE A4 — raccomandazione spiegabile dal vettore dei desideri (ticket #24, parte di #15)
+Scritta il 2026-11-28 intorno alle 19:50Z dall'agente econometrico-preferenze, PRIMA di scrivere il codice di A4 e prima di qualsiasi esecuzione.
+VALIDITÀ: vale solo se è committata prima della prima esecuzione del codice di A4. Il commit sarà la riga 1 di esecuzioni/registro.txt. Dopo il commit nessuna regola, soglia o test cambia; sono ammesse solo correzioni di codice, a registro con il motivo. Le analisi aggiunte dopo sono esplorative.
+RIMANDO: vale la pre-registrazione congiunta CONGELATA esperimenti/prereg/00_preregistrazione_congiunta.md (commit 4e58900). In caso di conflitto prevale quella.
+Marche: [V] verificato in sessione (file aperto, codice letto); [S] secondaria; [I] inferenza; [H] ipotesi o parametro scelto; [L] lacuna. Termini: CONTEXT.md. Tutte le soglie sono [H]: nessuna viene dalla letteratura.
+
+0. COSA HO VISTO E COSA NO
+ - Letti in sessione [V]: esperimenti/PROTOCOLLO_LABORATORIO.md; CONTEXT.md; ticket #24 (solo la domanda: "le proposte sono coerenti, stabili e comprensibili?"); la pre-registrazione congiunta tutta (compreso il §9.1 con i tempi del pilota di B6, che stanno nel file congelato); tesi/CONFRONTO_APPROCCI_ALLOCAZIONE.md; esperimenti/P_popolazione_v4/VERSIONE.md; run.py (r. 1-48, 330-416, 478-560: categorie, studenti, ancore, generatori()); l'intestazione di tabelle/richiedenti_base.csv.gz (prima riga); nota 09 (M7, controfattuale dell'aggiornamento) e note 02 e 05 solo per righe cercate con grep.
+ - NON letti: esperimenti/prereg_pilota/ (§5.2 punto 9); nessun file in esperimenti/_cache/ (in particolare G3_veri_astratti.csv); il seme segreto S non è stato cercato né usato.
+ - Nessun codice di A4 eseguito. Unico calcolo fatto: l'aritmetica dei casi costruiti a mano del §4 (gruppo I), con numpy nello scratchpad, senza dati.
+
+1. DOMANDA E VINCOLI
+ Domanda (#24): la funzione che, dai soli segnali, propone a ogni nucleo abitativo K lotti con spiegazione e teach-back dà proposte coerenti, stabili e comprensibili?
+ Vincoli [V, prereg congiunta]:
+ - §6 e §5.2 punto 8: A4 è la funzione di raccomandazione (K proposte con spiegazione) sui soli segnali; si sviluppa e si testa SOLO sui 50 lotti sintetici della Base P con il seme pubblico 20261122, mai sulle istanze del confronto né con S; deve passare i suoi test prima di B6.
+ - §5.1 (B6): tre chiamate per nucleo. K(1) dai segnali; risposte del simulatore; aggiornamento dei pesi; K(2) con i pesi aggiornati; di nuovo; K(3) = proposta finale con i pesi dopo il giro 2. K(2) e K(3) possono ripetere lotti già proposti: A4 propone i migliori K con i pesi del momento, senza memoria.
+ - §3.0: segnali visti dai metodi = W1 (G1), dich2 (G2), S01 o S03 (G3), più i dati amministrativi della Base P (categoria, ISEE proxy, budget, m², ancore). A4 non vede altro.
+ - Separazione preferenze/vincoli: i pesi vengono solo dai segnali del nucleo; il budget entra solo come vincolo (criterio 1 e penalità di costo) dai dati amministrativi. A4 non stima nessuna "domanda per quartiere" da dati aggregati né da canoni (nota 05, artefatto "mappa degli affitti") [V nella nota; I per l'applicazione].
+ - Nessuna utilità vera, nessun file dei veri, nessun import di P_popolazione_v4/run.py nel modulo di A4 (§5.2 punto 6 b vale per il codice di B6 che lo chiama).
+
+2. SPECIFICA DELLA FUNZIONE
+ Due file (fase 2): a4.py = la funzione, importa solo numpy, nessuna lettura di file; run.py = i test, che importano generatori() dalla Base P congelata. B6 potrà copiare o importare solo a4.py.
+
+ 2.1 Proiezione dei segnali [H]. w_i = max(segnale_i, 0) / somma; se la somma è 0, w_i = (1/5, ..., 1/5). Motivo: S01 e S03 possono essere negativi [V, run.py r. 498: W3 + 0,1 N e W3 + 0,3 N senza troncamento]; il formato del voto è il simplesso a 100 punti (§5.7) e la regola di aggiornamento del §5.1 riporta comunque i pesi sul simplesso. W1 e dich2 sono già sul simplesso [V, r. 487 e 496-497], quindi per loro la proiezione è l'identità.
+
+ 2.2 Criteri e penalità (forma del §3.0, non quella del CONFRONTO §2). Il CONFRONTO scrive -α Σ_a t(a,ℓ) - λ max(0, c-B) [V]; la prereg congiunta §3.0 fissa la forma con tempo medio, soglia 45 min e sforamento relativo [V]. A4 segue la prereg.
+  x0 = 1 - min(1, tbar_il / 90);  x1 = min(1, max(0, (B_i - c_il) / B_i));  x2..x4 dati (rango percentile, A1).
+  p_tempo = max(0, tbar_il - 45) / 45;  p_costo = max(0, c_il - B_i) / B_i.
+  Utilità usata da A4:  û_il = Σ_j w_ij x_ilj - α̂ p_tempo - λ̂ p_costo, con α̂ = λ̂ = 1 [H].
+  Perché [H]: i segnali non contengono α_i e λ_i [V, §3.0, elenco dei segnali]; α = λ = 1 è il valore che la prereg usa per G2 [V, §3.0]. Per G1 e G3 la vera α_i, λ_i è diversa (lognormali) [V, r. 487 e 497]: è una mis-specificazione dichiarata [L: nessun segnale per stimarle prima del feedback; il feedback del §5.1 aggiorna solo w].
+  tbar, c, B, la regola per gli studenti (solo ancora università, T4) e quella per le ancore fuori Milano (A2, D13) arrivano da fuori: A4 riceve tbar e c già calcolati. Sui 50 lotti sintetici non esistono tempi né costi: i criteri sono le 5 colonne astratte Xl, uguali per tutti i nuclei, e le penalità sono 0 [V, r. 484]. Il ramo delle penalità si verifica solo sui casi costruiti a mano (I4).
+
+ 2.3 Proposta. proponi(w, X, K, P=None) con w (n,5), X (n,L,5) oppure (L,5), P (n,L,2) penalità (0 se assente).
+  K_i = i K lotti con û più alta, in ordine decrescente; a parità vince l'indice di lotto più basso dell'istanza [H]. Deterministica: nessun numero casuale, nessuno stato tra le chiamate. K = min(K, L). Base K = 5; sensibilità K ∈ {3; 10} (§5.3).
+
+ 2.4 Spiegazione (per ogni lotto proposto).
+  a) contributi: w_ij x_ilj per j = 0..4, -α̂ p_tempo, -λ̂ p_costo; la somma è û_il (identità, test S1).
+  b) vantaggio sul lotto medio dell'istanza: w_ij (x_ilj - media_l' x_il'j) e le differenze di penalità; la somma è û_il - media_l' û_il'. La "ragione principale" è il criterio con il vantaggio maggiore.
+  c) margine di stabilità ("certificato"): gap_i = û del K-esimo - û del (K+1)-esimo. Proprietà [I, dimostrazione: con x in [0,1] ogni differenza di utilità tra due lotti cambia al più di ||Δw||_1 quando i pesi cambiano di Δw, le penalità non dipendono da w]: se ||w' - w||_1 < gap_i la proposta non cambia. Si mostra come "la proposta resta la stessa finché i pesi non si spostano di almeno 100·gap/2 punti su 100" (lo spostamento in punti è metà della norma ℓ1 sul simplesso).
+  d) teach-back = "che cosa cambierebbe la proposta" (CONFRONTO §2 punto 2 [V]). Per ogni criterio j: si sposta il peso verso j, w(t) = (1-t) w + t e_j, t in [0,1]. Per ogni coppia (p proposto, e escluso) la differenza d(t) = d(0) + t (B - A), con d(0) = û_p - û_e ≥ 0, A = w·(x_p - x_e), B = x_pj - x_ej (le penalità non cambiano). L'insieme proposto cambia per la prima volta a t*_j = min sulle coppie con A > B di d(0)/(A - B). Si riporta t*_j, i punti in più su 100 per il criterio j (100·t*_j·(1 - w_j)), il lotto che entra e quello che esce. Se nessuna coppia ha A > B: "nessun aumento di j cambia la proposta".
+  Il teach-back con persone (il nucleo che riformula la spiegazione) non si misura qui: è F2 [L].
+
+ 2.5 Aggiornamento dal feedback (regola del §5.1, fissata dalla prereg; A4 la implementa come riferimento per B6, non la sceglie).
+  Per ogni coppia (accettato a, rifiutato b) dello stesso giro: g += (1 - σ(w·(x_a - x_b))) (x_a - x_b); poi w ← w + passo·g, valori negativi a 0, rinormalizzazione. passo = 0,1; sensibilità {0,02; 0,5} (§5.3). Tutti accettati o tutti rifiutati: nessun aggiornamento. Se dopo il troncamento la somma è 0: w invariato [H, caso degenere].
+  AMBIGUITÀ [H, da confermare dal coordinatore perché B6 deve usare la stessa]: la prereg non dice se le coppie si applicano in sequenza o in blocco. Scelgo IN BLOCCO: tutti i gradienti con il w di inizio giro, poi un solo troncamento e una sola rinormalizzazione ("poi i valori negativi si portano a 0 e si rinormalizza", §5.1). I due modi differiscono (caso I5b).
+  Nota [I]: è un passo di gradiente sulla verosimiglianza di Bradley-Terry con β = 1 e senza prior, non un aggiornamento bayesiano completo (posteriore). Una versione bayesiana (per esempio Laplace con prior di Dirichlet centrato sui segnali) NON entra in A4 né in B6, perché la regola è congelata; resta esplorativa per F2.
+  Con x_il dipendente dal nucleo (lotti reali), x_a e x_b sono le righe del nucleo; le penalità non entrano nell'aggiornamento (la regola usa solo x̃) [V, §5.1].
+
+3. DATI DEI TEST
+ - Popolazione: esperimenti/P_popolazione_v4/tabelle/richiedenti_base.csv.gz (343.108 richiedenti [V, prereg §2.1]); prima della lettura si verifica lo SHA-256 5afda2b7...58f16f di VERSIONE.md; si usa l'ordine del file.
+ - generatori(t, seme=20261122, n_lotti=50, k=5) chiamata UNA volta sull'intera tabella [V, regola del §2.5]. Si usano: Xl (50 × 5), W1, U1 (G1); dich2, U2, tipo2, strat2 (G2); W3, S01, S03 (G3). Utilità vera di G3 sui lotti sintetici = W3·Xl [I: senza tempi e costi i termini in α3 e λ3 non hanno argomento]. G2 vera = U2 così come la restituisce generatori() (sui sintetici i termini con α = λ = 1 non hanno argomento) [I].
+ - Inferenza: tutto è CONDIZIONATO a un solo insieme di 50 lotti (vincolo del §5.2 punto 8). Gli IC sono sui nuclei, IC 95% normale sulla media (n = 343.108); non dicono nulla sulla variabilità tra insiemi di lotti [I, limite dichiarato].
+ - Casualità dei test (solo i test, non A4): SeedSequence([20261122, 24]).spawn(3): [0] risposte simulate al feedback; [1] perturbazioni dei pesi; [2] permutazioni e scelte dei lotti nei test di proprietà [H].
+ - Simulatore dei test (copia della regola del §5.1, non è il simulatore del confronto): accetto con probabilità σ(5 (z_il - mediana_l' z_il')), z = utilità vera standardizzata sui 50 lotti; un'uniforme per (nucleo, posizione 1..K), giro 1 poi giro 2, nuclei in ordine di file (come §5.5 punto c).
+ - Misura della qualità: r_K,i = media sui K proposti di (rango vero - 1)/(L - 1), rango 1 = migliore (stessa normalizzazione del §3.1). Casuale: 0,5 in attesa. Oracolo: (K - 1)/(2 (L - 1)) = 0,0408 per K = 5, L = 50 [calcolo]. Guadagno normalizzato g = (0,5 - r̄_K)/(0,5 - 0,0408).
+
+4. TEST E SOGLIE (tutti devono passare; base K = 5 salvo dove scritto)
+ Gruppo I — implementazione (deterministici, 100%)
+  I1 Stesso input, stesso output (due esecuzioni, hash uguale).
+  I2 K indici distinti, ordinati per û decrescente; parità all'indice minore (caso a mano con tre lotti uguali); K > L restituisce L lotti.
+  I3 Proiezione: (0,3; -0,1; 0,2; 0; 0) → (0,6; 0; 0,4; 0; 0); tutti ≤ 0 → uniforme.
+  I4 Penalità, w = (0,5; 0,5; 0; 0; 0), B = 1000:
+      lotto A: tbar = 60, c = 1200 → x0 = 1/3, x1 = 0, p_tempo = 1/3, p_costo = 0,2, û = -0,3666667;
+      lotto B: tbar = 30, c = 800 → x0 = 2/3, x1 = 0,2, penalità 0, û = 0,4333333.
+      Tolleranza 1e-7. Proposta con K = 1: B.
+  I5 Aggiornamento (§2.5), w = (0,2 ×5):
+      a) accettato (1,0,0,0,0), rifiutato (0,0,0,0,0) → (0,23446192; 0,19138452 ×4);
+      b) accettato (1,0,0,0,0), rifiutati (0,1,0,0,0) e (0,0,1,0,0) → in blocco (0,3; 0,15; 0,15; 0,2; 0,2) [in sequenza sarebbe (0,29875; 0,15; 0,15125; 0,2; 0,2)];
+      c) tutti accettati o tutti rifiutati → w invariato. Tolleranza 1e-7.
+  I6 a4.py importa solo numpy e non apre file (controllo statico sul sorgente).
+ Gruppo S — spiegazione, su 343.108 nuclei × 50 lotti, per ciascun segnale (W1, dich2, S01, S03)
+  S1 Fedeltà: somma dei contributi = û e somma dei vantaggi = û - media; errore massimo ≤ 1e-9 nel 100% dei casi.
+  S2 Teach-back fedele: per ogni nucleo e criterio j con t*_j finito, con w(t*_j + 1e-7) l'insieme cambia ed entra il lotto dichiarato; con w(t*_j - 1e-7) (se t*_j > 1e-7) l'insieme non cambia. Passa se vale in ≥ 99,9% dei casi (nucleo, j) [H]; ogni caso che non vale deve avere un'altra coppia con tempo di incrocio entro 1e-7 (parità numerica), altrimenti è un difetto.
+  S3 Certificato: per ogni nucleo una perturbazione w' = proiezione(w + N(0, s²)), s ∈ {0,01; 0,05} (flusso [1]); se ||w' - w||_1 < gap, l'insieme è invariato nel 100% dei casi.
+ Gruppo C — coerenza (proprietà, 100%)
+  C1 Permutare l'ordine dei 50 lotti (flusso [2]) non cambia l'insieme proposto (salvo parità esatte di û, contate a parte).
+  C2 Togliere un lotto non proposto (flusso [2]) non cambia l'insieme.
+  C3 Monotonia: alzare di 0,1 (troncato a 1) x_lj di un lotto proposto, con w_j > 0, lo lascia proposto.
+  C4 Dominanza: nessun lotto proposto è dominato in senso stretto (x ≥ su tutti i criteri, > su almeno uno con peso positivo) da un lotto non proposto.
+  C5 G1 (segnali = verità): K_i = primi K per U1 per il 100% dei nuclei (controllo di codice: su G1 coincidono per costruzione [V, §1.4 avvertenza]).
+ Gruppo V — validità su verità nota (primo giro, nessun feedback)
+  V1 G3 S01: g ≥ 0,5 con estremo inferiore dell'IC 95% ≥ 0,5 [H: "almeno metà del guadagno possibile tra casuale e oracolo"].
+  V2 G3 S03: estremo inferiore dell'IC di g > 0; e g(S01) - g(S03) > 0, appaiato per nucleo, estremo inferiore dell'IC > 0 (segnali migliori, proposte migliori).
+  V3 G2 dich2: estremo inferiore dell'IC di g > 0 sul totale. Per tipo (lessicografici, omofili, polarizzati, soglia, rumore) e per strat2: solo riportato. Previsione [I]: i polarizzati (punto ideale su x4) e i lessicografici possono stare vicino o sotto il casuale; è la mis-specificazione voluta di G2.
+ Gruppo F — aggiornamento dal feedback, verità nota, due giri come in B6
+  F1 G3 S03: Δ = r̄_K(K(3)) - r̄_K(K(1)), appaiato per nucleo: estremo superiore dell'IC 95% < 0 (il feedback migliora quando i segnali sono rumorosi).
+  F2 G1: estremo superiore dell'IC di Δ ≤ +0,02 [H, tolleranza]: partendo dai pesi veri il feedback rumoroso può solo peggiorare; si accetta un peggioramento fino a 1 posizione su 50.
+  Se F1 o F2 falliscono il difetto è della regola congelata del §5.1, non di A4: vale comunque la regola di arresto (§6), perché B6 la usa.
+
+5. SOLO RIPORTATO (nessuna soglia)
+ - Sensibilità K ∈ {3; 10} per V1-V3 e F1-F2; passo ∈ {0,02; 0,5} e β del simulatore ∈ {1; 20} per F1-F2 (stesse celle del §5.3 della prereg congiunta).
+ - Recupero dei parametri: ||w - W3||_1 e coseno tra w e W3 dopo 0, 1, 2 giri e su una curva di 20 giri (G3 S01 e S03); per G1 ||w - W1||_1. Esplorativo: la curva a 20 giri va oltre B6.
+ - G2 per tipo e strategici; F1-F2 su G2 e G3 S01.
+ - Stabilità: Jaccard medio dell'insieme sotto perturbazione s ∈ {0,01; 0,05; 0,1}; quota di nuclei con gap < 0,01 (proposte fragili); sovrapposizione K(1) ∩ K(3) per segnale.
+ - Comprensibilità (proxy, non misura): numero di criteri che spiegano ≥ 80% del vantaggio positivo sul lotto medio; distribuzione dei punti di teach-back necessari; quota di criteri con "nessun aumento cambia la proposta". La comprensibilità vera richiede persone [L, F2].
+ - Tempo per chiamata a 8.000 × 40 (forma del confronto, con dati finti costruiti nel test, non istanze del confronto).
+
+6. REGOLA DI ARRESTO
+ Se un test dei gruppi I, S, C, V o F non passa: A4 non passa, ci si ferma, si apre un ticket di revisione e decide Dennis (PROTOCOLLO; prereg congiunta §8 punto 2). Non si cambiano soglie, metriche o test; B6 non parte.
+
+7. CONSEGNA (fase 2)
+ a4.py; run.py (test, rifà tutto da zero); README di due righe; tabelle/A4_esito.json; esecuzioni/registro.txt (riga 1 = commit di questo file); REPORT.md negli 8 punti con revisione del revisore-metodologico e del revisore-governance-etica (#24, PROTOCOLLO "Chi fa cosa").
+
+8. LIMITI NOTI PRIMA DI ESEGUIRE
+ - Un solo insieme di 50 lotti sintetici: risultati condizionati, nessuna generalizzazione ai lotti reali [I].
+ - Sui sintetici i criteri sono uguali per tutti i nuclei e mancano tempi e costi: il ramo delle penalità e i criteri 0-1 dipendenti dal nucleo sono verificati solo su casi a mano.
+ - α̂ = λ̂ = 1 senza segnale [H, L].
+ - Su G1 i test di qualità sono tautologici; il contrasto informativo è G3 (verità nota, rumore sui segnali) e G2 (avversario).
+ - Il simulatore del feedback è [H] (§5.1); la regola di aggiornamento è congelata e non bayesiana; l'ambiguità blocco/sequenza è da confermare.
+ - La spiegazione è fedele per costruzione al modello di A4, non alla preferenza vera: una spiegazione fedele di un modello sbagliato può persuadere (CONFRONTO §3, rischio 1); l'influenza si misura in B6 con H-K4a e il placebo, non qui.
