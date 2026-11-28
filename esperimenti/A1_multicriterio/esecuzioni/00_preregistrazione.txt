@@ -1,0 +1,228 @@
+PRE-REGISTRAZIONE — A1 multicriterio: criteri 2–4 dei lotti e SMAA per categoria (ticket #21)
+Versione 1, scritta il 28/11/2026 da analista-decisionale-mcda (istanza Claude), PRIMA di ogni esecuzione di A1.
+Nessun codice di A1 scritto, nessun criterio calcolato, nessuna SMAA eseguita.
+Vincolata da: esperimenti/prereg/00_preregistrazione_congiunta.md (CONGELATA, SHA-256 5940e7cd…0a48a, verificato in
+sessione; commit 4e58900). Questo documento NON la modifica: dove la congiunta fissa una scelta la ripeto con il
+rimando; dove tace lo dico e marco la scelta [H].
+Marche: [V] verificato in questa sessione (file aperto, hash o conteggio rifatto); [S] secondaria; [I] inferenza;
+[H] ipotesi o parametro scelto; [L] lacuna. Termini: CONTEXT.md (nucleo abitativo, categoria, lotto, area di
+attivazione, lotto GFU, ancora, base, prova).
+
+Cosa NON uso: il seme segreto S e il flusso [3] (congiunta §5.5); la funzione generatori() della Base P; il file
+_cache/P_popolazione_v4/out/G3_veri_astratti.csv; esperimenti/prereg_pilota/. A1 non legge cartelle di B0–B6.
+
+======================================================================================================
+0. COSA HO GIÀ VISTO (la pre-registrazione non è cieca su questi punti)
+======================================================================================================
+Ho aperto, prima di scrivere, solo struttura e conteggi, non valori dei criteri [V, 28/11]:
+- hash dei file delle basi usati da A1 = quelli dei VERSIONE.md: lotti_v7.gpkg 5d464a3c…22ac; E v2
+  tabelle/c_star_per_regione.csv 0c44a0f4…a09a; P v4 run.py a44573bb…8386, tabelle/richiedenti_base.csv.gz
+  5afda2b7…5b7c, tabelle/categorie_base.csv 19251613…f16f.
+- bacino dei lotti (congiunta §2.4) riprodotto: 215 edificabili (216 − E00170) + 130 da riusare (167 − 37 con
+  cap_recupero = 0) = 345; capacità 16.186 / 32.478 / 65.071 (FAR 0,5/1/2) e 2.898 da riusare.
+- i 345 lotti cadono in 66 NIL distinti (lotti per NIL: mediana 3, massimo 22); nil_id e nil_indice_verde senza
+  valori mancanti. Su tutte le classi tranne le aree di attivazione i NIL sono 68 (coerente con "68 su 68" della
+  congiunta §3.0, riferito a quell'insieme [I]).
+- Il lotto edificabile in ambito GFU (congiunta T9) è E00205.
+- DISCREPANZA da segnalare (non la correggo qui): la congiunta §5.6 dice "senza AdP (36 lotti: 27 edificabili e 9 da
+  riusare)". Nel gpkg i lotti con gruppo_ambito = 'ADP' sono 27 edificabili + 9 da riusare = 36 su tutta la Base L,
+  ma 4 dei 9 da riusare hanno cap_recupero = 0: NEL BACINO DEI 345 gli AdP sono 32 (27 + 5) [V]. A1 usa la regola
+  "AdP dentro il bacino" (32) e lo dichiara.
+- NIL: ds964 "NIL vigenti PGT 2030" è già in cache, stesso file per Base L e Base P (SHA-256 780dfb9b…cd4d, 88 NIL,
+  EPSG:4326, attributo Shape_Area presente, CRS dell'attributo non dichiarato nel file [L]).
+- Popolazione completa della Base P in cache (nuclei_base_20261122.csv.gz): 780.935 nuclei "residente" (87 NIL),
+  31.045 "nuovo arrivo", 70.000 "studente" senza NIL [V, conteggio].
+- Pesi G1 della Base P [V, run.py r. 485–486]: Dirichlet(1,1,1,1,1) per tutti, tranne "famiglie con figli
+  minorenni" e "anziani soli", che hanno α_0 = 2 sul criterio 0 (vicinanza alle ancore). G2 e G3: Dirichlet(1) per
+  tutti (r. 488, 498). Uso solo questa FORMA di distribuzione, non le estrazioni.
+- Ambiente: Python 3.13.18, numpy 2.5.3, scipy 1.18.1, geopandas 1.2.0 [V].
+
+======================================================================================================
+1. COSA CONSEGNA A1 (congiunta §6 e §3.0)
+======================================================================================================
+C1 (vincolante per B0–B6) — tabelle/criteri_2_4.csv: per ognuno dei 345 lotti: id, classe, nil_id, valore grezzo e
+   rango percentile dei criteri 2, 3, 4; tabelle/nil.csv: per NIL superficie (m²), nuclei residenti, densità.
+C2 (informativa, non entra in B0–B6) — SMAA per categoria: accettabilità di rango, pesi centrali, fattori di
+   confidenza; dominanza; sensibilità ai pesi, ai filtri iniziali e alle normalizzazioni.
+
+======================================================================================================
+2. FONTI (da scaricare o da leggere) E LACUNE
+======================================================================================================
+F1 Base L v7, lotti_v7.gpkg, layer "lotti" [V hash]. Colonne usate: id, classe, nil_id, nil_indice_verde,
+   gruppo_ambito, cap_far1, cap_recupero, geometry. Assegnazione lotto→NIL: quella della Base L, non ricalcolata.
+F2 Indice di verde per NIL: già nella colonna nil_indice_verde della Base L (fonte ds2813, Comune di Milano, luglio
+   2024, CC BY 4.0, come dichiarato in L v7 run.py r. 70–72 [V]). Non si riscarica.
+F3 Superficie dei NIL (lacuna della congiunta §3.0 e §10): ds964 "NIL vigenti PGT 2030", Comune di Milano, CKAN,
+   URL .../resource/9c4e0776-5439-401e-8d42-80f799758f4f/download/ds964_nil_wm.geojson, CC BY (metadati Base P,
+   scaricato 2026-11-22T21:19:04Z, SHA-256 780dfb9b…cd4d) [V nei metadati]. run.py lo riscarica in
+   esperimenti/_cache/A1_multicriterio/ e confronta l'hash. Se l'hash cambia (dataset modificato dopo il 22/11) si
+   usa la copia in cache con l'hash 780dfb9b… (la stessa della Base P, quindi gli stessi codici NIL) e si registra
+   [H]. Superficie = area del poligono riproiettato in EPSG:32632 (UTM 32N, il CRS delle basi) [H]; controllo con
+   l'attributo Shape_Area (test I4).
+F4 Confine comunale per il controllo delle superfici: ds2841 "Confini amministrativi del Comune di Milano", già in
+   _cache/P_popolazione/raw/ds2841_confine.geojson (usato dalla Base P) [V presenza; hash da registrare].
+F5 Nuclei residenti per NIL (criterio 4): popolazione completa della Base P v4, base, seme 20261122
+   (_cache/P_popolazione_v4/out/nuclei_base_20261122.csv.gz; se manca si rigenera con P_popolazione_v4/run.py
+   congelato). Prima dell'uso si verifica l'hash di contenuto 61373daf…d11f con hash_contenuto() della Base P.
+   "Nuclei residenti" = origine == "residente" (780.935) [H: la congiunta dice "nuclei residenti della Base P"].
+F6 Categorie, budget, m², ISEE, idoneità DSU dei richiedenti: P v4 tabelle/richiedenti_base.csv.gz [V hash].
+F7 c* per regione: E v2 tabelle/c_star_per_regione.csv, T = 60, "nuovo" e "R1 recupero" [V; valori come nella
+   congiunta §3.0].
+F8 Criterio 0 (tempi dalle ancore ai lotti) e criterio 3 (tempi a piedi verso nido, infanzia, primaria, secondaria
+   di I grado, medico di base): consegne di A2 (#22). [L] A2 è aperta e non ha ancora cartella (28/11).
+   Conseguenza: vedi §8, DA-1.
+Riferimenti di metodo: SMAA (Lahdelma, Hokkanen, Salminen 1998, EJOR) [V nella nota 03, voce "ver."]; SMAA-2,
+indici di accettabilità di rango, pesi centrali, fattore di confidenza (Lahdelma e Salminen 2001, Operations
+Research 49(3)) [S, non riletto in sessione]; stimatori di Sobol' (Saltelli et al. 2010, Computer Physics
+Communications 181; Jansen 1999) [S, non riletti]; lezione dei filtri a monte (nota 03, caso londinese) [S via nota].
+Codice di riferimento: Lab, proposals/B_decision/engine.py, smaa() e dominance_depth() [V, letto]: A1 ne riprende
+la logica in poche righe, senza importarlo (il Lab non è una base congelata).
+
+======================================================================================================
+3. CRITERI E NORMALIZZAZIONE (C1)
+======================================================================================================
+Bacino di riferimento: i 345 lotti della congiunta §2.4. Le aree di attivazione non sono lotti e non entrano mai.
+Rango percentile (congiunta §3.0: "rango percentile sul bacino dei 345 lotti"; la formula non è scritta lì) [H]:
+   x̃ = (r̄ − 1) / (n − 1),  n = 345,  r̄ = rango medio crescente (pari merito → rango medio).
+   Quindi x̃ ∈ [0,1], lotti con lo stesso valore grezzo hanno lo stesso x̃, e la media di x̃ sul bacino è 0,5 esatto.
+Criterio 2, verde: valore grezzo = nil_indice_verde; verso ↑.
+Criterio 3, servizi di prossimità: valore grezzo = tempo medio a piedi da A2; rango percentile INVERTITO (si ordina
+   −t): tempo minore → x̃ maggiore (congiunta §3.0).
+Criterio 4, densità del contesto: valore grezzo = nuclei residenti nel NIL / superficie del NIL (nuclei/km²); verso
+   ↑ come nella congiunta (il criterio entra con peso positivo in G1 e G3 e come punto ideale in G2).
+Conseguenze dichiarate [I]: i criteri 2 e 4 sono costanti nel NIL, quindi hanno al più 66 valori distinti su 345
+lotti e molti pari merito; un NIL con molti lotti (fino a 22) pesa di più nel percentile, perché il percentile è sui
+lotti e non sui NIL. È la regola della congiunta: non la cambio.
+Lotti fuori dal bacino (scenario GFU, sensibilità "lotti" della congiunta §5.6): la congiunta non dice se il
+percentile si ricalcola. A1 consegna, per i 50 lotti GFU, il valore grezzo e il percentile rispetto alla
+distribuzione fissa dei 345 [H]: x̃ = (#{v_k < v} + (#{v_k = v} − 1)/2) / (n − 1), tagliato in [0,1] (coincide con
+la formula sopra per i lotti del bacino). La scelta per il confronto resta al preparatore e al coordinatore (DA-2).
+
+======================================================================================================
+4. SMAA PER CATEGORIA (C2, informativa)
+======================================================================================================
+Alternative: i lotti del bacino (345 nell'analisi principale). Categorie: le sei della Base P, più "tutti".
+Criteri: j = 0…4 come nella congiunta §3.0.
+ - j = 0: x̃_0 = 1 − min(1, t̄_i(ℓ)/90) per nucleo, dai tempi di A2 (studenti: sola ancora università, T4).
+ - j = 1: x̃_1 = min(1, max(0, (B_i − c_iℓ)/B_i)), c_iℓ = c*·m²_i/12, c* = q50 della regione tarata, "nuovo" per
+   i lotti edificabili e "R1 recupero" per i lotti da riusare (congiunta §3.0; studenti 45 m², DD-2 (a)).
+ - j = 2, 3, 4: C1.
+Valore [H]: u_iℓ(w) = Σ_j w_j x̃_iℓj, cioè la sola parte additiva dell'utilità vera G1/G3 della congiunta, senza i
+termini di sforamento α e λ (in SMAA servono criteri e pesi, non parametri individuali di penalità).
+Analisi principale, "SMAA a livello di nucleo" [H]: ogni estrazione m = 1…M estrae (i) un nucleo i_m uniforme tra i
+richiedenti della categoria (bacino dei 343.108, congiunta §2.1), (ii) pesi w_m ~ Dirichlet(α_c), (iii) una
+permutazione casuale per i pari merito. α_c = forma G1 della Base P [V]: (2,1,1,1,1) per famiglie con figli
+minorenni e anziani soli, (1,1,1,1,1) per le altre. Così l'incertezza comprende pesi ed eterogeneità delle ancore e
+del budget dentro la categoria. Nessun peso è fissato a mano: l'unica scelta di pesi è la forma Dirichlet ereditata.
+Uscite per lotto ℓ e categoria c:
+   b^r_ℓ = (1/M) Σ_m 1[rango_m(ℓ) = r], r = 1…10            (accettabilità di rango)
+   a^(10)_ℓ = Σ_{r≤10} b^r_ℓ                                 (accettabilità nei primi 10) [H: k = 10]
+   w^c_ℓ = media dei w_m sulle estrazioni in cui ℓ è primo   (pesi centrali, se b^1_ℓ > 0)
+   p^c_ℓ = Pr_{i∈c}[ℓ primo con w = w^c_ℓ]                   (fattore di confidenza, 20.000 nuclei estratti)
+   intervallo di Monte Carlo: Wilson al 95% per b^1 e a^(10).
+M = 100.000 estrazioni per categoria e variante [H]. Errore standard massimo di una quota: √(0,25/M) ≈ 0,0016.
+Seme di A1: SEME_A1 = 2121 [H], SeedSequence(SEME_A1).spawn(...) con un flusso per (variante, categoria) in ordine
+fisso di tabella. Non è legato né al seme pubblico 20261128 né a S.
+Dominanza: con i criteri medi di categoria (variante V-media, §5) si calcola la profondità di dominanza di Pareto;
+si riportano l'insieme non dominato e il numero di lotti che non possono stare nei primi 10.
+Previsione algebrica, non empirica [I]: i criteri 2–4 sono uguali per tutte le categorie e i pesi differiscono solo
+su α_0. Quindi le differenze tra categorie vengono SOLO dai criteri 0 e 1 (ancore e budget). Senza il criterio 0
+(A2) le distribuzioni dei pesi sui criteri restanti coincidono per tutte le categorie (proprietà di aggregazione
+della Dirichlet) e le categorie differiscono solo per il criterio 1, che ha due valori per categoria (nuovo,
+recupero): la SMAA per categoria sarebbe quasi degenere.
+Nota sul fattore di confidenza [I]: con dati deterministici vale 1 per costruzione per ogni lotto con b^1 > 0 (il
+baricentro del cono dei pesi in cui ℓ è primo sta nel cono). Qui non è banale perché l'incertezza sui criteri è
+l'eterogeneità dei nuclei; nella variante V-media vale 1 e si riporta come tale.
+
+======================================================================================================
+5. SENSIBILITÀ (un fattore per volta rispetto all'analisi principale; tutte riportate, nessuna decide)
+======================================================================================================
+Filtri iniziali (il percentile si RICALCOLA sul bacino della variante [H]: è il "cosa succede se il filtro fosse
+diverso" dell'intera catena):
+  F1 + E00170 (346); F2 + i 37 lotti da riusare a capacità 0 (382); F3 senza AdP (313, cioè −32, §0);
+  F4 senza lotti da riusare (215); F5 + i 50 lotti GFU, scenario "non validato" (395); F6 senza E00205 (T9, 344).
+  Limite [L]: i filtri interni della Base L (soglie di area, uso del suolo, stato fisico) non si possono variare
+  senza rieseguire una base congelata: A1 non li varia e lo scrive.
+Normalizzazione: N1 min–max sui valori grezzi del bacino al posto del rango percentile (criteri 2–4).
+Direzione della densità: D1 criterio 4 invertito (densità come costo).
+Popolazione della densità: P1 nuclei residenti + nuovi arrivi al numeratore.
+Appartenenza: T1 nuclei della categoria in T* (DD-1 (b), 171.806 [V congiunta]) invece che nel bacino.
+Pesi: W1 Dirichlet(1) per tutte le categorie (riferimento "nessuna informazione" [H]); cambia solo per le due
+  categorie con α_0 = 2.
+Costo: c* cubo e bandi deserti (q50); tarata q05 e q95.
+Aggregazione: V-media, criteri 0 e 1 come media di categoria (nucleo rappresentativo), SMAA classica sui soli pesi.
+Misure di stabilità rispetto all'analisi principale, sui lotti comuni: Spearman di a^(10); Jaccard degli insiemi
+{a^(10) ≥ 0,5}; max |Δa^(10)|; se cambia il lotto con b^1 massimo.
+Etichette descrittive [H] (non sono soglie di accettazione):
+  - lotto "robusto" per la categoria c se a^(10) ≥ 0,5 nell'analisi principale e in tutte le varianti di filtro e di
+    normalizzazione in cui è presente; "dipende dai pesi" se 0,1 ≤ a^(10) < 0,5; "raro" se < 0,1;
+  - classifica della categoria "robusta ai filtri" se in F1–F6 Spearman ≥ 0,9 e Jaccard ≥ 0,7; altrimenti "sensibile
+    ai filtri", con il filtro che la sposta di più.
+Sensibilità globale (Sobol', descrittiva): pesi rappresentati come G_j/ΣG con G_j ~ Gamma(α_cj, 1) indipendenti, più
+  il nucleo come fattore discreto indipendente; uscita Y_ℓ = 1[ℓ nei primi 10] per al più 10 lotti per categoria
+  (quelli con a^(10) più alta e ≥ 0,1 nell'analisi principale); indici del primo ordine (Saltelli 2010) e totali
+  (Jansen) con N = 2^14 e IC bootstrap al 95% (1.000 ricampionamenti); pari merito rotti per id del lotto (Y deve
+  essere funzione deterministica degli input) [H]. Lettura: quota di varianza dovuta ai pesi e quota dovuta
+  all'eterogeneità dei nuclei.
+
+======================================================================================================
+6. CRITERI DI ACCETTAZIONE DI A1
+======================================================================================================
+Test sugli invarianti (test_a1.py; uno solo che fallisce → arresto o "ripeti", §7):
+ I1  Hash: i file delle basi del §0 coincidono con i VERSIONE.md; popolazione con hash di contenuto 61373daf…d11f;
+     ds964 con hash 780dfb9b…cd4d (o regola F3).
+ I2  Bacino: 345 = 215 + 130; capacità 16.186 / 32.478 / 65.071 e 2.898; E00170 escluso; E00205 segnalato.
+ I3  Ogni lotto del bacino ha nil_id presente in ds964, superficie > 0, nil_indice_verde non mancante, densità ≥ 0.
+     Un NIL del bacino con 0 nuclei residenti non è un errore ma si segnala [L].
+ I4  Superficie: |area EPSG:32632 − Shape_Area| / Shape_Area ≤ 1% per ogni NIL [H]; Σ aree NIL vs area
+     dell'unione dei NIL ≤ 0,1% (nessuna sovrapposizione) [H]; Σ aree NIL vs area del confine ds2841 ≤ 1% [H].
+     Se il primo controllo fallisce si riporta di quanto e si usa l'area calcolata, dichiarandolo.
+ I5  Σ_NIL nuclei residenti = 780.935 (nuclei "residente" della popolazione base).
+ I6  Percentile: x̃ ∈ [0,1]; media sul bacino = 0,5 (tolleranza 1e-12); valori grezzi uguali → x̃ uguale; Spearman
+     tra x̃ e valore grezzo = 1 (criteri 2 e 4) e = −1 (criterio 3).
+ I7  Categorie: conteggi dei richiedenti per categoria uguali alle quote della congiunta §2.1 (343.108 in tutto);
+     |T*| = 171.806 con DD-1 (b).
+ I8  SMAA su casi a mano: (a) 2 lotti (1,0) e (0,1), pesi Dirichlet(1,1) → b^1 = 0,5 ± 0,005 ciascuno; (b) un lotto
+     che domina tutti → b^1 = 1; (c) lotti con profondità di dominanza ≥ 10 → a^(10) = 0 esatto (V-media);
+     (d) Σ_ℓ b^r_ℓ = 1 per ogni r; (e) pesi centrali sul simplesso.
+ I9  Campionatore: media dei pesi estratti entro 0,005 da α_cj/Σα_c per ogni j e categoria.
+ I10 x̃_1 ∈ [0,1]; nessun NaN nelle tabelle consegnate.
+Riproducibilità:
+ R1  Due esecuzioni da zero danno criteri_2_4.csv e nil.csv con SHA-256 identico.
+ R2  Stesso SEME_A1 → uscite SMAA identiche byte per byte.
+ R3  Due semi diversi (SEME_A1 + 1, SEME_A1 + 2): max_ℓ,c |Δa^(10)| ≤ 0,011 e max |Δb^1| ≤ 0,011 [H: 5 errori
+     standard della differenza di due stime indipendenti nel caso peggiore, 5·√(0,5/M)].
+Consegna completa:
+ K1  criteri_2_4.csv con i criteri 2, 3, 4 per i 345 lotti, senza mancanti; nil.csv con superficie e residenti.
+ K2  SMAA per le sei categorie e "tutti": b^1…b^10, a^(10), pesi centrali, p^c, IC di Monte Carlo, insieme non
+     dominato; tutte le sensibilità del §5 con le misure di stabilità; Sobol' descrittivo.
+I risultati SMAA sono probabilità con intervalli, non una classifica unica; nessun risultato SMAA decide l'esito.
+
+======================================================================================================
+7. ESITO E REGOLA DI ARRESTO
+======================================================================================================
+PASSA: I1–I10, R1–R3, K1 e K2 tutti soddisfatti.
+RIPETI: un test fallisce per un errore di codice che si corregge senza cambiare nessuna scelta di questo documento
+  (registrato in esecuzioni/registro.txt con data e motivo).
+ARRESTO (congiunta §8 punto 2, ticket di revisione, decide Dennis): manca un ingrediente (criterio 3 o 0 da A2;
+  superficie dei NIL non verificabile; hash delle basi diverso) oppure il revisore segnala un difetto grave.
+Ogni cambiamento dopo il commit di questo file va in una sezione "Deviazioni" in coda, con data, motivo, chi ha
+deciso e se prima o dopo aver visto esiti.
+
+======================================================================================================
+8. SCELTE DA DECIDERE PRIMA DEL COMMIT (coordinatore / Dennis)
+======================================================================================================
+DA-1 Dipendenza da A2 per i criteri 0 e 3. (a) A1 aspetta il congelamento di A2; (b) A1 in due tempi: ora C1 con i
+     criteri 2 e 4 e la SMAA "parziale" sui criteri {1, 2, 4} (dichiarata quasi degenere tra categorie, §4); dopo A2,
+     criterio 3 e SMAA completa come supplemento con lo stesso seme. Raccomando (b): la superficie dei NIL (lacuna
+     della congiunta) si chiude subito. Con (b) A1 non "passa" finché il supplemento non chiude K1–K2.
+DA-2 Percentile per le celle "lotti" del confronto (senza AdP, senza riusare, con GFU): la congiunta dice "fisso" ma
+     non dice su quale bacino nelle celle di filtro. A1 consegna entrambe le versioni (fissa sui 345; ricalcolata sul
+     bacino della cella); la scelta è del preparatore/coordinatore, non di A1.
+DA-3 Analisi principale a livello di nucleo (raccomandata) contro media di categoria (V-media). Se si preferisce la
+     V-media come principale, si scambiano solo i ruoli; nient'altro cambia.
+Discrepanza da registrare (non la correggo): congiunta §5.6 "senza AdP (36 lotti)" vale per tutta la Base L; nel
+bacino dei 345 sono 32 (§0).
+
+Cosa non ho verificato: il CRS dell'attributo Shape_Area di ds964; la riproducibilità del download di ds964 e ds2841
+oggi; il formato delle consegne di A2; i riferimenti [S] sul testo.
