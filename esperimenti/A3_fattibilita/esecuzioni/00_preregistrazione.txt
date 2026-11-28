@@ -1,0 +1,219 @@
+PRE-REGISTRAZIONE — A3: fattibilità economica per lotto e regime del suolo (ticket #23, parte di #15)
+Versione 1, scritta il 28/11/2026 dall'agente economista-abitativo (istanza Claude), PRIMA di ogni esecuzione di A3.
+Nessun codice A3 scritto, nessun calcolo A3 eseguito. Vale solo dal commit che la introduce (fatto da Dennis o dal
+coordinatore); l'hash va in esecuzioni/00_preregistrazione.sha256 e nella riga 1 di esecuzioni/registro.txt.
+Marche: [V] verificato in questa sessione (file aperto, hash ricalcolato, codice letto); [S] secondaria; [I] inferenza;
+[H] ipotesi o parametro scelto; [L] lacuna. Termini: CONTEXT.md.
+
+======================================================================================================
+0. COSA HO LETTO E COSA HO VISTO (cecità)
+======================================================================================================
+Letti in questa sessione [V]: PROTOCOLLO_LABORATORIO.md; CONTEXT.md; ticket #23 (titolo, testo, nessun commento);
+esperimenti/prereg/00_preregistrazione_congiunta.md (CONGELATA; SHA-256 ricalcolato 5940e7cd…a48a, uguale al file
+.sha256), in particolare §2.4, §3.0, §3.3, §6; E_economia_v2: VERSIONE.md, REPORT.md, esecuzioni/00_preregistrazione.txt,
+run.py (r. 1–240 e 400–432), esito_criteri.json (chiavi, E7); L_lotti_v7/VERSIONE.md; P_popolazione_v4/run.py
+(r. 185–200, 334–360: definizione del canone OMI della Base P).
+NON letti, per regola: esperimenti/prereg_pilota/; il seme segreto S (né cercato né usato).
+Ho visto, prima di scrivere (non sono esiti di A3, ma li dichiaro):
+- i valori di c* per regione della Base E (c_star_per_regione.csv; uguali alla tabella del §3.0 della pre-registrazione
+  congiunta) e le quote della Base E nel suo REPORT;
+- un controllo sugli input: la statistica del canone OMI della Base E (Loc_max NORMALE) sta sopra quella della Base P
+  (media di Loc_min e Loc_max NORMALE) di un fattore 1,07–1,21, mediana 1,17, sui 420 lotti con NORMALE disponibile;
+  mediana sui lotti edificabili 14,75 contro 12,75 €/m²/mese [V, calcolo in sessione sullo stesso file OMI].
+Conseguenza: la scelta A3-H5 (statistica del canone OMI) è presa conoscendo la direzione del suo effetto su S_dev.
+Per questo entrambe le statistiche si consegnano e si riportano con lo stesso peso.
+
+======================================================================================================
+1. DOMANDA E CONSEGNA
+======================================================================================================
+Ticket #23 [V]: "Applicare la Base E a tutti i lotti: dove il canone a costo regge per ciascuna categoria, con quale
+regime del suolo (acquisto, diritto di superficie, cessione pubblica)?"
+Consegna fissata dalla pre-registrazione congiunta §6 [V]: "c* per lotto (nuovo o recupero, regioni, q05/q50/q95) e
+canone OMI della zona del lotto; nessun vincolo". A3 è un'analisi a monte: deve chiudersi e congelarsi prima di B0–B6.
+A3 consegna quindi due cose distinte, da non confondere:
+ (i)  INGRESSO DEI METODI (vincolante per forma, §3.0 della congiunta): per ogni lotto del bacino, c* con suolo gratuito
+      (regime di cessione) nelle tre regioni, q05/q50/q95, T = 60, e il canone OMI della zona del lotto. Nient'altro.
+ (ii) RISPOSTA AL TICKET (descrittiva, non entra nei metodi): c* e gap fondiario ΔL per lotto e regime del suolo
+      (acquisto, diritto di superficie, cessione), e una tabella per categoria della quota di nuclei con costo ≤ budget.
+Il risultato non è "chi vince" né un elenco di lotti fattibili: è la regione dei parametri in cui la cooperativa regge,
+per lotto e regime, con le quote come quote della regione dei parametri (F-e).
+
+======================================================================================================
+2. FONTI E INPUT (tutti in sola lettura, verificati per hash prima di ogni calcolo)
+======================================================================================================
+ B-E  Base E v2, congelata 23/11 [V, hash ricalcolati in sessione, uguali a VERSIONE.md]:
+      run.py 45cccede…25fe; tabelle/c_star_per_regione.csv 0c44a0f4…a3b3; tabelle/delta_L_lotti.csv.gz 97a129ce…b883;
+      tabelle/lotti_omi.csv 135d2fef…d2faf3; esito_criteri.json 689ea552…6424.
+      Cache OMI 2025/2 in esperimenti/_cache/E_economia/ (loc.csv 588850f7…be, compr.csv 786273d1…92b,
+      zone_omi_2025_2.geojson 656a1e11…edc5) [V], la stessa che run.py della Base E verifica in check_inputs().
+ B-L  Base L v7, congelata 22/11: lotti_v7.gpkg 5d464a3c…22ac [V].
+ B-P  Base P v4, congelata 28/11: tabelle/richiedenti_base.csv.gz 5afda2b7…cd04e [V]; 343.108 nuclei (253.063 residenti,
+      31.045 nuovi arrivi, 59.000 studenti) [V]; mq 45–95 per i non studenti, assente per gli studenti [V].
+ PC   Pre-registrazione congiunta congelata, SHA-256 5940e7cd…a48a [V].
+ OMI  Il file delle locazioni OMI 2025/2 della Base P (ds3024_omi_loc.csv) ha lo stesso SHA-256 (588850f7…) del loc.csv
+      della Base E [V]: stessi dati, statistica diversa (A3-H5).
+Nessuna fonte nuova e nessuno scaricamento: A3 applica le basi congelate. Se in fase 2 servisse un dato non presente
+nelle basi, lo dichiaro [L] e mi fermo su quel punto.
+
+======================================================================================================
+3. METODO (formule della Base E, non modificate)
+======================================================================================================
+ 3.1 Motore. Si importa E_economia_v2/run.py SENZA modificarlo (sys.dont_write_bytecode = True, per non scrivere nella
+     cartella congelata) e se ne usano: sample(), omi(), lotti(), taratura(), vra(), lstar(), cstar(), price(),
+     lot_terms(), varianti(). Seme 4519 e N = 20.000 della Base E; A3 non fa nessuna estrazione casuale nuova.
+     Margine del developer: π_R SU RICAVO (vra(margine="ricavo"), predefinito della Base E, π_R ∈ [0,10; 0,20] [S])
+     [V, codice]. Il margine entra solo nel suolo di mercato L_mkt, quindi solo nei regimi acquisto e diritto di superficie.
+ 3.2 Canone di pareggio (c*) per lotto ℓ, regime g, punto θ del cubo: valore di c₀ per cui ΔL^(g) = 0, cioè
+       c*_g(θ) = (L_g(θ) − L*(θ; c₀=0)) / (L*(θ; c₀=1) − L*(θ; c₀=0))        (cstar() della Base E)
+     con, come in regimi() della Base E [V]:
+       cessione:                     L_g = 0                                   (= "suolo gratuito" del §3.0 della congiunta)
+       diritto di superficie α=0:    L_g = 1 €/m² di area per m² di SL = area/SL
+       diritto di superficie α=0,5;  L_g = α · L_mkt
+       α=0,8:
+       acquisto:                     L_g = (1 + τ) · L_mkt, con VF0 / VFs / VFe come nella Base E
+     L_mkt = max(VRA, 0) per m² di SL. VF = 0 in cessione e diritto di superficie (Base E m3).
+     Quantili q05/q50/q95 di c*_g(θ) su ciascuna regione: tarata (Θ*_cal), cubo (Θ*), bandi deserti (Θ_rov*).
+ 3.3 Variante per lotto (D3 della congiunta [V]): lotto edificabile → "nuovo"; lotto da riusare → "R1 recupero"
+     (SL = volume_fonte_m3 / 3,2, come lot_terms() [V]). Con suolo gratuito c* dipende solo dalla variante: è uguale
+     per tutti i lotti della stessa variante e per ogni FAR [I, dal codice: cstar(th, 0, T, rec) non usa il lotto].
+ 3.4 Gap fondiario per lotto e regime: ΔL^(g) = L_g − L*(c₀), per m² di area; quantili q05/q50/q95 su Θ*_cal a
+     c₀ = 90 e quota della regione con ΔL ≤ 0 per c₀ ∈ {60, 75, 90, 110, 130}: si ESTRAGGONO da delta_L_lotti.csv.gz
+     (non si ricalcolano) e si controllano contro il ricalcolo (criterio A3-3).
+ 3.5 Canone OMI della zona del lotto (€/m²/mese), zona = colonna `zona` di lotti_omi.csv (zona di massima
+     sovrapposizione; coincide con la zona del punto interno in 433 lotti su 433 [V]). Due statistiche (A3-H5).
+ 3.6 Tabella per categoria (descrittiva, risposta al ticket). Per nucleo i: costo cooperativa c_iℓ = c*·m²_i/12
+     (formula del §3.0 della congiunta [V]); costo developer = canone OMI della zona del lotto × m²_i (§3.3 della
+     congiunta). Quota di nuclei con costo ≤ B_i (= colonna budget della Base P), per categoria, su (a) bacino e (b) T*
+     (DD-1 (b): non studenti con canone_mese > budget, più studenti idonei DSU). Studenti: m² = 45 (DD-2 (a)), tabella
+     a parte. Per i regimi che dipendono dal lotto (acquisto, diritto di superficie, developer) la quota è la media sui
+     345 lotti del bacino pesata con la capacità (cap_far1 per gli edificabili, cap_recupero per i lotti da riusare),
+     come la distribuzione dei posti del §5.4 della congiunta (A3-H8).
+ 3.7 Sensibilità (oltre alle tre regioni, ai tre quantili e alle tre durate). Prezzo del suolo: i cinque regimi, i tre
+     scenari VF dell'acquisto, FAR 0,5 / 1 / 2 per gli edificabili. Costo di costruzione, tasso, manutenzione, η: c* q50
+     con suolo gratuito (nuovo e R1, T = 60, Θ*_cal) per terzili di c_new, ρ (solo R1), i_D, i_E, D, δ, η. Nessun nuovo
+     PRCC: si rimanda a quello della Base E (tabelle/prcc.csv) [V che esiste; valori non riletti qui].
+
+======================================================================================================
+4. SCELTE [H] (da confermare da Dennis o accettare provvisoriamente, registrandolo)
+======================================================================================================
+ A3-H1 Lotti in uscita: i 383 lotti della Base L v7 (216 edificabili + 167 da riusare), con la colonna nel_bacino
+       vera per i 345 del §2.4 della congiunta (215 edificabili senza E00170, 130 da riusare con cap_recupero > 0 [V]).
+       I 50 lotti GFU restano fuori (Base L: solo scenario non validato). L'ingresso dei metodi (1.(i)) contiene solo
+       i 345.
+ A3-H2 Durata: T = 60 primaria (D4 della congiunta [V]); T = 30 e 90 come sensibilità, mai nell'ingresso dei metodi.
+ A3-H3 Variante dei lotti da riusare: solo R1 recupero (D3 [V]); R2 (demolizione e nuovo) non si consegna. Tutti i 167
+       lotti da riusare hanno volume_fonte_m3 > 0, quindi R1 è definita per tutti [V].
+ A3-H4 FAR per acquisto e diritto di superficie degli edificabili: FAR 1 primaria (come κ_T base), FAR 0,5 e 2 come
+       sensibilità. L_mkt per m² di SL dipende dal FAR solo attraverso la quota ERS (s_ers = 0,4 se SL ≥ 10.000 m²) [V].
+ A3-H5 Statistica del canone OMI (DA DECIDERE, vedi §8). Si consegnano entrambe, €/m²/mese, Abitazioni civili:
+       canone_omi_P = (Loc_min + Loc_max)/2 stato NORMALE: la statistica con cui la Base P ha definito T* [V];
+                      zone C13 e D39 (13 lotti) senza NORMALE [V]: ripiego (Loc_min + Loc_max)/2 OTTIMO [H], marcato;
+       canone_omi_E = Loc_max NORMALE, ripiego Loc_min OTTIMO: la colonna canone di lotti_omi.csv della Base E [V].
+       Raccomandazione: canone_omi_P primaria per S_dev, perché misura il mercato con la stessa scala usata per
+       definire T* e B_i; canone_omi_E come lettura "nuovo, parte alta". Scelta presa conoscendo l'effetto (§0).
+ A3-H6 Acquisto riportato come informativo solo nelle fasce OMI B, C, D (Base E §8 [V]); nelle fasce E (15 edificabili,
+       2 da riusare [V]) e in ogni lotto e regione con mediana di L_mkt = 0 (regola 1.9 della Base E) si marca
+       "non informativo: suolo di mercato nullo nel modello" e non entra in nessuna lettura.
+ A3-H7 Regioni: le tre con lo stesso peso; la tarata è la base, quella dei bandi deserti la lettura prudente.
+ A3-H8 Media sui lotti pesata con la capacità nella tabella per categoria (3.6); la media non pesata si riporta accanto.
+ A3-H9 Tolleranze dei criteri (fissate ora, dalle precisioni dei file congelati [V, run.py r. 384 e 418]):
+       c_star_per_regione.csv è arrotondata a 2 decimali → tolleranza 0,006 €/m²/anno;
+       c* in delta_L_lotti è a 4 decimali → 0,0006 €/m²/anno; dL a 0 decimali → 0,51 €/m² di area;
+       quote a 4 decimali → 0,00006.
+
+======================================================================================================
+5. CRITERI DI ACCETTAZIONE (fissati ora, prima di ogni calcolo)
+======================================================================================================
+ A3-0 Integrità degli input: tutti gli hash del §2 coincidono; altrimenti arresto senza calcolo.
+ A3-1 Coerenza con c_star_per_regione.csv: per ogni variante (nuovo, R1), T ∈ {30, 60, 90} e regione, il ricalcolo di
+      c* con suolo gratuito (q05, q50, q95) coincide con la tabella entro 0,006; gli n_punti coincidono esattamente
+      (10.912 / 18.982 / 9.419 [V nel file]). L'ingresso dei metodi riporta i valori COPIATI dalla tabella (non ricalcolati),
+      quindi identici a quelli del §3.0 della congiunta.
+ A3-2 Ricostruzione della taratura: n_Theta_star, n_Theta_star_cal, n_Theta_rov_star uguali a esito_criteri.json della
+      Base E (esattamente).
+ A3-3 Coerenza con delta_L_lotti.csv.gz, per tutti i 383 lotti, varianti nuovo (FAR 0,5 / 1 / 2) e R1, T ∈ {30, 60, 90}:
+      (a) a c₀ = 90, regime acq, VF ∈ {0, s, e}: cstar_L0_q05/q50/q95 e cstar_Lmkt_q05/q50/q95 ricalcolati su Θ*_cal
+          coincidono entro 0,0006;
+      (b) a c₀ = 90, tutti i regimi: dL_q05/q50/q95 coincidono entro 0,51;
+      (c) per ogni c₀, regime e VF: quota_cal, quota_cubo, quota_rov coincidono entro 0,00006.
+      Basta una discrepanza fuori tolleranza: arresto (uso sbagliato del motore), nessuna tabella consegnata.
+ A3-4 Coerenza OMI: per i 383 lotti, zona, fascia e canone_omi_E coincidono esattamente con lotti_omi.csv.
+ A3-5 Invarianti (test_a3.py; prima su dati fittizi, poi sui veri):
+      I1 383 righe per lotto, id unici; nel_bacino vero per 345 (215 + 130); E00170 e i 37 lotti da riusare a
+         cap_recupero = 0 hanno nel_bacino falso.
+      I2 q05 ≤ q50 ≤ q95 in ogni riga.
+      I3 c* con suolo gratuito uguale per tutti i lotti della stessa variante e per ogni FAR (D3).
+      I4 per ogni θ (quindi per ogni quantile), lotto e T: c*_ces ≤ c*_ds,α=0; c*_ces ≤ c*_ds,0,5 ≤ c*_ds,0,8
+         ≤ c*_acq,VF0 (perché L_mkt ≥ 0, τ ≥ 0 e cstar è crescente in L_g).
+      I5 c* con suolo gratuito decresce con T (30 > 60 > 90) per ogni θ con r > 0.
+      I6 canone_omi_P e canone_omi_E > 0 e senza valori mancanti dopo il ripiego; ripiego usato in 13 lotti esatti.
+      I7 nessuna colonna di fattibilità binaria per lotto e nessun conteggio di lotti "fattibili" in nessuna tabella.
+      I8 quote della tabella per categoria in [0, 1]; non crescenti passando da q05 a q50 a q95 della stessa regione.
+ A3-6 Riproducibilità: run.py esegue il calcolo due volte in processo e confronta l'hash di contenuto delle tabelle;
+      una seconda esecuzione da riga di comando deve dare lo stesso hash. README di due righe.
+ Esito: PASSA se A3-0…A3-6 passano. Ogni fallimento è arresto (§7), non correzione silenziosa.
+
+======================================================================================================
+6. FORMULAZIONI AMMESSE NEL REPORT
+======================================================================================================
+ Ereditate dalla Base E (VERSIONE.md e REPORT §5 [V]), nella loro forma: F-a, F-c, F-d, F-e, F-f. F-b VIETATA:
+ non si scrive mai che con suolo ceduto e T = 90 il canone di 90 €/m²/anno "regge"; si può riportare solo la quota,
+ con la dipendenza da η e gli strati di r della Base E.
+ Forme di A3 (riempite con i numeri della fase 2, mai senza regione, quantile, T e regime):
+ G-1 "Con suolo gratuito il canone di pareggio è [c* q50] (q05–q95: […]) €/m²/anno per il nuovo e [ … ] per il
+     recupero a T = 60, nella regione [tarata / cubo / bandi deserti]; è uguale su tutti i lotti della stessa variante:
+     la Base E non distingue le zone dal lato cooperativa."
+ G-2 "Nel lotto ℓ (fascia B, C o D), con acquisto a mercato (VF …, FAR …), il canone di pareggio è […]; il suolo di
+     mercato aggiunge […] €/m²/anno rispetto alla cessione." Mai per la fascia E o per lotti "non informativi".
+ G-3 "La quota della regione [ … ] in cui ΔL^(g) ≤ 0 a c₀ = […] è […]": quota della regione dei parametri, non
+     probabilità (F-e); errore di taratura non misurato (E5 della Base E).
+ G-4 "Nella popolazione sintetica (Base P v4, reddito non validato), la quota della categoria [ … ] con costo ≤ budget
+     è […] con c* [regione, quantile, regime] e [ … ] al canone OMI": non è una stima di Milano né un esito di metodo.
+ Vietato: "il lotto ℓ è fattibile / non fattibile"; contare lotti fattibili; usare A3 o la Base E come vincolo per
+ lotto in B0–B6 (F-f); presentare le differenze tra fasce in cessione come geografia (Base E C4); confondere il
+ margine su ricavo con quello su costo.
+
+======================================================================================================
+7. REGOLA DI ARRESTO, DEVIAZIONI, LIMITI
+======================================================================================================
+ Arresto (PROTOCOLLO e congiunta §8 punto 2): fallisce un criterio di §5; manca un input o un hash non coincide; il
+ revisore segnala un difetto grave. Si apre un ticket di revisione e decide Dennis. Vietato, dopo l'esecuzione,
+ cambiare tolleranze, scelte A3-H1…H9, forme del §6. Deviazioni in esecuzioni/registro.txt con data, motivo, chi
+ decide, prima o dopo aver visto esiti.
+ Limiti noti prima di eseguire:
+ - Errore di taratura non misurato (Base E E5); K1 vincolo di segno, contraddetto in parte dai bandi deserti [S].
+ - η senza fonte e decisivo (Base E V6); ramo developer non tarato su compravendite: tocca acquisto e diritto di
+   superficie, non la cessione.
+ - c* per diritto di superficie e acquisto nelle regioni cubo e bandi deserti non esiste nelle tabelle della Base E:
+   è un calcolo nuovo con il motore congelato, verificato solo indirettamente (A3-1…A3-3 coprono il motore, non quella
+   combinazione) [I].
+ - [L] Coerenza delle superfici: nella Base E c₀ è per m² di superficie locabile (η × SL); la formula c_iℓ = c*·m²_i/12
+   della congiunta usa mq della Base P, la cui definizione (utile o commerciale) non ho verificato. Non cambio la formula
+   (è congelata); in fase 2 leggo la definizione di mq nella Base P e la riporto come limite.
+ - [L] Due statistiche OMI diverse tra Base E e Base P (A3-H5); un solo semestre (2025/2).
+ - Il reddito della Base P non è validato; studenti con un modello di budget diverso (DD-1, DD-2).
+
+======================================================================================================
+8. DA DECIDERE (Dennis) PRIMA DELLA FASE 2
+======================================================================================================
+ DA-1 Statistica del canone OMI per S_dev (A3-H5): raccomandata canone_omi_P (media NORMALE, come T*), con canone_omi_E
+      accanto. Se Dennis sceglie canone_omi_E, cambia solo quale colonna è "primaria"; le due si consegnano comunque.
+ DA-2 Perimetro della risposta al ticket (1.(ii)): c* per diritto di superficie e acquisto nelle tre regioni (calcolo
+      nuovo con il motore congelato) e tabella per categoria. Alternativa minima: solo l'ingresso dei metodi (1.(i)) più
+      l'estrazione da delta_L_lotti (sola regione tarata).
+ DA-3 Conferma di A3-H1…H9 (o accettazione provvisoria del coordinatore, registrata come "non di Dennis").
+
+======================================================================================================
+9. PIANO DELLA FASE 2 (dopo il commit di questo file)
+======================================================================================================
+ 1. Riga 1 del registro con il commit; sha256 di questo file.
+ 2. Skill ponytail; run.py e test_a3.py minimi in esperimenti/A3_fattibilita/; test prima su dati fittizi.
+ 3. A3-0, A3-2, A3-1 prima di qualunque tabella per lotto; poi A3-3, A3-4; poi le tabelle:
+    tabelle/A3_ingresso_metodi.csv (345 lotti: id, classe, variante, zona, fascia, canone_omi_P, canone_omi_E, ripiego,
+    c* q05/q50/q95 × 3 regioni, T = 60, suolo gratuito);
+    tabelle/cstar_lotti_regimi.csv (383 lotti × variante/FAR × T × regione × regime, q05/q50/q95, informativo);
+    tabelle/quote_dL_lotti.csv (estratto da delta_L_lotti, con controllo A3-3);
+    tabelle/sostenibilita_categorie.csv e tabelle/sostenibilita_studenti.csv; tabelle/sensibilita_cstar.csv;
+    esito_criteri.json.
+ 4. Doppia esecuzione (A3-6); REPORT.md in 8 punti; revisione del revisore-metodologico, che non ha eseguito la prova;
+    VERSIONE.md solo dopo la decisione di Dennis.
