@@ -43,7 +43,7 @@ def teach_back(w, X, lotti, u, P=None):  # §2.4 d: per criterio j il minimo t d
             t = np.where(A > B, d0 / (A - B), np.inf)
         t = np.where(t <= 1, t, np.inf).reshape(n, -1); k = t.argmin(1)
         T[:, j] = t[np.arange(n), k]; U[:, j] = lotti[np.arange(n), k // fuori.shape[1]]; E[:, j] = fuori[np.arange(n), k % fuori.shape[1]]
-    return dict(t=T, punti=100 * T * (1 - w), entra=E.astype(int), esce=U.astype(int))
+    return dict(t=T, punti=np.where(np.isinf(T), np.inf, 100 * np.where(np.isinf(T), 0, T) * (1 - w)), entra=E.astype(int), esce=U.astype(int))
 
 
 def aggiorna(w, X, proposti, accettati, passo=0.1):  # §2.5 = regola del §5.1, coppie (accettato, rifiutato) in blocco

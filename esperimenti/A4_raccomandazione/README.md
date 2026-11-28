@@ -1,0 +1,2 @@
+A4 (#24): `a4.py` è la funzione di raccomandazione (solo numpy; `proponi`, `teach_back`, `aggiorna`, `criteri01`, `proietta`). B6 usa solo questo file.
+`python3 run.py` rifà tutti i test della pre-registrazione `esecuzioni/00_preregistrazione.txt` sui 50 lotti sintetici della Base P v4 (seme pubblico 20261122) e scrive `tabelle/A4_esito.json`. Servono numpy, pandas e la Base P v4 (`requirements.txt` di quella cartella).

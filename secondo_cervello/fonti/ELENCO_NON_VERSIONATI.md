@@ -12,3 +12,5 @@ Cartella: `C:\Users\Caredda Dennis\Desktop\TESI`. Censimento del 2026-10-27 (dim
 | `spatial_milano_lab/` | Copia integrale dello scratch del lab (28/10): `mi/raw` (DBT_2020.zip 569 MB, catasto, PGT, OMI…), `mi/out`, `mi/site*`, `istat_samples`, `raw*`, `shots`. Hash in `INVENTARIO_SCRATCH.txt` | ~1 GB |
 
 Nella cartella condivisa del progetto (non nel repo): `tesi_out/arricchimenti/*/figure/` (PNG estratte dai PDF, ~30 MB), `tesi_handoff/riferimenti_zha/` (6 PNG, ~3,9 MB), `uploads/hearth/` (10 PNG anonimi, ~4,6 MB), `TESI/` (copia parziale dei PDF), `spatial_milano_lab_recuperato/` (parcels.csv.gz, pkl, PNG e tasselli del lab, ~50 MB).
+
+- **GTFS ATM/AMAT feed_version 425** (Comune di Milano ds929, CC BY; validità 26/10–30/11/2026; SHA-256 c35982cc…), in `esperimenti/_cache/A2_accessibilita/raw/`. Dopo il 30/11 lo stesso URL serve un altro feed: **copiare sul PC (`Desktop\TESI`)**. Anche GTFS Trenord, OSM Lombardia (2026-11-27) e matrice ISTAT del pendolarismo 2011: hash nella pre-registrazione di A2.

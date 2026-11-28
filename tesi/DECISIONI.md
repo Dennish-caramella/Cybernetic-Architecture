@@ -119,3 +119,6 @@ Sulla pre-registrazione di A3 (`esperimenti/A3_fattibilita/esecuzioni/00_preregi
 
 ## 2026-11-28 — A1: scelte provvisorie del coordinatore (non di Dennis)
 Sulla pre-registrazione di A1 (`esperimenti/A1_multicriterio/esecuzioni/00_preregistrazione.txt`): DA-1 (b) A1 in due tempi (criteri 2 e 4, superficie NIL, SMAA parziale {1,2,4} subito; criterio 3 e SMAA completa dopo A2); DA-2 A1 consegna entrambe le versioni del percentile, primaria per il preparatore quella ricalcolata sul bacino della cella [H]; DA-3 SMAA a livello di nucleo, media di categoria come variante. Da confermare con Dennis.
+
+## 2026-11-28 — A2: scelte provvisorie del coordinatore (non di Dennis)
+Sulla pre-registrazione di A2 (`esperimenti/A2_accessibilita/esecuzioni/00_preregistrazione.txt`): (1) "più vicina" = più vicina in tempo, linea d'aria come sensibilità; (2) ancora "cura": lettura letterale della congiunta (medico vicino alla residenza attuale), medico vicino al lotto come sensibilità S8; (3) le 13 ancore di cura appena fuori Milano seguono la regola letterale e si riportano; (4) esposizione e 2SFCA non sono consegne di A2; (5) nidi 2018/19 ereditati dalla Base P. Da confermare con Dennis. Il GTFS ATM in cache (validità fino al 30/11/2026) è l'unica copia: da salvare anche sul PC.

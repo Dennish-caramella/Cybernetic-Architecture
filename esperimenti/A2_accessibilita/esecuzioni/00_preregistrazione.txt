@@ -1,0 +1,108 @@
+PRE-REGISTRAZIONE A2 — accessibilità dei lotti alle ancore dei nuclei (ticket #22, parte di #15)
+Scritta il 2026-11-28 tra le 19:30Z e le 20:15Z dall'agente analista-accessibilita, PRIMA di scrivere codice di calcolo e PRIMA di qualsiasi tempo di viaggio. L'SHA-256 è in 00_preregistrazione.sha256.
+VALIDITÀ: vale solo se è committata prima della prima esecuzione del calcolo A2 (pilota compreso). Il commit sarà la riga 1 di esecuzioni/registro.txt. Dopo il commit nessuna regola cambia; sono ammesse solo correzioni di codice o di acquisizione dei dati, a registro con il motivo. Ogni altro cambiamento è una deviazione (prereg congiunta §9.2).
+VINCOLI: segue la pre-registrazione congiunta CONGELATA (esperimenti/prereg/00_preregistrazione_congiunta.md, §2.1, §2.4, §3.0 criteri 0 e 3, §6 riga A2, D13). Non la modifica. Basi usate in sola lettura: Base L v7 (lotti_v7.gpkg, layer "lotti") e Base P v4 (tabelle/ancore_richiedenti_base.csv.gz, tabelle/richiedenti_base.csv.gz, tabelle/categorie_base.csv). Non uso il seme segreto S né le utilità vere (G3_veri_astratti.csv non si apre). Non leggo esperimenti/prereg_pilota/.
+Marche: [V] verificato in questa sessione; [S] secondaria; [I] inferenza; [H] ipotesi o parametro scelto; [L] lacuna. Termini: CONTEXT.md.
+
+0. COSA HO VISTO PRIMA DI SCRIVERE
+ - Struttura delle ancore della Base P v4 (run.py r. 374-413, letto) [V]:
+   lavoro = centroide della sezione di censimento 2011 di destinazione (flussi ds390, 2011) oppure centroide del comune fuori Milano (ds391);
+   scuola_<livello> = scuola del livello più vicina (euclidea) alla RESIDENZA attuale; livelli nido, infanzia, primaria, sec1, sec2;
+   cura = medico di medicina generale (MMG) attivo più vicino (euclideo) alla residenza, per i nuclei con capofamiglia ≥ 65;
+   universita = una sede dell'ateneo dello studente.
+   fuori_milano = vero se il punto sta fuori dal confine comunale (buffer 1 m).
+ - Conteggi su ancore_richiedenti_base.csv.gz [V, calcolo]: 449.956 ancore di 343.108 nuclei; lavoro 249.359 (49.237 fuori Milano); cura 75.935 (13 fuori Milano: MMG appena oltre il confine); scuole 65.662 (0 fuori); università 59.000 (0 fuori). Punti distinti: 7.879, di cui 6.973 dentro Milano. Nuclei con TUTTE le ancore fuori Milano: 30.067 (coincide con prereg congiunta §2.1).
+ - Bacino dei lotti: 345 (215 edificabili senza E00170 + 130 da riusare con cap_recupero > 0), geometrie valide, EPSG:32632; area mediana 3.798 m², massima 98.114 m² [V, calcolo].
+ - Fonti di rete: solo intestazioni, calendari e conteggi (§1). NESSUN tempo di viaggio calcolato. Della matrice ISTAT 2011 ho letto solo il tracciato e contato i record con residenza Milano (10.866 record di tipo L); NON ho guardato la distribuzione dei tempi.
+
+1. FONTI (scaricate il 2026-11-28, copie in esperimenti/_cache/A2_accessibilita/raw/, non versionate)
+ F1 GTFS ATM/AMAT, Comune di Milano ds929 "Orari del trasporto pubblico locale nel Comune di Milano in formato GTFS" [V].
+    URL: https://dati.comune.milano.it/dataset/ae3f3db9-de61-45b7-94e7-9395c0e3ef53/resource/6251f156-4c74-4a0b-904e-01bcb701a686/download/gtfs.zip
+    Licenza: Creative Commons Attribution (CKAN). Pacchetto modificato 2026-10-29. feed_version 425, feed_start_date 20261026, fine 20261130 (surface_end_date e mm_end_date) [V].
+    SHA-256 c35982cc7a71a5f97fb87c818eaf42df4c41031a1947122dbfba2529b537ddaf, 25.482.440 byte. Solo calendar_dates (calendar.txt vuoto), nessun frequencies.txt; 170 linee: 148 bus, 17 tram, 5 metropolitana; 4.919 fermate [V].
+    ATTENZIONE [I]: lo stesso URL servirà un feed diverso dopo il 30/11/2026. La copia in cache è il riferimento; va conservata anche sul PC (come i PDF) perché il calcolo sia rifacibile.
+ F2 GTFS Trenord "Orario Ferroviario Regionale Gtfs", Regione Lombardia, dataset 3z4k-mxz9 [V].
+    URL: https://www.dati.lombardia.it/download/3z4k-mxz9/application%2Fzip
+    Licenza: CC BY 4.0 (metadati Socrata). Ultima modifica della vista 2026-11-21. Servizio 20260726-20261212. File interni datati 2026-08-03 [V].
+    SHA-256 b4296f145b42ccb35c26085470ff4b3fd5dffe533251c0aab312312a73820ad6, 1.660.043 byte. 63 linee (60 ferroviarie, 3 bus); 566 fermate, 24 dentro il confine di Milano [V].
+    Copia di riferimento alternativa: MobilityDatabase mdb-855, versione 2026-08-04 [S, pagina letta].
+ F3 Rete pedonale OSM: estratto Lombardia di OpenStreetMap France [V].
+    URL: https://download.openstreetmap.fr/extracts/europe/italy/lombardia-latest.osm.pbf
+    Stato: sequenceNumber 7390127, timestamp 2026-11-27T02:06:47Z; MD5 273ffb12cb58576671d5f4f570f0381d (uguale al .md5 del server); SHA-256 856f4b0da51e29f3df38d7dfe1ff0b12666c5f3436b698069ce66f8feb36d453; 357.673.082 byte. Licenza dei dati: ODbL (OpenStreetMap) [S].
+    Geofabrik e overpass-api.de NON raggiungibili da questa rete (vedi §9). Non uso Overpass.
+ F4 Servizi e ancore: i file già in esperimenti/_cache/P_popolazione/raw/ (hash in P_popolazione_v4/dati_metadati.csv) [V]: ds47_nidi (filtro CODANNOSCOLASTICO = "1819", come la Base P), ds3014 infanzia, ds3015 primarie, ds3016 sec1, ds78 sec2, ds234 MMG (attivo = "1"), ds2841 confine.
+    Limite [L]: il filtro dei nidi è sull'anno scolastico 2018/19; lo eredito per coerenza con la Base P.
+ F5 Riferimento indipendente: ISTAT, Matrice del pendolarismo 2011 (comunale, record di tipo L con mezzo, orario di uscita e tempo impiegato) [V, tracciato letto].
+    URL: http://www.istat.it/storage/cartografia/matrici_pendolarismo/matrici_pendolarismo_2011.zip (pagina https://www.istat.it/it/archivio/139381)
+    SHA-256 36ab2a95a23c75f48019274d06506887e996c2833c9ac5e994f6ced175ad3586. Licenza: non riletta in sessione [L].
+ F6 Motore: r5py 1.1.7 (PyPI) con il jar R5 v7.5.1-r5py (https://github.com/r5py/r5/releases/download/v7.5.1-r5py/r5-v7.5.1-r5py-all.jar, SHA-256 atteso d50be106cadd7b636cfc0e209052767d7df570629f79fdf98ecd5cf5d2d89be7, dichiarato in r5py/util/classpath.py) [V: pacchetto e jar raggiungibili, codice letto]; OpenJDK 21.0.12 presente [V]. Versioni esatte in requirements.txt al momento dell'installazione.
+
+2. GRANDEZZE DA CONSEGNARE (prereg congiunta §6, A2)
+ T1 Matrice multimodale lotto → punto ancora: per i 345 lotti del bacino (più, come informazione, gli altri lotti edificabili e da riusare, con flag in_bacino) verso tutti i punti ancora distinti dentro Milano, tutte le scuole di ogni livello e le 24 stazioni ferroviarie di Milano. Tempo in minuti, porta a porta (accesso a piedi, attesa, bordo, trasbordi, egresso a piedi), modi TRANSIT + WALK: R5 restituisce il minimo tra il solo cammino e il trasporto pubblico.
+ T2 Per nucleo e lotto: t_ia(ℓ) per ogni ancora a del nucleo, con queste regole:
+    - lavoro e università dentro Milano: T1 verso il punto dell'ancora;
+    - scuola, "ricalcolata rispetto al lotto": per ogni minore, la scuola del suo livello con il tempo T1 minimo dal lotto [H: "più vicina" letta come "più vicina in tempo"; sensibilità S7 con la più vicina in linea d'aria, come la Base P];
+    - cura: il MMG della Base P (vicino alla residenza attuale), perché la prereg congiunta prescrive il ricalcolo solo per la scuola [I, lettura letterale]. Sensibilità S8: MMG più vicino al lotto. Segnalato a Dennis come possibile ambiguità.
+    - ancora fuori Milano (D13): t = min_s T1(ℓ, s) + 30 min, s tra le 24 stazioni ferroviarie di Milano [H del testo congelato; "più vicina al lotto" letta come "più vicina in tempo"; sensibilità S6 con la stazione più vicina in linea d'aria]. Vale per ogni ancora con fuori_milano = vero, comprese le 13 di cura appena oltre il confine (letterale; se ne riporta il numero).
+    t̄_i(ℓ) = media semplice dei t_ia(ℓ) del nucleo (prereg congiunta §3.0, criterio 0).
+ T3 Servizi a piedi (criterio 3): per ogni lotto, tempo SOLO A PIEDI sulla rete OSM verso il nido, l'infanzia, la primaria, la secondaria di I grado e il MMG più vicini in tempo; media dei 5 tempi; rango percentile invertito sui 345 lotti (pari merito: rango medio).
+ T4 Sintesi per categoria: per lotto e categoria, mediana e quartili di t̄_i(ℓ) sui nuclei della categoria; i 30.067 nuclei con tutte le ancore fuori Milano in una tabella a parte (prereg congiunta §6) e anche esclusi dalla sintesi principale.
+ Non consegno un indice di esposizione sociale: nella prereg congiunta l'esposizione E(μ) (§3.5) la calcola il valutatore sull'assegnazione, non A2. La prossimità (T3) non è l'unico criterio: entra accanto a T2 e agli altri criteri del §3.0 [I; la letteratura associa l'uso locale a più segregazione per i quartieri poveri: Abbiasov et al., arXiv:2211.14872, via nota 01_mit_ratti_urban_science.md, S].
+
+3. SCELTE [H] DELLO SCENARIO BASE
+ H1 Giorno: martedì 2026-11-17. Feriale scolastico, non festivo in Italia né a Milano (Sant'Ambrogio è il 7/12) [I]. Entrambi i feed lo coprono [V]: ATM 123 service_id attivi (come gli altri martedì), Trenord 2.893 corse-giorno (come gli altri feriali). È nel passato rispetto alla data di scrittura: gli orari sono quelli programmati, non quelli effettivi.
+ H2 Finestra di partenza: 07:00-09:00 (punta del mattino, coerente con l'orario d'uscita dei pendolari); R5 calcola un tempo per ogni minuto di partenza.
+ H3 Statistica: mediana (50° percentile) sui minuti della finestra. Si salvano anche il 10° e il 90°.
+ H4 Velocità a piedi: 4,5 km/h (1,25 m/s) per tutti i nuclei.
+ H5 Cammino massimo di accesso/egresso al trasporto: 20 min per lato; tempo massimo di viaggio 150 min (oltre: "non raggiungibile", contato).
+ H6 Punto del lotto: representative_point() del poligono (sta sempre dentro il poligono). Limite: per i lotti grandi (fino a ~10 ha) l'accesso reale può differire di alcuni minuti [I].
+ H7 Rete: estratto OSM ritagliato a un riquadro attorno al confine di Milano con margine di 5 km (ritaglio dichiarato nel codice; se R5 regge la Lombardia intera con 15 GB di RAM, nessun ritaglio). Tutti e due i feed GTFS caricati interi.
+ H8 Ritardi: i feed sono orari programmati; non ho una fonte aperta verificata di ritardi storici ATM o Trenord [L]. Il 90° percentile della finestra misura la variabilità dell'attesa, NON i ritardi; lo si dichiara così.
+ H9 Tempi in minuti interi (R5); nessun arrotondamento ulteriore.
+
+4. CRITERI DI ACCETTAZIONE (fissati ora; A2 "passa" solo se passano A-I, A-R e A-V1)
+ A-I Invarianti (test automatici in test_a2.py; uno che fallisce = A2 non passa):
+  I1 Ogni lotto del bacino ha un tempo verso ogni punto ancora dentro Milano, ogni scuola usata, ogni stazione e ogni servizio di T3. Quota di coppie "non raggiungibili" ≤ 0,5% nello scenario base; tutte elencate.
+  I2 Fisica: per ogni coppia, tempo a piedi ≥ distanza euclidea / (4,5 km/h) − 1 min; tempo multimodale ≤ tempo solo a piedi + 1 min (tolleranza per i minuti interi di R5).
+  I3 Fuori Milano: per ogni ancora fuori Milano, t = min sulle stazioni + 30 esattamente; la stazione scelta è una delle 24.
+  I4 Scuola: ogni minore ha esattamente un'ancora scuola per lotto, del livello della Base P (eta_minore), e la scuola scelta appartiene a quel livello.
+  I5 Conteggi riprodotti: 343.108 nuclei, 30.067 con tutte le ancore fuori Milano, 345 lotti; ogni nucleo ha t̄_i(ℓ) finito per ogni lotto del bacino.
+  I6 Determinismo: due esecuzioni da zero (stessa cache) danno lo stesso SHA-256 delle tabelle T1-T4 (nessun frequencies.txt nei feed, quindi R5 non usa estrazioni casuali [I, da confermare dal test]).
+ A-R Riproducibilità: run.py rifà tutto da esperimenti/_cache/A2_accessibilita/raw/ verificando gli SHA-256 del §1; se un hash non coincide si ferma. README di due righe. Output versionati < 20 MB; la matrice completa nucleo × lotto resta in cache (rigenerabile) con l'hash a registro.
+ A-V1 Validazione contro un riferimento indipendente (ISTAT 2011, F5) — soglia [H]:
+  Riferimento: occupati residenti a Milano che lavorano a Milano (motivo 2, luogo 1), tipo residenza 1, record L, orario di uscita classi 2-3 (07:15-09:14), mezzo in {01 treno, 02 tram, 03 metropolitana, 04 autobus urbano/filobus, 12 a piedi}; quote delle 4 classi di tempo impiegato (≤15, 16-30, 31-60, >60 min), pesate con la stima del numero di individui.
+  Modello: 5.000 coppie (residenza, ancora lavoro dentro Milano) estratte senza reinserimento dai richiedenti della Base P con seme pubblico 20261128 [H]; residenza = coordinate del nucleo in nuclei_base_20261122.csv.gz; tempo T1 con le scelte H1-H5 (stessa rete, origine = residenza invece del lotto); quote nelle stesse 4 classi.
+  Soglia: |quota modello − quota ISTAT| ≤ 10 punti percentuali in ognuna delle 4 classi E la classe mediana uguale. Se non passa: A2 non passa (regola di arresto).
+  Limiti dichiarati prima [I]: il riferimento è dichiarato, del 2011 (prima di M4 e di parte di M5), e riguarda chi ha scelto quei mezzi; il modello dà il tempo migliore per tutti, auto-utenti compresi. Ci si aspetta un modello un po' più veloce; la tolleranza di 10 p.p. è una scelta, non un valore di letteratura.
+ A-V2 Confronto a campione con un pianificatore di viaggio indipendente dal motore (informativo, NON bloccante): 30 coppie lotto → ancora estratte con il seme 20261128 (10 brevi < 20 min, 10 medie, 10 lunghe > 45 min secondo il modello), da interrogare A MANO (Dennis o un umano) sul pianificatore ATM o Trenord per martedì 17/11/2026 alle 08:00, senza vedere i tempi del modello. Soglia informativa: errore assoluto relativo mediano ≤ 20% e almeno 24 coppie su 30 entro ±10 min. L'agente non interroga i pianificatori (nessuna API aperta verificata; condizioni d'uso non lette) [L]. Se nessuno la esegue, si scrive "non eseguita".
+ A-V3 Controlli interni (informativi): rapporto rete/linea d'aria dei percorsi a piedi verso i servizi entro 2 km, atteso tra 1,0 e 2,0 nel 95% delle coppie; per 5 coppie di fermate della stessa linea metropolitana, tempo R5 da fermata a fermata contro differenza degli orari nel GTFS (±2 min).
+
+5. SENSIBILITÀ (descrittive; non decidono il passa, ma si riportano tutte)
+ Misura: per ogni categoria, Spearman tra il rango dei 345 lotti per mediana di t̄ nello scenario base e nella variante; e variazione mediana di t̄ in minuti. Etichetta "robusto" se Spearman ≥ 0,90 in tutte le categorie, altrimenti "fragile" (si riporta per quale categoria).
+ S1 Orario: 10:00-12:00 (morbida) al posto di 07:00-09:00.
+ S2 Giorno: mercoledì 2026-11-18; sabato 2026-11-21.
+ S3 Percentile: 10° e 90° al posto della mediana (variabilità dell'attesa; non ritardi, H8).
+ S4 Velocità a piedi 3,6 km/h (rilevante per anziani soli e famiglie con bambini).
+ S5 Costante fuori Milano: 20 e 45 min al posto di 30.
+ S6 Stazione per le ancore fuori Milano: la più vicina in linea d'aria.
+ S7 Scuola: la più vicina al lotto in linea d'aria (regola della Base P) invece che in tempo.
+ S8 Cura: MMG più vicino al lotto invece di quello della Base P.
+ S9 Criterio 3 con velocità 3,6 km/h: Spearman del rango percentile invertito con il base.
+
+6. INCERTEZZA RIPORTATA
+ Per ogni lotto e categoria: mediana di t̄ con l'intervallo dato dal 10°-90° percentile della finestra (S3) e la forbice tra giorni (S2). Le tre fonti di incertezza (orario, giorno, ritardi) si riportano separate; per i ritardi solo la lacuna H8.
+
+7. COSA NON FACCIO
+ - Nessun uso del reddito della Base P (non validato) in A2.
+ - Nessuna auto, bici, sharing, taxi; nessuna tariffa.
+ - Nessun 2SFCA/E2SFCA: la prereg congiunta chiede tempi, non accessibilità con concorrenza sulla capacità dei servizi [I]. Le capacità dei servizi (posti nido, massimali MMG) non sono state verificate [L].
+ - Nessuna modifica di basi congelate o della prereg congiunta.
+
+8. REGOLA DI ARRESTO
+ Se A-I, A-R o A-V1 non passa, o il revisore metodologico segnala un difetto grave: ci si ferma, si apre un ticket di revisione e decide Dennis (PROTOCOLLO_LABORATORIO.md; prereg congiunta §8 punto 2).
+
+9. BLOCCHI DI RETE (2026-11-28, attraverso il proxy dell'ambiente; nessuno aggirato)
+ - download.geofabrik.de: connessione chiusa a metà (ws_closed_mid_exchange), 2 tentativi [V]. Sostituito come FONTE da OpenStreetMap France (stesso dato OSM, estratto diverso): è una scelta di fonte, dichiarata, non un instradamento alternativo.
+ - overpass-api.de: come sopra [V]. Non necessario (R5 legge il PBF). overpass.kumi.systems risponde allo stato ma una query di prova è scaduta in 60 s [V]. Non usato.
+ - api.github.com: 403 senza autenticazione [V]; non necessario (il jar R5 si scarica da github.com/.../releases/download, 200 [V]).
+ - download.bbbike.org/osm/bbbike/Milano/Milano.osm.pbf: 404 (percorso probabilmente sbagliato) [V]; non usato.
