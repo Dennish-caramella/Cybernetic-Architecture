@@ -82,8 +82,24 @@ def wgs(df, ids):
     return g.to_crs(4326)
 
 
+def osm():
+    """H7: ritaglio a confine di Milano + 5 km (riquadro): vie con almeno un nodo dentro, più i nodi a cui rimandano."""
+    import osmium
+    out = os.path.join(OUT, "osm_milano_5km.osm.pbf")
+    if os.path.exists(out): return out
+    src = os.path.join(RAW, "osm_lombardia.osm.pbf")
+    b = gpd.read_file(os.path.join(PRAW, "ds2841_confine.geojson")).to_crs(CRS).buffer(5000).to_crs(4326).total_bounds
+    dentro = lambda n: b[0] <= n.lon <= b[2] and b[1] <= n.lat <= b[3]
+    with osmium.BackReferenceWriter(out, ref_src=src, overwrite=True) as w:
+        for o in osmium.FileProcessor(src, osmium.osm.NODE | osmium.osm.WAY).with_locations():
+            if o.is_way() and any(k in o.tags for k in ("highway", "railway", "public_transport")) \
+                    and any(n.location.valid() and dentro(n.location) for n in o.nodes): w.add_way(o)
+    return out
+
+
 _NET = []
 def rete():
+    if not any(x.startswith("--max-memory") for x in sys.argv): sys.argv += ["--max-memory", "6G"]  # memoria condivisa (registro)
     import r5py
     if not _NET:  # calendar.txt di ATM ha solo l'intestazione e R5 lo rifiuta: copia senza quel file (registro)
         atm = os.path.join(OUT, "gtfs_atm_senza_calendar.zip")
@@ -91,7 +107,7 @@ def rete():
             with zipfile.ZipFile(os.path.join(RAW, "gtfs_atm_ds929.zip")) as zi, zipfile.ZipFile(atm, "w", zipfile.ZIP_DEFLATED) as zo:
                 for n in zi.namelist():
                     if n != "calendar.txt": zo.writestr(n, zi.read(n))
-        _NET.append(r5py.TransportNetwork(os.path.join(RAW, "osm_lombardia.osm.pbf"), [atm, os.path.join(RAW, "gtfs_trenord.zip")]))
+        _NET.append(r5py.TransportNetwork(osm(), [atm, os.path.join(RAW, "gtfs_trenord.zip")]))
     return _NET[0]
 
 
