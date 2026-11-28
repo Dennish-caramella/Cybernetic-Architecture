@@ -1,6 +1,6 @@
 # Report di laboratorio — A3: fattibilità economica per lotto e regime del suolo (ticket #23)
 
-Stato: **candidata, in attesa di revisione indipendente**. Eseguita il 28/11/2026 dall'agente `economista-abitativo`; testo scritto nel file dal coordinatore. A3-0…A3-6 passano: A3-0 con una deviazione registrata (registro, voce 5), accettata dal coordinatore (non da Dennis); A3-6 vedi `esito_criteri.json`. Le scelte DA-1…DA-3 sono provvisorie del coordinatore, **non di Dennis** (registro, voce 2).
+Stato: **passa con correzioni** (revisione indipendente, §7; correzioni D2–D4, M1, M4, M5 applicate dal coordinatore il 28/11; D1 da decidere da Dennis). Eseguita il 28/11/2026 dall'agente `economista-abitativo`; testo scritto nel file dal coordinatore. A3-0…A3-6 passano: A3-0 con una deviazione registrata (registro, voce 5), accettata dal coordinatore (non da Dennis); A3-6 vedi `esito_criteri.json`. Le scelte DA-1…DA-3 sono provvisorie del coordinatore, **non di Dennis** (registro, voce 2).
 
 ## 1. Ipotesi e soglia
 La pre-registrazione è `esecuzioni/00_preregistrazione.txt` (SHA-256 `bd403613…8dfe`, commit `02443ee`), scritta prima di ogni calcolo. A3 è un'analisi a monte, non verifica un'ipotesi. Criteri di accettazione:
@@ -73,7 +73,7 @@ Canone OMI sui 345 lotti (mediana, €/m²/mese):
 | D | 291 | 12,7 | 14,5 |
 | E | 16 | 10,4 | 11,8 |
 
-Rapporto E/P tra 1,07 e 1,21. Nei 13 lotti con ripiego P può superare E (massimo di P 34,0 contro 29,0).
+Rapporto E/P tra 1,07 e 1,21. Nei 13 lotti con ripiego P può superare E (massimo di P 34,0 contro 28,0) [corretto dopo la revisione, M1].
 
 **4.2 Canone di pareggio per regime del suolo (G-2).** Mediana sui lotti della q50, T = 60, FAR 1 o R1, €/m²/anno; acquisto solo sui lotti informativi.
 
@@ -109,7 +109,7 @@ Quota della regione tarata con ΔL ≤ 0 (in parentesi bandi deserti):
 
 Sono quote della regione dei parametri, non probabilità; l'errore di taratura non è misurato. A T = 90 la cessione ha quota 0,17 (nuovo) e 0,46 (recupero) nella regione tarata, 0 e 0,07 nei bandi deserti: solo come quota, **dipendente da η e non robusta (F-b vietata)**.
 
-**4.4 Per categoria (G-4).** Popolazione sintetica della Base P v4, reddito non validato; non è una stima di Milano. T\* = 154.092 non studenti + 17.714 studenti, uguale alla congiunta [V]. Quota di T\* con costo ≤ budget, c* q50:
+**4.4 Per categoria (G-4).** Popolazione sintetica della Base P v4, reddito non validato; non è una stima di Milano. T\* = 154.092 non studenti + 17.714 studenti, uguale alla congiunta [V]. Quota di T\* con costo ≤ budget, c* q50, **regime: cessione (suolo gratuito)** [M5]:
 
 | Gruppo (T\*) | n | coop. nuovo: tarata / cubo / bandi deserti | coop. recupero: tarata / bandi deserti | OMI P | OMI E |
 |---|---|---|---|---|---|
@@ -121,10 +121,10 @@ Sono quote della regione dei parametri, non probabilità; l'errore di taratura n
 | banda C (ISEE 10–16k) | 34.721 | 0,342 / 0,027 / 0,000 | 0,781 / 0,016 | 0,056 | 0,015 |
 | tutti i non studenti | 154.092 | 0,282 / 0,155 / 0,074 | 0,436 / 0,134 | 0,125 | 0,068 |
 
-- **Per regime del suolo** (tutti i lotti, non studenti di T\*, tarata, q50): cessione 0,295; diritto di superficie α = 0,5 0,220, α = 0,8 0,193; acquisto VF0 / VFs / VFe 0,144 / 0,187 / 0,349.
+- **Per regime del suolo** (tutti i lotti, non studenti di T\*, tarata, q50): cessione 0,295; diritto di superficie α = 0,5 0,220, α = 0,8 0,193; acquisto VF0 / VFs / VFe 0,144 / 0,187 / 0,349. Che VFe superi la cessione dipende solo dal fatto che il valore finale entra nel solo regime di acquisto [M4].
 - **Forbice q05–q95** della cessione: 0,566–0,101.
 - **Banda C**: la sostenibilità crolla tra q05 e q95 (nuovo, tarata: 0,951 / 0,342 / 0,004). Concorda con 0,34 e 0,785 della revisione della congiunta [I].
-- **Confronto con il mercato.** Nella regione tarata la cooperativa a suolo gratuito supera il canone OMI P per tutte le categorie; nella regione dei bandi deserti, per il nuovo, sta sotto (0,074 contro 0,125 sui non studenti). Il confronto risente della lacuna sulle superfici (§2).
+- **Confronto con il mercato (da rileggere, revisione D3).** T\* è definito proprio con il canone OMI P della zona di residenza: su T\* il mercato è sostenibile solo se il lotto sta in una zona più economica, quindi S_dev su T\* è basso in parte per costruzione. Sul bacino dei richiedenti S_dev vale 0,460, su T\* 0,125 [V, revisione]. Nella regione tarata la cooperativa a suolo gratuito supera il canone OMI P per tutte le categorie; nella regione dei bandi deserti, per il nuovo, sta sotto (0,074 contro 0,125 sui non studenti). Il confronto risente della lacuna sulle superfici (§2).
 - **Studenti** (deterministico; idonei / non idonei, nuovo): tarata 1,000 / 0,890; cubo 0,664 / 0,786; bandi deserti 0,328 / 0,613. Coerente con il §3.3 della congiunta.
 
 **4.5 Sensibilità.** c* q50 con suolo gratuito, tarata, T = 60, per terzili dei parametri:
@@ -160,7 +160,7 @@ La deviazione di A3-0 (verifica dei soli byte congelati della congiunta) è stat
 - Errore di taratura non misurato; K1 è un vincolo di segno, in parte contraddetto dai bandi deserti [S].
 - η è senza fonte ed è decisivo (§4.5).
 - Il ramo developer non è tarato su compravendite: tocca acquisto e diritto di superficie.
-- **[L] Superfici.** `mq` della Base P è un'ipotesi senza definizione di superficie; c* è per m² locabile η·SL. Se `mq` fosse superficie utile, per η < 1 il costo per nucleo sarebbe sottostimato [I]. Vale per tutte le quote della §4.4 e per il criterio 1 dei metodi.
+- **[L] Superfici.** `mq` della Base P è un'ipotesi senza definizione di superficie; c* è per m² locabile η·SL. Il verso dell'errore è indeterminato: con un fattore 0,85–1,18 sulla superficie la quota sostenibile in cooperativa (nuovo, tarata, T\*) va da 0,44 a 0,13 contro 0,28 [V, revisione D1]: pesa quanto la scelta della regione. **Da decidere da Dennis prima di B0–B6.** Vale per tutte le quote della §4.4 e per il criterio 1 dei metodi.
 - **[L] Statistica OMI.** Le due basi usano statistiche OMI diverse e c'è un solo semestre (2025/2). Il canone OMI è dello stock esistente, non del nuovo.
 - L'acquisto si legge solo nelle fasce B, C, D e sui lotti informativi; in fascia B ci sono 8 lotti.
 - Il c* per diritto di superficie e acquisto nelle regioni cubo e bandi deserti è un calcolo nuovo con il motore congelato; A3-3 lo verifica solo nella regione tarata [I].
@@ -169,12 +169,16 @@ La deviazione di A3-0 (verifica dei soli byte congelati della congiunta) è stat
 - La skill ponytail non era disponibile come strumento all'agente: regole seguite a mano.
 
 ## 7. Revisione indipendente
-*(Da scrivere a cura del `revisore-metodologico`, che non ha eseguito la prova.)*
+Testo completo in `REVISIONE.md` (`revisore-metodologico`; altra istanza dello stesso sistema, non una verifica umana). **Esito proposto: passa con correzioni.** Nessun difetto grave.
+- Riproduzione [V]: `test_a3.py` 4/4, `run.py` in copia isolata, hash `f2d594fb…` identico, tabelle identiche byte per byte; c\* per regime coerente con le quote della Base E in tutte le regioni (0 violazioni su 256.725 confronti); tabella per categoria rifatta con codice indipendente, coincide.
+- Deviazione su A3-0 legittima nel merito (i primi 77.323 byte coincidono con il file congelato); l'accettazione del coordinatore va registrata (M2: fatto nel registro). Git non dimostra l'assenza di esecuzioni prima del commit [L].
+- D1 lacuna sulle superfici: pesa quanto la regione, verso indeterminato; decide Dennis prima di B0–B6. D2 frasi del §8 non sostenute: corrette. D3 S_dev su T\* in parte per costruzione: nota e valori sul bacino aggiunti. D4 canone primario: marcato.
+- Minori: M1 corretto; M3 merge vuoto in A3-3(a) passerebbe in silenzio (oggi tutte le righe accoppiate); M4, M5 note aggiunte; M6 hash su file gzip dipende da zlib; M7 nella Base E il ramo "margine su costo" di `vra()` coincide con quello su ricavo (non usato).
 
 ## 8. Cosa passa alla prova successiva
-- **Ai metodi B0–B6 e al valutatore**, solo `tabelle/A3_ingresso_metodi.csv`: c* con suolo gratuito per variante, tre regioni, q05/q50/q95, T = 60; `canone_omi_P` (primaria per S_dev) e `canone_omi_E`. **Non è un vincolo di fattibilità** (F-f).
+- **Ai metodi B0–B6 e al valutatore**, solo `tabelle/A3_ingresso_metodi.csv`: c* con suolo gratuito per variante, tre regioni, q05/q50/q95, T = 60; `canone_omi_P` (**primaria per S_dev**, DA-1 provvisoria del coordinatore) e `canone_omi_E` (sensibilità) [D4]. **Non è un vincolo di fattibilità** (F-f).
 - **Alla tesi**, con le forme G-1…G-4:
-  - a T = 60 e c₀ = 90 la cooperativa non regge nemmeno con suolo gratuito, in nessuna regione, salvo quote piccole del recupero;
-  - il regime del suolo pesa quanto la regione: in fascia D, regione tarata, il nuovo passa da 130 (cessione) a 156 (acquisto VF0) €/m²/anno, contro 172 della cessione nella regione dei bandi deserti;
+  - a T = 60 e c₀ = 90, con suolo gratuito, il nuovo non regge in quasi tutta la regione dei parametri (quota con ΔL ≤ 0: 0,021 tarata, 0 bandi deserti); il recupero regge in una quota non piccola della regione tarata (0,21) e quasi mai nei bandi deserti (0,009) [corretto dopo la revisione, D2];
+  - il regime del suolo e la regione pesano entrambi: in fascia D, regione tarata, il nuovo passa da 130 (cessione) a 156 (acquisto VF0) €/m²/anno (+26), contro +42 passando dalla regione tarata a quella dei bandi deserti in cessione; il peso del regime cambia con la fascia e con il valore finale [corretto, D2];
   - la sostenibilità per categoria dipende più dal quantile e dalla regione che dalla categoria.
 - **Da decidere (Dennis):** DA-1…DA-3 sono provvisorie del coordinatore; la lacuna sulle superfici va chiusa in una nuova versione della Base P o della congiunta, non qui.

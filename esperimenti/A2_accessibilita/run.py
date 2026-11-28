@@ -40,6 +40,9 @@ def sha(p):
     return h.hexdigest()
 
 
+def log(*x): print(dt.datetime.now(dt.UTC).strftime("%H:%M:%SZ"), *x, flush=True)
+
+
 def sha_arr(a): return hashlib.sha256(np.ascontiguousarray(a).tobytes()).hexdigest()
 
 
@@ -99,7 +102,7 @@ def osm():
 
 _NET = []
 def rete():
-    if not any(x.startswith("--max-memory") for x in sys.argv): sys.argv += ["--max-memory", "6G"]  # memoria condivisa (registro)
+    if not any(x.startswith("--max-memory") for x in sys.argv): sys.argv += ["--max-memory", "4G"]  # memoria condivisa (registro)
     import r5py
     if not _NET:  # calendar.txt di ATM ha solo l'intestazione e R5 lo rifiuta: copia senza quel file (registro)
         atm = os.path.join(OUT, "gtfs_atm_senza_calendar.zip")
@@ -189,12 +192,12 @@ def main():
     tutte_fuori = a.groupby("nuc").fuori_milano.all().reindex(range(N)).values
     E["nuclei_tutte_fuori"] = int(tutte_fuori.sum()); E["ancore_cura_fuori"] = int((a.fuori_milano & (a.tipo == "cura")).sum())
     # matrici lotto -> destinazioni
-    W = ttm(lotti, dest, piedi=True); W36 = ttm(lotti, dest, piedi=True, vel=3.6)
+    log("dati", E); W = ttm(lotti, dest, piedi=True); W36 = ttm(lotti, dest, piedi=True, vel=3.6)
     P10, P50, P90 = ttm(lotti, dest)
     R = {"base": P50, "S3_p10": P10, "S3_p90": P90}
     for s, kw in SCEN.items():
         if s != "base": R[s] = ttm(lotti, dest, **kw)[1]
-    np.savez_compressed(os.path.join(OUT, "T1.npz"), W=W, W36=W36, **R)
+    log("matrici T1 fatte"); np.savez_compressed(os.path.join(OUT, "T1.npz"), W=W, W36=W36, **R)
     # invarianti I1, I2
     eu = np.hypot(dest.x.values[None, :] - lotti.x.values[:, None], dest.y.values[None, :] - lotti.y.values[:, None])
     Tb = np.fmin(P50, W)
@@ -222,10 +225,10 @@ def main():
         if s != "base": var[s] = dict(T=R[s], W=W36 if s == "S4_v36" else W)
     var.update({"S5_k20": dict(k=20), "S5_k45": dict(k=45), "S6_stazione_aria": dict(stz="aria"),
                 "S7_scuola_aria": dict(scuola="aria"), "S8_mmg_lotto": dict(cura="lotto")})
-    sens = []
+    sens = []; log("tbar base fatto")
     for s, kw in var.items():
         t = tbar(kw.pop("T", P50), kw.pop("W", W), a, N, D, lotti, dest, **kw)
-        unc[s] = sintesi(t, ric, tutte_fuori, bac); del t
+        unc[s] = sintesi(t, ric, tutte_fuori, bac); del t; log("variante", s)
         sens += [dict(variante=s, **r) for r in confronta(base, unc[s], bac)]
     sens = pd.DataFrame(sens)
     # criterio 3 e S9
@@ -235,13 +238,20 @@ def main():
     t3 = pd.concat([lotti, s3.add_prefix("t_")], axis=1); t3["t_medio"] = s3.mean(1).values; t3["t_medio_v36"] = s36.mean(1).values
     def perc(v): r = np.full(L, np.nan); r[bac] = (rankdata(-v[bac]) - 1) / (bac.sum() - 1); return r
     t3["x3_percentile"] = perc(t3.t_medio.values)
+    # diagnostica (non pre-registrata): cammino fino alla fermata ATM o Trenord più vicina; > 20 min = nessun accesso al trasporto (H5)
+    fer = []
+    for f in ["gtfs_atm_ds929.zip", "gtfs_trenord.zip"]:
+        q = pd.read_csv(zipfile.ZipFile(os.path.join(RAW, f)).open("stops.txt")); g = gpd.GeoSeries(gpd.points_from_xy(q.stop_lon, q.stop_lat), crs=4326).to_crs(CRS)
+        fer.append(pd.DataFrame(dict(x=g.x, y=g.y)))
+    t3["t_fermata_piedi"] = np.nanmin(np.where(np.isnan(F := ttm(lotti, pd.concat(fer, ignore_index=True), piedi=True)), NA, F), 1)
+    E["lotti_bacino_senza_fermata_20min"] = t3.id[bac & (t3.t_fermata_piedi > 20)].tolist()
     sens = pd.concat([sens, pd.DataFrame([dict(variante="S9_servizi_v36", categoria="tutte", spearman=spearmanr(t3.x3_percentile[bac], perc(t3.t_medio_v36.values)[bac]).statistic,
                                                delta_mediano_min=float(np.median((t3.t_medio_v36 - t3.t_medio)[bac])))])], ignore_index=True)
     # A-V3: rapporto rete/linea d'aria (servizi entro 2 km)
     js = D.k[D.tipo.isin(SERVIZI)].unique(); e2 = eu[:, js]; w2 = W[:, js]; m2 = (e2 <= 2000) & (e2 > 100) & ~np.isnan(w2)
     rap = (w2[m2] * VEL / 3.6 * 60) / e2[m2]; E["AV3_quota_rapporto_1_2"] = float(((rap >= 1) & (rap <= 2)).mean()); E["AV3_rapporto_mediano"] = float(np.median(rap))
     # A-V1
-    rif, nrif = istat(); rng = np.random.default_rng(SEME)
+    log("A-V1"); rif, nrif = istat(); rng = np.random.default_rng(SEME)
     cand = a[(a.tipo == "lavoro") & ~a.fuori_milano].merge(ric[["x", "y"]].rename(columns=dict(x="rx", y="ry")), left_on="nuc", right_index=True)
     cand = cand[cand.rx.notna()]; cam = cand.iloc[rng.choice(len(cand), 5000, replace=False)].reset_index(drop=True)
     org = pd.DataFrame(dict(x=cam.rx.values, y=cam.ry.values)); dd = dest.iloc[np.unique(cam.k.astype(int))].reset_index(drop=True)
