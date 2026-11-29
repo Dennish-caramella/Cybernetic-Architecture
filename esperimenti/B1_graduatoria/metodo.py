@@ -1,0 +1,95 @@
+"""B1, graduatoria (congiunta §5.1 B1, DD-4 (a); scelte [H] in esecuzioni/00_preregistrazione.txt).
+
+Uso:  python3 -I metodo.py <cella> <r0> <r1> <cartella_uscita>   repliche r0..r1-1, file in <cartella_uscita>/<cella>_r<r0>-<r1>/
+      python3 -I metodo.py sigilla <cartella_uscita>                riunisce le parti nei file del sigillo e scrive SIGILLO.txt
+Variabili d'ambiente: PREP_ISTANZE, PREP_VERI (lette solo dal simulatore). Nessuna casualità interna:
+lo spareggio è la lotteria pubblica, quindi SeedSequence([20261128, r, 1]) non viene usato."""
+import glob, gzip, hashlib, io, os, sys, time
+import numpy as np
+import pandas as pd
+
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "preparatore"))
+import nuclei_sim as sim
+
+CELLE_DEV = {"G2_base", "PROVVISORIO_G2_base"}  # deviazioni (§3.6): G2 base, repliche 0-99; la PROVVISORIA solo per sviluppo
+DEVIAZIONI = ("tronca3", "scambia12")  # le sole applicabili a B1 (INTERFACCIA §2)
+
+
+def punteggio(ist):
+    """ISBAR esteso: (16000 - ISEE)/16000*4 + 2, studenti a ISEE 16000 (DD-4 a); +10 per anziano solo (cat 2), minori, monogenitore (tip 3, 4)."""
+    isee = np.where(np.isnan(ist["isee"]), 16000.0, ist["isee"])
+    return (16000 - isee) / 16000 * 4 + 2 + 10 * ((ist["cat"] == 2).astype(int) + (ist["minori"] > 0) + np.isin(ist["tip"], (3, 4)))
+
+
+def assegna(liste, q, ordine):
+    """Dittatura seriale: nell'ordine, ogni nucleo prende il primo lotto della propria lista con un posto libero. -> lotto (N,), -1 escluso."""
+    liberi = np.array(q, int); lotto = np.full(len(liste), -1, int)
+    for i in ordine:
+        for l in liste[i]:
+            if l >= 0 and liberi[l] > 0:
+                liberi[l] -= 1; lotto[i] = l; break
+    return lotto
+
+
+def ordine(ist):
+    """Punteggio decrescente, spareggio con la lotteria (0 = priorità più alta)."""
+    return np.lexsort((ist["lotteria"], -punteggio(ist)))
+
+
+def hash_replica(lotto, tipo):
+    return hashlib.sha256(np.asarray(lotto, "<i4").tobytes() + np.asarray(tipo, "<i1").tobytes()).hexdigest()
+
+
+def replica(cella, r):
+    """-> (esito DataFrame, deviazioni DataFrame, tempi list)."""
+    t0 = time.perf_counter()
+    ist = sim.istanza(cella, r); o = ordine(ist)
+    lotto = assegna(sim.lista(cella, r), ist["q"], o); tipo = np.where(lotto >= 0, 2, -1)  # nessuna riserva: ogni posto è aperto
+    tempi = [(cella, r, "B1", time.perf_counter() - t0)]
+    esito = pd.DataFrame(dict(cella=cella, replica=r, variante="B1", nucleo=np.arange(len(lotto)), lotto=lotto, tipo_posto=tipo))
+    dev = []
+    if cella in CELLE_DEV and r < 100:
+        t0 = time.perf_counter()
+        for i in ist["dev"]:
+            for d in DEVIAZIONI:
+                dev.append((cella, r, "B1", int(i), d, int(assegna(sim.lista(cella, r, devia=(int(i), d)), ist["q"], o)[i])))
+        tempi.append((cella, r, "B1_dev", time.perf_counter() - t0))  # tempo delle 40 riesecuzioni della replica [H]
+    return esito, pd.DataFrame(dev, columns=["cella", "replica", "variante", "nucleo", "deviazione", "lotto"]), tempi
+
+
+def scrivi_gz(df, path):  # gzip senza data né nome nell'intestazione: stessi byte a ogni riesecuzione
+    with open(path, "wb") as f, gzip.GzipFile(filename="", mode="wb", fileobj=f, mtime=0) as g:
+        g.write(df.to_csv(index=False, lineterminator="\n").encode())
+
+
+def esegui(cella, r0, r1, out):
+    d = os.path.join(out, f"{cella}_r{r0:03d}-{r1:03d}"); os.makedirs(d, exist_ok=True)
+    E, D, T = [], [], []
+    for r in range(r0, r1):
+        e, dv, t = replica(cella, r); E.append(e); D.append(dv); T += t
+    scrivi_gz(pd.concat(E), os.path.join(d, "esito_sigillato.csv.gz"))
+    scrivi_gz(pd.concat(D), os.path.join(d, "deviazioni.csv.gz"))
+    pd.DataFrame(T, columns=["cella", "replica", "variante", "secondi"]).to_csv(os.path.join(d, "tempi.csv"), index=False)
+
+
+def sigilla(out):
+    """Riunisce le parti (ordinate per cella, replica, nucleo) e scrive SIGILLO.txt (INTERFACCIA §3)."""
+    parti = sorted(glob.glob(os.path.join(out, "*_r*-*")))
+    leggi = lambda n: pd.concat([pd.read_csv(os.path.join(p, n)) for p in parti], ignore_index=True)
+    E = leggi("esito_sigillato.csv.gz").sort_values(["cella", "replica", "nucleo"], kind="stable")
+    D = leggi("deviazioni.csv.gz").sort_values(["cella", "replica", "nucleo", "deviazione"], kind="stable")
+    righe = []
+    for n, df in (("esito_sigillato.csv.gz", E), ("deviazioni.csv.gz", D)):
+        scrivi_gz(df, os.path.join(out, n))
+    leggi("tempi.csv").to_csv(os.path.join(out, "tempi.csv"), index=False)
+    for n in ("esito_sigillato.csv.gz", "deviazioni.csv.gz", "tempi.csv"):
+        righe.append(f"{hashlib.sha256(open(os.path.join(out, n), 'rb').read()).hexdigest()}  {n}")
+    for (c, v, r), g in E.groupby(["cella", "variante", "replica"], sort=True):
+        righe.append(f"replica {c} {v} {r} {hash_replica(g['lotto'].to_numpy(), g['tipo_posto'].to_numpy())}")
+    open(os.path.join(out, "SIGILLO.txt"), "w").write("\n".join(righe) + "\n")
+
+
+if __name__ == "__main__":
+    a = sys.argv[1:]
+    if a[0] == "sigilla": sigilla(a[1])
+    else: esegui(a[0], int(a[1]), int(a[2]), a[3])
