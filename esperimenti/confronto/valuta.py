@@ -21,7 +21,14 @@ SHA_S = "d26e5d68f14f4d9bc6a6d2ffad007cdc3bdd1aa42803316ab01fe5841da6d9af"
 PRINCIPALI = ["G1_base", "G2_base", "G1_S5_conviventi", "G2_S5_conviventi"]
 REDDITO = ["S9_q05", "S9_q09", "S10_s0", "S10_s1"]
 T6 = [1, 2, 4, 5, 0]  # famiglie, anziani soli, giovani soli e nuovi arrivati, nessuna categoria, studenti (DD-1 b)
-SPINTA = {"G2_spintaA0.1": 0.1, "G2_spintaA0.3": 0.3, "G2_spintaB0.5": 0.5, "G2_spintaB1.0": 1.0}
+SPINTE = ("spintaA0.1", "spintaA0.3", "spintaB0.5", "spintaB1.0")  # celle <pre>_<spinta>, pre = G2 (base) o G2_<scenario di reddito>
+SENZA_C = {"G1_base": "G1_ris_senza_C", "G2_base": "G2_ris_senza_C", "G1_S5_conviventi": "G1_S5_ris_senza_C", "G2_S5_conviventi": "G2_S5_ris_senza_C"}
+
+
+def base_spinta(cella):
+    """Cella senza spinta (corsa gamma = delta = 0) di una cella con spinta; None se la cella non ha spinta."""
+    if "_spinta" not in cella: return None
+    pre = cella.split("_spinta")[0]; return "G2_base" if pre == "G2" else pre
 OUT = lambda: os.environ.get("CONFRONTO_OUT", os.path.join(QUI, "risultati"))
 
 
@@ -95,8 +102,8 @@ def diversita(ist, e, k, ncl):
 
 
 def esposizione(ist, e, A, ns_):
-    """E (§3.5): corr(y_i, media di y degli altri non studenti del lotto) su A senza studenti. y = rango di `netto_eq` se l'istanza lo
-    contiene, altrimenti dell'ISEE proxy [H-V7, L]: il netto equivalente non è nell'istanza pubblica."""
+    """E (§3.5): corr(y_i, media di y degli altri non studenti del lotto) su A senza studenti. y = rango del netto equivalente dei
+    veri (`netto_eq`, INTERFACCIA 1-bis §4) fra i non studenti dell'istanza; ripiego sull'ISEE proxy solo con veri senza netto_eq."""
     v = ist["netto_eq"] if "netto_eq" in ist else ist["isee"]
     y = np.full(len(e), np.nan); y[ns_] = stats.rankdata(v[ns_]); L = len(ist["q"]); m = (e >= 0) & ns_
     s = np.bincount(e[m], y[m], L); c = np.bincount(e[m], None, L); j = A & ns_
@@ -223,12 +230,14 @@ def fase_metriche(cartelle):
         righe, sotto, det = [], [], []  # scritte per cella: la memoria resta piccola sull'intera campagna
         par = ns.istanza(cella, 0)["par"]; rif = f"{par['gen'].split('_')[0]}_base"
         codici = {v: mm[(cella, v)] for c, v in mm if c == cella}; propri = set(codici)
-        if cella not in SPINTA:  # riuso dell'esito della cella principale per le varianti assenti (§5.4, "cambia input" = 0) [H-V12]
+        if base_spinta(cella) is None:  # riuso dell'esito della cella principale per le varianti assenti (§5.4, "cambia input" = 0) [H-V12]
             codici.update({v: x for (c, v), x in mm.items() if c == rif and v not in codici})
         presenti = np.flatnonzero(np.any([(x[0] != -2).any(1) for x in codici.values()], 0))  # repliche con almeno un esito
         for r in presenti[presenti < par["R"]]:
             r = int(r); ist = ns.istanza(cella, r); X, Pn, c = ns.criteri(ist); N, L = c.shape
-            V = veri.param(ist); omof = (V["tipo"][ist["riga"]] == 1) if "tipo" in V else np.zeros(N, bool)
+            V = veri.param(ist)
+            if "netto_eq" in V: ist["netto_eq"] = V["netto_eq"][ist["riga"]]  # E (§3.5): netto equivalente dei veri
+            omof = (V["tipo"][ist["riga"]] == 1) if "tipo" in V else np.zeros(N, bool)
             u0 = None if par["gen"] == "G2" else veri.utilita(ist); uh = None
             det.append(dict(cella=cella, replica=r, Q=int(ist["q"].sum()), **{f"q_{p}": float(np.percentile(ist["q"], p)) for p in (0, 25, 50, 75, 100)},
                             **{f"stud_sost_{k}_dsu{s}": float(np.mean((ist["cstar"][ist["classe"] == (k == "riuso")][0] * ist["mq"] / 12 <= ist["budget"])[(ist["origine"] == 2) & (ist["dsu"] == s)]))
@@ -240,7 +249,7 @@ def fase_metriche(cartelle):
                 u = u0 if u0 is not None else veri.utilita(ist, np.where(e < 0, -1, e))
                 m, rk = metriche(ist, u, e, t, X, Pn, c, omof)
                 h = rep.get((cella, var, r)); m["sha_ok"] = np.nan if h is None else float(h == sha_replica(e, t))
-                kc = (cella, var) if (cella, var) in prop else (("G2_base", var) if cella in SPINTA and ("G2_base", var) in prop else None)
+                bs = base_spinta(cella); kc = (cella, var) if (cella, var) in prop else ((bs, var) if bs and (bs, var) in prop else None)
                 if kc is not None and r < prop[kc].shape[0] and (prop[kc][r] >= 0).all():
                     if uh is None: uh = autovalutazione(ist)
                     m.update(omega(ist, u, uh, np.where(e < 0, -1, e), t, prop[kc][r].astype(int)))
@@ -318,7 +327,7 @@ def specifiche(M):
     lv = lambda a, col: (lambda z: M(z, a, col))
     G2 = ["G2_base", "G2_S5_conviventi"]
     k1 = lambda b, celle: [(f"rbar B6-{b}", celle, d("B6", b, "rbar"), -0.05, ">=", [-0.02, -0.10])]
-    def senza_c(z): y = M(z, "B6", "q10_A"); return M("G2_base", "B6", "q10_A")[:len(y)] - y
+    def senza_c(z): y = M(SENZA_C[z], "B6", "q10_A"); return M(z, "B6", "q10_A")[:len(y)] - y
     return {
         "H-K1a": dict(comp="B2", cond=k1("B2", PRINCIPALI)), "H-K1b": dict(comp="B1", cond=k1("B1", PRINCIPALI)),
         "H-K1c": dict(comp="B5", cond=k1("B5", G2)),
@@ -330,7 +339,7 @@ def specifiche(M):
         "H-D": dict(cond=[("quota C assegnati - T*", PRINCIPALI, lv("B6", "dC"), 0.0, "<=", []),
                           ("Scoop banda C nuovi", PRINCIPALI, lv("B6", "Scoop_C_nuovi"), 0.5, "<=", [0.25, 0.75]),
                           ("Scoop banda C riuso", PRINCIPALI, lv("B6", "Scoop_C_riuso"), 0.5, "<=", [0.25, 0.75]),
-                          ("quota <=10k con C - senza C", ["G2_ris_senza_C"], senza_c, -0.02, "<=", [])]),  # [H-V14]
+                          ("quota <=10k con C - senza C", PRINCIPALI, senza_c, -0.02, "<=", [])]),  # registro 29/11 p.1
         "H-S": dict(cond=[("Scr B6-B0", PRINCIPALI, d("B6", "B0", "Scr"), 0.05, ">=", [0.02, 0.10]),
                           ("quota <16k assegnati - T*", PRINCIPALI, lv("B6", "d16"), -0.02, "<=", [])]),
     }
@@ -357,10 +366,10 @@ def valuta_ipotesi(spec, M, celle_map=lambda c: c, soglia_alt=False):
     return pH, righe
 
 
-def hk4a(M):
+def hk4a(M, pre="G2"):
     """H-K4a (§1.4, §3.9) su G2 base: equivalenza di gamma-tilde per gamma in {0,1; 0,3} (due H0 unilaterali ciascuna) e monotonia
     in delta. Rapporti delle medie sulle repliche; bootstrap congiunto sulle stesse repliche (appaiate fra le corse)."""
-    col = lambda z, c: M(z, "B6", c); I = indici(len(col("G2_base", "om_a")))
+    b0 = "G2_base" if pre == "G2" else pre; col = lambda z, c: M(z if z != "G2_base" else b0, "B6", c); I = indici(len(col("G2_base", "om_a")))
     bm = lambda x: np.asarray(x, float)[I].mean(1)
     g0 = lambda mean: mean(col("G2_base", "om_a")) / mean(col("G2_base", "om_o"))
     pott = lambda mean: mean(col("G2_base", "om_b")) / mean(col("G2_base", "om_o1"))
@@ -368,13 +377,14 @@ def hk4a(M):
     gt = lambda z, mean: exc(z, mean) / ((1 - g0(mean)) * pott(mean))
     cond = []
     for g in (0.1, 0.3):
-        z = f"G2_spintaA{g}"; f = lambda mean, z=z, g=g: gt(z, mean) - g
+        z = f"{pre}_spintaA{g}"; f = lambda mean, z=z, g=g: gt(z, mean) - g
         cond += [(f"gamma-tilde({g}) - {g} > -0,05", z, f, -0.05, "<="), (f"gamma-tilde({g}) - {g} < +0,05", z, f, 0.05, ">=")]
-    cond += [("exc(0,5) > 0", "G2_spintaB0.5", lambda mean: exc("G2_spintaB0.5", mean), 0.0, "<="),
-             ("exc(1) - exc(0,5) > 0", "G2_spintaB1.0", lambda mean: exc("G2_spintaB1.0", mean) - exc("G2_spintaB0.5", mean), 0.0, "<=")]
+    zb5, zb1 = f"{pre}_spintaB0.5", f"{pre}_spintaB1.0"
+    cond += [("exc(0,5) > 0", zb5, lambda mean: exc(zb5, mean), 0.0, "<="),
+             ("exc(1) - exc(0,5) > 0", zb1, lambda mean: exc(zb1, mean) - exc(zb5, mean), 0.0, "<=")]
     righe = [dict(condizione=n, cella=z, soglia=s, H0=f"E {h0} {s}", stima=float(f(np.mean)), p=p_contro(f(bm), s, h0)) for n, z, f, s, h0 in cond]
     return max(r["p"] for r in righe), righe, dict(gamma0=float(g0(np.mean)), p_ott=float(pott(np.mean)), I_exc=float(col("G2_base", "I_exc").mean()),
-                                                   gamma_tilde={g: float(gt(f"G2_spintaA{g}", np.mean)) for g in (0.1, 0.3)})
+                                                   gamma_tilde={g: float(gt(f"{pre}_spintaA{g}", np.mean)) for g in (0.1, 0.3)})
 
 
 def fase_decidi(chiave_file):
@@ -385,7 +395,7 @@ def fase_decidi(chiave_file):
     mv = met.assign(variante=met.variante.map(lambda v: chiave.get(v, v))).groupby(["cella", "variante"]).riuso.first()
     esiti["_controllo_riuso"] = dict(  # riuso ammesso solo dove il conto dice "cambia input" = 0 (§5.4); celle del conto senza esito
         riuso_non_ammesso=[f"{c} {v}" for (c, v), x in mv.items() if x and cv.get((c, v), 1) == 1 and (c, v) in cv.index],
-        mancanti=[f"{c} {v}" for (c, v) in cv.index if (c, v) not in mv.index and c not in SPINTA])
+        mancanti=[f"{c} {v}" for (c, v) in cv.index if (c, v) not in mv.index and (base_spinta(c) is None or v == "B6")])
     for h, sp in spec.items():
         try: pH, rr = valuta_ipotesi(sp, M, soglia_alt=True)
         except KeyError as ex: esiti[h] = dict(p=np.nan, nota=f"non calcolabile: {ex}"); continue
@@ -403,7 +413,13 @@ def fase_decidi(chiave_file):
         a_ = esiti[r["ipotesi"]].get("alfa", ALFA); m = r.pop("boot")
         r.update(ic_livello=1 - 2 * a_, ic_inf=float(np.nanpercentile(m, 100 * a_)), ic_sup=float(np.nanpercentile(m, 100 * (1 - a_))))
     try:
-        p4, r4, info4 = hk4a(M); esiti["H-K4a"] = dict(p=p4, alfa=ALFA, esito="passa" if p4 <= ALFA else "non passa", **info4, reddito="non calcolabile [L]")
+        p4, r4, info4 = hk4a(M); esiti["H-K4a"] = dict(p=p4, alfa=ALFA, esito="passa" if p4 <= ALFA else "non passa", **info4)
+        dec = []  # etichetta di reddito (registro 29/11 p.2): corse con spinta nelle 4 popolazioni di reddito
+        for sc in REDDITO:
+            try: dec.append("passa" if hk4a(M, f"G2_{sc}")[0] <= ALFA else "non passa")
+            except KeyError: dec.append("manca")
+        esiti["H-K4a"].update(reddito_decisioni=dec, reddito="manca una cella" if "manca" in dec else
+                              ("regge al reddito" if all(x == esiti["H-K4a"]["esito"] for x in dec) else "non regge al reddito"))
         dett += [dict(ipotesi="H-K4a", **{k: v for k, v in r.items() if k != "boot"}) for r in r4]
     except KeyError as ex: esiti["H-K4a"] = dict(p=np.nan, esito=f"non calcolabile: {ex}")
     # etichetta di reddito (§4.3) [H-V15]: stessa regola e stessa soglia raggiunta, celle G1/G2 dello scenario al posto delle principali
@@ -411,9 +427,9 @@ def fase_decidi(chiave_file):
         if not sp.get("reddito", True) or "alfa" not in esiti[h]: continue
         dec = []
         for sc in REDDITO:
-            mp = lambda z, sc=sc: None if "ris_senza_C" in z or "S5" in z else f"{z.split('_')[0]}_{sc}"
+            mp = lambda z, sc=sc: None if "S5" in z else f"{z.split('_')[0]}_{sc}"
             try:
-                pH, _ = valuta_ipotesi(sp, M, mp)
+                pH, _ = valuta_ipotesi(dict(sp, cond=[c for c in sp["cond"] if not c[0].startswith("quota <=10k")]), M, mp)  # H-V15
                 comp = comparabile(M, sp["comp"], [mp(z) for z in sp["cond"][0][1] if mp(z)]) if "comp" in sp else {}
                 dec.append(("passa" if pH <= esiti[h]["alfa"] else "non passa") if all(v >= -0.02 for v in comp.values()) else "non interpretabile")
             except KeyError: dec.append("manca")

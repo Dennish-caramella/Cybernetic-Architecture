@@ -86,6 +86,7 @@ def main(cella, r0, r1, out):
     c = c[(c.agente == "B6") & (c.cella == cella.removeprefix("PROVVISORIO_")) & (c.esecuzioni > 0)]
     assert len(c), f"cella {cella} assente da conto_esecuzioni.csv"
     var = list(c[c.deviazione.isna()].variante); dev = c[c.deviazione.notna()]
+    if "_spinta" in cella: var = ["B6"]  # γ, δ valgono solo per B6 (INTERFACCIA §2.3): il placebo qui ripeterebbe quello della cella base [H]
     T = {k: [] for k in ("esito_sigillato", "proposte", "deviazioni", "spinta", "tempi", "parita")}; righe = []
     for r in range(r0, r1):
         for v in var:

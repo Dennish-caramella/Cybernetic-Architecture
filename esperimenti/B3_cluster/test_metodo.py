@@ -1,4 +1,4 @@
-"""Test di B3 (congiunta §4.5 punti 2 e 3; regole del §5.1). Uso: PREP_ISTANZE=... PREP_VERI=<veri finti> python3 -I test_metodo.py"""
+"""Test di B3 (congiunta §4.5 punti 2 e 3; regole del §5.1). Uso: PREP_ISTANZE=... PREP_VERI=<veri finti> python3 -I test_metodo.py (il registro di prova va in una cartella temporanea)"""
 import os, subprocess, sys, tempfile
 import numpy as np
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -54,20 +54,30 @@ def test_proprieta():
         for r in rr:
             ist = ns.istanza(cella, r); X = ns.criteri(ist)[0]; w = m.proietta(ist["w"])
             for v, k in m.K.items():
-                rng = np.random.default_rng(np.random.SeedSequence([20261128, r, k]))
                 for ap in (False, True):
+                    rng = np.random.default_rng(np.random.SeedSequence([20261128, r, k]))
                     l, t = m.assegna(w, X, ist["q"], ist["R"], ist["cat"], ist["banda"], ist["lotteria"], rng, v == "B3-R", ap)
                     proprieta(ist, v, l, t)
 
 
+def sigillo(cella, r1, out, env):
+    subprocess.run([sys.executable, "-I", m.__file__, cella, "0", str(r1), out], check=True, env=env)
+    return [x for x in open(os.path.join(out, "SIGILLO.txt")).read().splitlines() if "tempi" not in x]
+
+
 def test_riproducibile():
-    """§4.5 p.3: stesso seme, stessi file (hash identici) in due esecuzioni da riga di comando; deviazioni comprese."""
-    d = tempfile.mkdtemp(); out = []
-    for k in "ab":
-        subprocess.run([sys.executable, "-I", m.__file__, "PROVVISORIO_piccole", "0", "19", os.path.join(d, k)], check=True)
-        out.append(open(os.path.join(d, k, "SIGILLO.txt")).read().splitlines())
-    a, b = ([x for x in o if "tempi" not in x] for o in out)
+    """§4.5 p.3: stesso seme, stessi file (hash identici) in due esecuzioni da riga di comando."""
+    d = tempfile.mkdtemp(); a, b = (sigillo("PROVVISORIO_piccole_q", 19, os.path.join(d, k), os.environ) for k in "ab")
     assert a == b and len([x for x in a if x.startswith("replica")]) == 40
+
+
+def test_rigioco():
+    """§5.2 p.6 a: corsa con i veri (registro in una cartella temporanea), poi riesecuzione senza PREP_VERI dal solo registro:
+    esiti e deviazioni con hash identici. Richiede PREP_VERI (veri finti) nell'ambiente; ~2-3 minuti."""
+    d = tempfile.mkdtemp(); env = dict(os.environ, PREP_REGISTRO=os.path.join(d, "registro"))
+    a = sigillo("PROVVISORIO_G2_base", 0, os.path.join(d, "vivo"), env)
+    env.pop("PREP_VERI"); b = sigillo("PROVVISORIO_G2_base", 0, os.path.join(d, "rigioco"), env)
+    assert a == b and any("deviazioni" in x for x in a)
 
 
 def test_proietta():
@@ -76,5 +86,5 @@ def test_proietta():
 
 
 if __name__ == "__main__":
-    for f in [test_a_mano, test_secondo_giro, test_proietta, test_proprieta, test_riproducibile]:
+    for f in [test_a_mano, test_secondo_giro, test_proietta, test_proprieta, test_riproducibile, test_rigioco]:
         f(); print("ok", f.__name__)
