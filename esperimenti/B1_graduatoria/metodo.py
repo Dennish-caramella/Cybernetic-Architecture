@@ -1,7 +1,7 @@
 """B1, graduatoria (congiunta §5.1 B1, DD-4 (a); scelte [H] in esecuzioni/00_preregistrazione.txt).
 
 Uso:  python3 -I metodo.py <cella> <r0> <r1> <cartella_uscita>   repliche r0..r1-1, file in <cartella_uscita>/<cella>_r<r0>-<r1>/
-      python3 -I metodo.py sigilla <cartella_uscita>                riunisce le parti nei file del sigillo e scrive SIGILLO.txt
+      python3 -I metodo.py sigilla <cartella_uscita> <sigillo>      riunisce le parti nei file del sigillo in <sigillo>/ e scrive SIGILLO.txt
 Variabili d'ambiente: PREP_ISTANZE, PREP_VERI (lette solo dal simulatore). Nessuna casualità interna:
 lo spareggio è la lotteria pubblica, quindi SeedSequence([20261128, r, 1]) non viene usato."""
 import glob, gzip, hashlib, io, os, sys, time
@@ -72,9 +72,9 @@ def esegui(cella, r0, r1, out):
     pd.DataFrame(T, columns=["cella", "replica", "variante", "secondi"]).to_csv(os.path.join(d, "tempi.csv"), index=False)
 
 
-def sigilla(out):
+def sigilla(out, dest=None):
     """Riunisce le parti (ordinate per cella, replica, nucleo) e scrive SIGILLO.txt (INTERFACCIA §3)."""
-    parti = sorted(glob.glob(os.path.join(out, "*_r*-*")))
+    parti = sorted(glob.glob(os.path.join(out, "*_r*-*"))); out = dest or out; os.makedirs(out, exist_ok=True)
     leggi = lambda n: pd.concat([pd.read_csv(os.path.join(p, n)) for p in parti], ignore_index=True)
     E = leggi("esito_sigillato.csv.gz").sort_values(["cella", "replica", "nucleo"], kind="stable")
     D = leggi("deviazioni.csv.gz").sort_values(["cella", "replica", "nucleo", "deviazione"], kind="stable")
@@ -91,5 +91,5 @@ def sigilla(out):
 
 if __name__ == "__main__":
     a = sys.argv[1:]
-    if a[0] == "sigilla": sigilla(a[1])
+    if a[0] == "sigilla": sigilla(*a[1:3])
     else: esegui(a[0], int(a[1]), int(a[2]), a[3])
