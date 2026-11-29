@@ -1,0 +1,167 @@
+{
+ "n_lotti": 433,
+ "n_bacino": 345,
+ "n_destinazioni": 7004,
+ "n_nuclei": 343108,
+ "n_stazioni": 24,
+ "nuclei_tutte_fuori": 30067,
+ "ancore_cura_fuori": 13,
+ "nuclei_tutte_fuori_con_cura": 13,
+ "fermate_servite": 5159,
+ "grafo_nodi": 732783,
+ "grafo_archi": 834858,
+ "grafo_componenti": 1378,
+ "grafo_quota_principale": 0.9804880844670251,
+ "sha_grafo": "64012930282d0a97214ba7e6cb6e08bd082186a8ad16f3095d2e7844be598a4b",
+ "residuo_r5_q": [
+  0.01,
+  0.02,
+  4.86,
+  181.83
+ ],
+ "residuo_r5_oltre_5m": 75,
+ "residuo_r5_non_agganciati": 0,
+ "lotti_rete_nel_lotto": 155,
+ "aggancio_lotti_q": [
+  1.1,
+  24.4,
+  242.9
+ ],
+ "aggancio_dest_q": [
+  20.6,
+  46.9,
+  286.0
+ ],
+ "I1_quota_non_raggiungibili": 0.007396187685711685,
+ "I1_coppie_non_raggiungibili": 17872,
+ "I1_per_lotto_oltre_10pc": {
+  "E00169": 0.588,
+  "E00187": 0.69,
+  "E00188": 0.688,
+  "E00366": 0.317
+ },
+ "D5_destinazioni_mai_raggiunte": 0,
+ "I2_violazioni_piedi": 0,
+ "I2_violazioni_piedi_bacino": 0,
+ "I2_multimodale_oltre_piedi_R5": 11846,
+ "I5_tbar_finito": true,
+ "sha_tbar_base": "89f558793c6c3cdecf7b2d01e8c5a124636241ca5b1a8ab4a2d195eb85fd75fb",
+ "sha_tbar_S8_residenza": "33ad6a86fd3b8bce7dae9110d74ac29c6b02e29079efd3011a5603bda24504ef",
+ "M4_S8_spearman_per_nucleo_p10_p50_p90": {
+  "giovani soli e nuovi arrivati": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "giovani coppie": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "famiglie con figli minorenni": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "nessuna categoria": [
+   0.333,
+   1.0,
+   1.0
+  ],
+  "anziani soli": [
+   0.245,
+   0.384,
+   0.441
+  ],
+  "studenti fuori sede": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "solo cura": [
+   0.238,
+   0.38,
+   0.443
+  ]
+ },
+ "nuclei_solo_cura": 74324,
+ "cura_vs_t_mmg_spearman_bacino": 0.994356417704577,
+ "cura_vs_t_mmg_diff_mediana_min": 0.0,
+ "D1_lotti_bacino_oltre_1200s": [
+  "E00169",
+  "E00187",
+  "E00188",
+  "E00366"
+ ],
+ "D1_quota_tpl_inutile_mediana": {
+  "oltre_1200s": 1.0,
+  "altri": 0.029697315819531698
+ },
+ "AV3_quota_rapporto_1_2": 0.9597889863810087,
+ "AV3_rapporto_mediano": 1.2951689986169166,
+ "AV1_non_raggiungibili": 3,
+ "AV1_istat": [
+  0.2598,
+  0.3739,
+  0.3329,
+  0.0335
+ ],
+ "AV1_istat_individui": 146780,
+ "AV1_modello": [
+  0.1756,
+  0.3188,
+  0.482,
+  0.0236
+ ],
+ "AV1_max_diff_pp": 14.91392105777891,
+ "AV1_classe_mediana": [
+  2,
+  3
+ ],
+ "AV1_passa_soglia": false,
+ "AV1_mediana_min_modello": 30.275634765625,
+ "sensibilita_non_robuste": [
+  [
+   "S8_mmg_residenza",
+   "anziani soli"
+  ]
+ ],
+ "stazioni": [
+  "Milano Affori",
+  "Milano Bovisa Politecnico",
+  "Milano Bruzzano Parco Nord",
+  "Milano Cadorna",
+  "Milano Centrale",
+  "Milano Certosa",
+  "Milano Dateo",
+  "Milano Domodossola",
+  "Milano Forlanini",
+  "Milano Greco Pirelli",
+  "Milano Lambrate",
+  "Milano Lancetti",
+  "Milano Porta Garibaldi",
+  "Milano Porta Garibaldi Passante",
+  "Milano Porta Venezia",
+  "Milano Porta Vittoria",
+  "Milano Quarto Oggiaro",
+  "Milano Repubblica",
+  "Milano Rogoredo",
+  "Milano Romolo",
+  "Milano S.Cristoforo",
+  "Milano Scalo Romana",
+  "Milano Tibaldi - Bocconi",
+  "Milano Villapizzone"
+ ],
+ "sha_osm_ritaglio": "5e8a8d6d6ba31289d29289d02d0d39320f08447a3ba648759a13e8d358c63768",
+ "sha_gtfs_atm_ricostruito_contenuto": "d1d10843213b0666a9745186f4267a018606a8cf09bffab417baa3aa37ce5e0b",
+ "sha_T4_categoria_lotto.csv": "dc88c9aa45ff13708bac97f5333953d5bfcf5ac9f36a822f99d7138f758f538f",
+ "sha_criterio3_servizi_piedi.csv": "29c96ba0c7f7d2e4000b1e83d48c41a91a82e907bc386288f731daa6293d7970",
+ "sha_sensibilita.csv": "24e7750a75cd3c02c85f7b423fc72ab87b00c97c264d6fcc62d0b18b6af55f44",
+ "sha_lotti_ordine.csv": "122d83816c4d783670a5e941fa39a78312c2c9757b9e4d5a6955bb6a8bde5c66",
+ "sha_T4_tutte_ancore_fuori_milano.csv": "03c5e4d4d0bb00d924163581531a7ecb8b62554b73215267a6a98d7b67153812",
+ "sha_agganci_lotti.csv": "1afcc06993735d2a77c7eb798e93ddd6eace00dbf065b9cf818cb2d7114df6f0",
+ "sha_accesso_fermate.csv": "1ef0dd52e252b269baf44aa1515d22a784c59684b58ceeb00e4b3b9cd8b61ce0",
+ "sha_I1_coppie_non_raggiungibili.csv": "7e1886a82b8b062676fd436a5f8c76a42d702c526ef83b814fb855400e879c23",
+ "sha_agganci_destinazioni": "42373f580d6913a893cd927c29dc84b22e6adc28fa4c92446db182142cb0e7ab",
+ "sha_T1_base": "9eb77f48c87caf07ea6de7c7f81be2e55de65cfa7bc150474be6428839add223"
+}
