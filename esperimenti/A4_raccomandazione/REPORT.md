@@ -6,7 +6,7 @@ Prova di laboratorio del 2026-11-28, eseguita dall'agente `econometrico-preferen
 
 Marche: [V] verificato in sessione; [S] fonte secondaria; [I] inferenza; [H] ipotesi o parametro scelto; [L] lacuna.
 
-**Esito: passa.** Passano tutti i 19 test (I1–I6, S1–S3, C1–C5, V1–V3, F1–F2) [V]. Il risultato vale **solo** sui 50 lotti sintetici, con un unico insieme di lotti (§6).
+**Esito dei test pre-registrati: passa** (ma la revisione metodologica ferma prima di B6, §7). Passano tutti i 19 test (I1–I6, S1–S3, C1–C5, V1–V3, F1–F2) [V]. Il risultato vale **solo** sui 50 lotti sintetici, con un unico insieme di lotti (§6).
 
 ## 1. Ipotesi e soglia (fissate prima)
 **Domanda (#24).** La funzione che, dai soli segnali, propone a ogni nucleo K lotti con spiegazione e teach-back dà proposte coerenti, stabili e comprensibili?
@@ -106,7 +106,20 @@ Con β = 20 su G1 Δ = 0 esatto: i 5 lotti proposti sono i veri primi 5, tutti a
 - **Interruzione** dell'agente per limite d'uso tra circa 20:40Z e 23:32Z, dopo la fine dell'esecuzione completa; non rilanciata (registro, riga 5).
 
 ## 7. Revisione indipendente
-*(da scrivere a cura del `revisore-metodologico` e del `revisore-governance-etica`, che non hanno eseguito la prova)*
+Due revisioni (altre istanze dello stesso sistema, non verifiche umane).
+
+**Metodologica** (`REVISIONE_metodologica.md`). **Esito proposto: ferma prima di B6, decide Dennis.** A4 non va ripetuta.
+- Riproduzione [V]: esecuzione completa ripetuta, 19/19, `A4_esito.json` identico salvo i tempi; due esecuzioni separate identiche bit a bit (stessa macchina); cronologia della pre-registrazione pulita; il debug non ha potuto orientare i test.
+- **G1: il gruppo V confronta A4 solo con il caso.** Un controllo non personale (stessa proposta per tutti, pesi medi ≈ 0,2) batte A4 su G2 (A4 − controllo = −0,071 [−0,072; −0,070], K = 5) e su S03 (−0,052); dopo due giri di feedback A4 su G2 arriva a 0,5325, al livello del controllo senza feedback (0,531). Il gruppo V non mostra che la personalizzazione aggiunga valore.
+- D1 α̂ = λ̂ = 1 coincide con la verità di G2, mentre B2 non ha penalità: canale di vantaggio di B6 in H-K1a non dovuto alle scelte dei nuclei, entità ignota. D2 ramo delle penalità provato su 2 lotti a mano, ma nella Base P il 39,8% dei non studenti è fuori budget. D3 `aggiorna` non proietta i pesi in ingresso. D4 I1 fatto in un solo processo (non dichiarato; la riesecuzione chiude il punto). D5 cinque scelte vincolanti non ratificate da Dennis. D6 IC per un solo insieme di lotti; fra insiemi g(S03) va da 0,78 a 0,87.
+- Minori M1–M8: parità nel teach-back (181 casi con t* = 1 sulla sostenibilità); nessun controllo su NaN; S2 non verifica il lotto che esce; C2 non come pre-registrato; causa dell'errore residuo 0,32 non dimostrata; C3, C4, C5, S1, S3 veri per costruzione, soglia F2 larga; codice committato 68 s dopo l'avvio; test del tempo con penalità nulle.
+
+**Governance ed etica** (`REVISIONE_governance.md`). **Esito proposto: passa con correzioni per B6 in simulazione; ferma per qualsiasi uso con persone o enti.**
+- D1 α̂ = λ̂ = 1 è una scelta di valore da ratificare; D2 spareggio all'indice più basso: sui lotti reali le parità sono plausibili e chi ordina l'elenco sceglie, quindi contare le parità e usare una lotteria pubblica o mostrarle tutte; D3 "35% di proposte fragili" va riformulato (certificato prudente).
+- Bloccano F2: D4 informare il nucleo dei pari merito; D7 il simulatore non vede la spiegazione, quindi la persuasione vale zero per costruzione. Altri: D5 polarizzati e rifiuti senza aggiornamento; D6 nessuna analisi per categoria o ISEE; D8 feedback come profilazione (GDPR art. 4.4 [S]); D9 pesi usati anche per il voto sulle regole.
+- H-K4a e placebo non bastano a misurare la persuasione: per F2 quattro bracci (nessuna raccomandazione; senza spiegazione; con spiegazione; placebo con spiegazione), DPIA, comitato etico, ratifica dei pesi. AI Act art. 6.3: le misure di influenza diventerebbero anche prove giuridiche [I, L]. Fonti normative [S]: EUR-Lex bloccato, non aggirato.
+
+**Stato: regola di arresto prima di B6; decisioni a Dennis** (vedi `tesi/DECISIONI.md`).
 
 ## 8. Cosa passa alla prova successiva
 - **Per B6**: `a4.py` con `proponi`, `teach_back`, `aggiorna`, `criteri01`, `proietta`, con i cinque dettagli vincolanti del §1.
