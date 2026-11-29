@@ -17,6 +17,7 @@ def criteri01(tbar, c, B):  # §2.2 (forma del §3.0 della congiunta): x0, x1 e 
 def proponi(w, X, K, P=None):  # §2.3-2.4 a-c
     w = proietta(w); X = np.broadcast_to(X, (len(w),) + np.shape(X)[-2:]); L = X.shape[1]; K = min(K, L)
     pen = np.zeros(X.shape[:2] + (2,)) if P is None else np.asarray(P, float)
+    assert np.isfinite(X).all() and np.isfinite(pen).all(), "NaN o inf in X o P"  # M2 revisione
     C = np.concatenate([w[:, None, :] * X, -pen], -1)  # contributi: 5 criteri, -p_tempo, -p_costo
     u = C.sum(-1)
     lotti = np.argsort(-u, axis=1, kind="stable")[:, :K]  # a parità vince l'indice minore
@@ -47,7 +48,7 @@ def teach_back(w, X, lotti, u, P=None):  # §2.4 d: per criterio j il minimo t d
 
 
 def aggiorna(w, X, proposti, accettati, passo=0.1):  # §2.5 = regola del §5.1, coppie (accettato, rifiutato) in blocco
-    w = np.asarray(w, float); X = np.broadcast_to(X, (len(w),) + np.shape(X)[-2:])
+    w = proietta(w); X = np.broadcast_to(X, (len(w),) + np.shape(X)[-2:])  # D3 revisione: segnali proiettati anche qui
     Xp = X[np.arange(len(w))[:, None], proposti]
     D = Xp[:, :, None, :] - Xp[:, None, :, :]  # D[a,b] = x_a - x_b
     m = accettati[:, :, None] & ~accettati[:, None, :]
