@@ -1,0 +1,2 @@
+Preparatore delle istanze B0–B6 (congiunta §5.2 p.2): `prepara.py` (istanze e veri), `nuclei_sim.py` (simulatore, API in `INTERFACCIA.md`), `veri.py` (solo simulatore e valutatore). Interpretazioni [H]: `esecuzioni/00_preregistrazione.txt`.
+Prova: `PREP_VERI=<fuori dal repo> python3 -I prepara.py esempio && PREP_VERI=<stessa> python3 -I test_prepara.py`; conto: `python3 -I prepara.py conto`. Solo numpy e pandas (più la Base P v4 per `generatori()`).

@@ -1,0 +1,109 @@
+PREPARATORE DELLE ISTANZE B0–B6 — pre-registrazione delle interpretazioni (fase 1)
+Scritta il 2026-11-29 dall'agente preparatore (scelta-sociale-computazionale in ruolo di preparatore), PRIMA di qualunque istanza vera.
+Vincolante: esperimenti/prereg/00_preregistrazione_congiunta.md (SHA-256 file intero 01b4dfc3…a21ca; parte congelata 5940e7cd…a48a),
+comprese le "Deviazioni" del 28/11 e del 29/11 e tesi/DECISIONI.md (28/11, 29/11). Non letti: esperimenti/prereg_pilota/ (§5.2 p.9),
+il seme S e il suo file. Marche: [V] verificato in sessione; [I] inferenza; [H] scelta del preparatore da approvare; [L] lacuna.
+Ogni [H] qui sotto è una lettura a livello di codice di un punto che la congiunta non fissa; se Dennis o il coordinatore ne cambiano
+una, cambia il codice prima delle istanze vere.
+
+0. INGRESSI (SHA-256 letti il 29/11) [V]
+- P v4 run.py a44573bb…8386 (= VERSIONE.md); richiedenti_base.csv.gz 5afda2b7…5b7c (= VERSIONE.md); 343.108 righe.
+- L v7 lotti_v7.gpkg 5d464a3c…22ac (= VERSIONE.md). A2 tabelle/lotti_ordine.csv f869301f…95d7 (ordine delle colonne di t̄).
+- A3 tabelle/A3_ingresso_metodi.csv e43282f4…1d5c (A3 accettata). A4 a4.py 8059aaf1…a433 (= REPORT di A4).
+- A1 tabelle/percentile_per_bacino.csv 5c08b082…0755 (primo tempo: criteri 2 e 4; criterio 3 ASSENTE).
+- PROVVISORI (solo esempio): A2 _cache/A2_accessibilita/out/tbar_base.npy (file 12760e73…3705, scritto 29/11 09:58Z, A2 in
+  riesecuzione), tbar_S8_residenza.npy bf731120…e7a6; criterio 3 dal t_medio di A2 tabelle/criterio3_servizi_piedi.csv
+  45a7c01a…dcb4 con la formula di A1 invertita (scarto ≤ 0,0005 dalla colonna x3_percentile di A2 [V]).
+- Controlli rifatti [V]: |T*| = 171.806 (154.092 + 17.714); DD-1 (a) 213.092, (c) 154.092; bande 84.715 / 34.721 / 33.011 / 1.645
+  con limiti ≤10k, (10k;16k], (16k;40k], >40k; vettore delle riserve 0,1031/0,1570/0,1212/0,0040/0,1748/0,1010/0,3389 (§5.7);
+  capacità 16.186 / 32.478 / 65.071 + 2.898 (§2.4).
+
+1. FORMATI E ORDINE (INTERFACCIA.md)
+H-P1 Istanza = manifest JSON per (cella, r) + 7 componenti .npz nominati con l'hash di contenuto (lotti_cap, lotti_ris, lotti_x, nuclei,
+     segnali, tbar, casuali). Motivo: la regola "cambia input" del §5.4 si applica per componente; deduplica su disco. Nessun parquet:
+     pyarrow e fastparquet non sono installati [V] (vedi §5 punto 6).
+H-P2 Bacino dei lotti nell'ordine delle colonne di A2 (lotti_ordine.csv); bacini delle celle "lotti" = varianti di A1
+     (principale 345, F3_senza_AdP 313, F4_senza_riuso 215, F5_con_GFU 395); percentile x_ricalcolato del bacino della cella
+     (Deviazione 28/11 e DECISIONI 28/11 DA-2).
+H-P3 Estrazioni: lotti = f0.choice(n_bacino, L, replace=False), nuclei = f1.choice(n_richiedenti, N, replace=False); l'istanza tiene
+     l'ordine di estrazione (le posizioni sono casuali: lo spareggio "indice più basso" di A4 non favorisce lotti fissi).
+     Flussi pubblici: SeedSequence(20261128, spawn_key=(r, k)) = SeedSequence(20261128).spawn(500)[r].spawn(7)[k] [V, test t04].
+H-P4 Lotteria: lotteria[f2.permutation(N)] = 0..N−1, 0 = priorità più alta.
+H-P5 Flusso [4]: una permutazione dei lotti per nucleo (argsort di f4.random((N,L))); le "m casuali" sono i primi lotti di quell'ordine
+     non già in C_i. Così la parte casuale è la stessa per tutti i metodi e definita per ogni K.
+H-P6 Flusso [5]: tre permutazioni (giri 1, 2, 3) per nucleo; K^(g) del placebo = primi K (annidati per K = 3, 5, 10).
+H-P7 Flusso [6]: 20 nuclei tra tutti gli N (non solo T*), f6.choice(N, 20, replace=False), ordinati.
+H-P8 Flusso segreto [3]: il preparatore salva gli stati PCG64 di default_rng(SeedSequence([S, r]).spawn(3)[j]); il simulatore li
+     ricarica e S resta solo al preparatore. Ordine: (a) standard_normal((N,L)) per tutti i nuclei, usato dai soli "rumore";
+     (b) standard_normal((N,L)); (c) random((N,K)) giro 1, random((N,K)) giro 2, random(N) spinta (§5.5). Le estrazioni dipendono
+     solo da (r, N, L, K): sono le stesse in tutte le celle con la stessa forma (appaiamento tra celle, oltre che tra metodi).
+H-P9 File dei veri: per popolazione e generatore, parametri veri di tutti i richiedenti (W, A, Lam; tipo, kd, xs, thr) e il segnale;
+     le utilità si ricalcolano dall'istanza pubblica (niente matrici N×L su disco). generatori() una volta sui richiedenti della
+     popolazione della cella, in ordine di file (§2.5); kd, xs, thr da g2 ripetuto con n_lotti = 50 (test t06 [V]).
+
+2. CAPACITÀ, T*, RISERVE
+H-P10 κ_T = |T*_cella| / capacità del bacino principale al FAR della cella, calcolato (base 4,8566, non il 4,86 arrotondato della
+      tabella §2.4; differenza ≈ 1 posto su Q ≈ 825); nelle celle κ ∈ {2; 4,7; 8,6; 10,4} il valore letterale; nelle celle "lotti" il
+      κ della base (si cambia un fattore per volta). Q = max(L, floor(|T*_ist|/κ + 0,5)).
+H-P11 Hamilton: a parità di resto vince la posizione più bassa (lotto nell'istanza; voce nell'ordine delle 7 colonne).
+H-P12 Peso di capacità: edificabili cap_far{05,1,2}; da riusare cap_recupero; GFU cap_scen_far{…} (scenario). Le GFU con capacità 0
+      restano nel bacino F5 di A1 e ricevono 1 posto: da confermare [H].
+H-P13 c* per lotto = colonna cstar_<regione>_<q> di A3; GFU = valore "nuovo" (A3 non ha righe GFU [V]); canone OMI GFU = NaN [L].
+H-P14 Studenti: mq = 45 (DD-2); fattore superficie (29/11 p.5) applicato a tutti, studenti compresi, nel costo c = c*·mq·f/12.
+H-P15 Riserve "votate" (§5.6): la congiunta dice "Independent Markets sui segnali", ma i segnali pesano i criteri, non le riserve
+      [contraddizione, §5 punto 2]. Lettura provvisoria: ogni nucleo dell'istanza vota tutto sulla propria voce della partizione
+      (categoria, banda C senza categoria, aperti); IM (che con voti a una voce dà le quote dei votanti, Def. 2.3); minimo di livello 0
+      = 50% della quota proporzionale su T* per le 5 categorie; l'eccesso si toglie ai posti aperti.
+H-P16 Riserve "fisse al 10%": 0,10 a ciascuna delle 5 categorie, riserva C proporzionale (0,1010), aperti il resto (0,399).
+H-P17 Banda C = ISEE proxy in (10.000; 16.000], soli non studenti.
+
+3. SIMULATORE (nuclei_sim.py)
+H-P18 Utilità prima dell'esito per gli omofili: 0,3U + 0,7·(quota della propria categoria tra gli N dell'istanza) − penalità (§3.0;
+      "si riduce a U" della congiunta vale a meno della costante e del peso 0,3 sulle penalità). Standardizzazione con ddof 0;
+      varianza nulla → z = 0.
+H-P19 Veto (B4): un omofilo vieta se l'entrante è di un'altra categoria e la quota della propria categoria tra membri + entrante
+      è < 0,5 ("scende sotto" letto come "è sotto dopo l'ingresso"); gli altri con la distanza ℓ1 tra segnali PROIETTATI; soglia =
+      np.percentile (lineare) delle N(N−1)/2 distanze tra coppie i<j dell'istanza; G1 e G3 non hanno omofili.
+H-P20 Deviazioni: "criterio preferito" = argmax dei pesi veri W; il segnale si proietta, si raddoppia quella voce, si rinormalizza;
+      "lotto preferito" (rifiuta) = argmax di û su tutti i lotti; nella deviazione "raddoppia" di B4 la soglia del veto resta quella
+      dell'istanza. Deviazioni solo in G2_base, repliche 0–99, per le varianti con input cambiato (INTERFACCIA §2); B6-U escluso.
+H-P21 Spinta A: k* = migliore dei proposti per û senza δ; se k* non è nella lista, entra in testa e si toglie l'ultimo.
+
+4. DEVIAZIONI DEL 29/11 (come le applico)
+H-P22 B6-U: celle principali (4) a R = 500; pesi = media dei segnali proiettati dell'istanza (calcolata da B6); stessi K, stesse
+      risposte (stessi uniformi), nessun aggiornamento; proposte K dalla media; liste con proposte; nessuna deviazione.
+H-P23 α̂ = λ̂ ∈ {0; 0,5; 2}: celle G1_base e G2_base a R = 200 (prime 200), solo B6 (penalità di A4 moltiplicate per α̂).
+H-P24 Parità: il preparatore conta nel giro 1 (segnali proiettati e media) con a4.proponi alla K della cella e α̂ della cella e lo
+      scrive nel manifest; la lotteria si applica per giro se le parità superano l'1% di N (conteggio di B6 nei giri 2–3); chiave
+      = rango di default_rng(SeedSequence([20261128, r, 10])).random((N, L)) per nucleo (k = 10 non collide con i flussi interni 0–9).
+H-P25 Superficie 0,85 e 1,18 e cura "residenza" (tbar_S8_residenza): celle {G1, G2} su popolazione base a R = 200, tutti i metodi
+      (cambiano costo o t̄, quindi criteri e liste).
+
+5. PUNTI CONTRADDITTORI O IMPOSSIBILI (mi fermo qui; proposta, non risolti in silenzio)
+1) [L, BLOCCANTE] t̄ per le popolazioni S9_q05, S9_q09, S2_stud50k, S2_stud90k. A2 consegna t̄ solo per la base (e S8). In run.py
+   S9 cambia il numero di percettori, quindi le ancore di lavoro e tutta la sequenza del flusso R[4]; S2 cambia il numero di
+   studenti e le righe [I, lettura del codice]. Per S5, S10 e S3 le ancore sono le stesse della base [I]: prepara.py lo verifica
+   a runtime e si ferma se non è vero. Proposta: A2 consegna tbar_<scenario>.npy (stesso formato, righe nell'ordine dei richiedenti
+   dello scenario) per le 4 popolazioni prima dell'esecuzione vera. Senza, le 8 celle S9 (R = 500, etichetta "regge al reddito")
+   e le 2 celle S2 non si possono costruire.
+2) [H da decidere] Riserve "votate sui segnali": vedi H-P15.
+3) [H da decidere] Celle, R e metodi delle varianti del 29/11 (B6-U, α̂, superficie, cura): DECISIONI 29/11 non li fissa; H-P22,
+   H-P23, H-P25.
+4) [H] κ_T calcolato contro 4,86 letterale (H-P10).
+5) [L] Formato parquet del sigillo (§5.2 p.4) non producibile senza pyarrow: serve installarlo o una deviazione (ripiego: .csv.gz).
+6) [L] Cella "con le GFU": canone OMI e c* delle GFU non sono in A3 (H-P13); GFU con capacità 0 (H-P12).
+7) [I] Rilevato con seme finto: in G3_S03 le parità alla K-esima posizione superano l'1% (128 su 8.000, segnali negativi proiettati
+   a 0): lì scatta la lotteria. Con S il numero cambierà.
+8) Ancora aperto per il coordinatore (§5.2 p.2): _cache/P_popolazione_v4/out/G3_veri_astratti.csv è ancora nel repo; va spostato
+   fuori prima delle istanze vere.
+
+6. PREVISIONE DEL CONTO (conto_esecuzioni.csv, stima con la regola "cambia input" per campi; tempi per replica del §9.1)
+71 celle, 19.000 repliche-cella. Esecuzioni per agente (deviazioni comprese) e ore stimate [I]:
+B0 9.600 (0,03 h); B1 17.000 (0,06 h); B2 14.600 (10,95 h); B3 28.000 (0,98 h); B4 39.600 (13,57 h); B5 17.800 (0,28 h);
+B6 46.800 (1,45 h; B6 26.200, B6-placebo 18.600, B6-U 2.000). Tutti sotto le 72 h. I tempi del §9.1 non contano simulatore,
+caricamento delle istanze e scrittura dei sigilli [I]. All'esecuzione vera il conto si ricalcola dagli hash dei componenti.
+
+7. ESECUZIONE VERA (ordine)
+A1 secondo tempo e A2 accettati → hash degli ingressi riscritti qui come deviazione datata → PREP_SEME=S PREP_VERI=<fuori dal repo>
+prepara.py veri (si ferma se SHA-256(S) ≠ §5.5) → SHA-256 del MANIFEST dei veri nel registro → prepara.py istanze → test_prepara.py
+sulle istanze vere (tranne t06, già fatto) → conto dagli hash → avvio dei metodi.

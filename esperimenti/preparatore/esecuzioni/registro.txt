@@ -1,0 +1,9 @@
+Registro del preparatore (fase 1, 2026-11-29). Solo seme FINTO 12345 e ingressi PROVVISORI; nessuna istanza vera, nessun uso di S.
+1. Letti: congiunta (tutta), DECISIONI 28-29/11, PROTOCOLLO, P v4 VERSIONE e run.py (generatori, genera, ancore), L v7, A1, A2, A3, A4 (a4.py, README). Non letti: prereg_pilota/, seme S.
+2. Controlli [V]: T* 171.806; bande ISEE; vettore delle riserve §5.7; capacità §2.4; formula del percentile di A1 (scarto ≤ 0,0005 da x3_percentile di A2).
+3. Difetto trovato e corretto prima di ogni uso: flussi() chiamava spawn(7) su un SeedSequence conservato, che è con stato (seconda chiamata = figli diversi). Ora SeedSequence(20261128, spawn_key=(r, k)), identico a spawn(500)[r].spawn(7)[k] (test t04).
+4. Difetto corretto: κ_T sommava cap_far1 anche dei lotti da riusare (4,678 invece di 4,8566). Ora stesso peso per classe usato per q.
+5. Prova su 15 celle di tipo diverso (1 replica, seme finto, scratch fuori dal repo): tutte costruite; G3_S03 ha 128 parità su 8.000 (> 1%, lotteria).
+6. Tempi misurati [V]: generatori() su 343.108 richiedenti + scrittura veri ≈ 10 s; replica nuova 40 × 8.000 ≈ 1,7 s (di cui ≈ 1,6 s soglie del veto); stessa replica in altra cella ≈ 0,2 s; stato del simulatore ≈ 0,2 s, lista ≈ 0,02 s.
+7. test_prepara.py: 12 test su 12 passano (tabelle/test_esito.json).
+2026-11-29T10:53:15Z coordinatore (scelte provvisorie del coordinatore, non di Dennis, prima di ogni istanza vera): accettate H-P1…H-P25 come scritte in 00_preregistrazione.txt, in particolare H-P10 (κ calcolato 4,8566), H-P15 (riserve votate: ogni nucleo vota la propria voce della partizione; IM; minimo di livello 0 al 50%), H-P16, H-P22…H-P25. Sigillo: deviazione dal §5.2 p.4, formato .csv.gz al posto di .parquet (pyarrow non installato; si evita una dipendenza nuova); stessi nomi di file e colonne. A2 consegnerà t̄ per S9_q05, S9_q09, S2_stud50k, S2_stud90k.

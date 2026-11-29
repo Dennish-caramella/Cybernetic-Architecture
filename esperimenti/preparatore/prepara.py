@@ -1,0 +1,358 @@
+"""Preparatore delle istanze del confronto B0-B6 (congiunta §5.2 p.2, §5.4, §5.5, §5.7; interpretazioni [H] in
+esecuzioni/00_preregistrazione.txt). Non esegue metodi. Uso (sempre python3 -I):
+  PREP_SEME=<S> PREP_VERI=<dir fuori dal repo> prepara.py veri [cella,...]          file dei veri: una volta, prima delle istanze
+  PREP_VERI=<dir> PREP_ISTANZE=<dir> prepara.py istanze [cella,...] [--R n]        istanze pubbliche (manifest + componenti)
+  prepara.py conto                                                                 conto_esecuzioni.csv (stima, §5.4)
+  PREP_VERI=<scratch> prepara.py esempio                                           istanza_esempio/ con seme FINTO 12345
+Il seme vero si accetta solo se SHA-256(str(S)) = HASH_S; PREP_FINTO=1 ammette un seme finto (le uscite lo dichiarano)."""
+import hashlib, json, os, sqlite3, sys
+import numpy as np, pandas as pd
+sys.dont_write_bytecode = True  # niente __pycache__ nelle cartelle congelate
+QUI = os.path.dirname(os.path.abspath(__file__)); ESP = os.path.dirname(QUI)
+sys.path[:0] = [QUI, os.path.join(ESP, "A4_raccomandazione")]
+import a4  # noqa: E402  (solo per contare le parità alla K-esima posizione, deviazione 29/11 p.3)
+
+SEME_PUB, R_MAX = 20261128, 500
+HASH_S = "d26e5d68f14f4d9bc6a6d2ffad007cdc3bdd1aa42803316ab01fe5841da6d9af"
+P4 = os.path.join(ESP, "P_popolazione_v4"); A2O = os.path.join(ESP, "_cache", "A2_accessibilita", "out")
+RICH = os.path.join(P4, "tabelle", "richiedenti_base.csv.gz")
+CAT = ["studenti fuori sede", "famiglie con figli minorenni", "anziani soli", "giovani coppie", "giovani soli e nuovi arrivati", "nessuna categoria"]
+VOCI = CAT[:5] + ["riserva C", "posti aperti"]  # colonne delle riserve per lotto
+ORIG = ["residente", "nuovo arrivo", "studente"]
+GEN = ["G1", "G2", "G3_S01", "G3_S03"]
+TBAR_BASE = {"base", "S5_conviventi", "S10_s0", "S10_s1", "S3_annunci"}  # stesse ancore della base [I, run.py; verificato a runtime]
+
+# ------------------------------------------------------------------ celle (§5.6 + deviazioni del 29/11)
+BASE = dict(pop="base", gen="G2", R=500, tstar="b", kappa=None, far="1", regione="tarata", q="q50", pool="principale", cura="lotto",
+            sup=1.0, riserve="proporzionali", ordine="riservati_prima", pesi="IM", sigma=0.3, m1=5, m=10, kmax=10, K=5, beta=5.0,
+            passo=0.1, veto=75, alpha_hat=1.0, gamma=0.0, delta=0.0, L=40, N=8000)
+
+def celle():
+    C = {}
+    def c(nome, **k): C[nome] = dict(BASE, **k)
+    for p in ("base", "S5_conviventi"):
+        for g in ("G1", "G2"): c(f"{g}_{p}", gen=g, pop=p)
+    for p in ("S9_q05", "S9_q09", "S10_s0", "S10_s1"):
+        for g in ("G1", "G2"): c(f"{g}_{p}", gen=g, pop=p)
+    s = dict(R=200)
+    for p in ("S2_stud50k", "S2_stud90k", "S3_annunci"): c(f"G2_{p}", pop=p, **s)
+    for g in ("G1", "G2"):
+        for t in ("a", "c"): c(f"{g}_DD1{t}", gen=g, tstar=t, **s)
+        for v in (0.1, 1.0): c(f"{g}_sigma{v}", gen=g, sigma=v, **s)
+        for f in (0.85, 1.18): c(f"{g}_sup{f}", gen=g, sup=f, **s)  # 29/11 p.5 [H: celle e R]
+        c(f"{g}_cura_residenza", gen=g, cura="residenza", **s)  # 29/11 p.8 [H: celle e R]
+        for a in (0.0, 0.5, 2.0): c(f"{g}_alpha{a}", gen=g, alpha_hat=a, **s)  # 29/11 p.2, solo B6 [H]
+    for k in (2.0, 4.7, 8.6, 10.4): c(f"G2_kappa{k}", kappa=k, **s)
+    for f in ("05", "2"): c(f"G2_FAR{f}", far=f, **s)
+    for rg in ("cubo", "bandi_deserti"): c(f"G2_cstar_{rg}", regione=rg, **s)
+    for q in ("q05", "q95"): c(f"G2_cstar_{q}", q=q, **s)
+    c("G2_m1_0", m1=0, **s); c("G2_m0", m=0, **s); c("G2_mL", m=40, **s)
+    for v in (3, 10): c(f"G2_K{v}", K=v, **s)
+    for v in (1.0, 20.0): c(f"G2_beta{v}", beta=v, **s)
+    for v in (0.02, 0.5): c(f"G2_passo{v}", passo=v, **s)
+    for v in (90, 95): c(f"G2_veto{v}", veto=v, **s)
+    for v in ("votate", "fisse10", "senza_C"): c(f"G2_ris_{v}", riserve=v, **s)
+    c("G2_ris_aperti_prima", ordine="aperti_prima", **s)
+    for v in ("media", "mediana"): c(f"G2_pesi_{v}", pesi=v, **s)
+    for v in ("F3_senza_AdP", "F4_senza_riuso", "F5_con_GFU"): c(f"G2_lotti_{v}", pool=v, **s)
+    for g in ("G3_S01", "G3_S03"): c(g, gen=g, **s)
+    for v in (0.1, 0.3): c(f"G2_spintaA{v}", gamma=v)  # H-K4a, R = 500, solo B6
+    for v in (0.5, 1.0): c(f"G2_spintaB{v}", delta=v)
+    return C
+
+# ------------------------------------------------------------------ utilità minime
+def hamilton(w, tot):  # resti maggiori; a parità di resto vince la posizione più bassa [H]
+    w = np.asarray(w, float); x = tot * w / w.sum(); f = np.floor(x).astype(int)
+    f[np.argsort(-(x - f), kind="stable")[:tot - f.sum()]] += 1; return f
+
+def im(P, it=200):  # Independent Markets (Freeman et al. Def. 4.2, 5.1), ricerca binaria su t
+    P = np.asarray(P, float); n = len(P); f = lambda t: np.minimum(t * (n - np.arange(n + 1)), 1)
+    A = lambda t: np.median(np.r_[np.tile(f(t)[:, None], (1, P.shape[1])), P], 0)
+    lo, hi = 0.0, 1.0
+    for _ in range(it): mid = (lo + hi) / 2; lo, hi = (mid, hi) if A(mid).sum() < 1 else (lo, mid)
+    return A(hi), hi
+
+def sha_arr(d):  # hash di contenuto di un componente (indipendente dal formato zip)
+    h = hashlib.sha256()
+    for k in sorted(d):
+        a = np.ascontiguousarray(d[k]); assert a.dtype != object, k; h.update(f"{k}|{a.dtype.str}|{a.shape}|".encode()); h.update(a.tobytes())
+    return h.hexdigest()
+
+def seme():
+    S = int(os.environ["PREP_SEME"]); ok = hashlib.sha256(str(S).encode()).hexdigest() == HASH_S
+    if not ok and os.environ.get("PREP_FINTO") != "1": sys.exit("SHA-256 del seme diverso dal §5.5: arresto")
+    return S, ok
+
+def flussi(r):  # flussi pubblici [0]..[6] della replica r: = SeedSequence(20261128).spawn(500)[r].spawn(7) (§5.5), senza stato; [3] non si usa
+    return [np.random.default_rng(np.random.SeedSequence(SEME_PUB, spawn_key=(r, k))) for k in range(7)]
+
+# ------------------------------------------------------------------ ingressi
+def lotti_tutti():  # 433 lotti in ordine di colonna di A2, con capacità (Base L v7), c* e canone (A3), percentili (A1)
+    o = pd.read_csv(os.path.join(ESP, "A2_accessibilita", "tabelle", "lotti_ordine.csv"))
+    g = pd.read_sql("select id, classe, cap_far05, cap_far1, cap_far2, cap_recupero, cap_scen_far05, cap_scen_far1, cap_scen_far2 from lotti",
+                    sqlite3.connect(os.path.join(ESP, "L_lotti_v7", "lotti_v7.gpkg"))).set_index("id")
+    a3 = pd.read_csv(os.path.join(ESP, "A3_fattibilita", "tabelle", "A3_ingresso_metodi.csv")).set_index("id")
+    d = o.set_index("id").join(g.drop(columns="classe")).join(a3[["canone_omi_P"] + [c for c in a3 if c.startswith("cstar_")]])
+    nuovo = a3[a3.classe == "lotto edificabile"].iloc[0]  # c* uguale per tutti i lotti della stessa variante (A3, I3)
+    gfu = ~d.classe.isin(["lotto edificabile", "lotto da riusare"])
+    for c in [c for c in a3 if c.startswith("cstar_")]: d.loc[gfu, c] = nuovo[c]  # GFU = nuovo [H]; canone OMI GFU: NaN [L]
+    d["k"] = np.select([d.classe == "lotto edificabile", d.classe == "lotto da riusare"], [0, 1], 2)
+    return d.reset_index()
+
+def percentili(pool):  # A1: x_ricalcolato sul bacino della cella (DECISIONI 28/11 DA-2); criterio 3 PROVVISORIO se A1 non lo ha
+    p = pd.read_csv(os.path.join(ESP, "A1_multicriterio", "tabelle", "percentile_per_bacino.csv"), dtype={"criterio": str})
+    p = p[p.variante == pool]
+    x = p.pivot(index="id", columns="criterio", values="x_ricalcolato")
+    if "3" not in x:
+        if os.environ.get("PREP_PROVVISORIO") != "1": sys.exit("[L] A1 non consegna il criterio 3: arresto (PREP_PROVVISORIO=1 solo per l'esempio)")
+        s = pd.read_csv(os.path.join(ESP, "A2_accessibilita", "tabelle", "criterio3_servizi_piedi.csv")).set_index("id").t_medio.reindex(x.index).values
+        x["3"] = [((s > v).sum() + 0.5 * ((s == v).sum() - 1)) / (len(s) - 1) for v in s]  # formula di A1, invertita
+    return x[["2", "3", "4"]]
+
+def popolazione(pop):  # richiedenti della popolazione della cella, nell'ordine del file (§2.5)
+    if pop == "base": t = pd.read_csv(RICH, low_memory=False)
+    else:  # [I] non eseguito in fase 1
+        sys.path.insert(0, P4); import run
+        tt, anc = run.genera(run.SEME, False, **run.SCENARI[pop])[:2]; t = tt[tt.richiedente].reset_index(drop=True)
+        if pop in TBAR_BASE:  # stesse ancore della base, altrimenti t̄ della base non vale
+            a = anc[anc.id.isin(t.id)].round({"x": 1, "y": 1}).sort_values(["id", "tipo", "x", "y"])[["id", "tipo", "x", "y"]]
+            b = pd.read_csv(os.path.join(P4, "tabelle", "ancore_richiedenti_base.csv.gz")).sort_values(["id", "tipo", "x", "y"])[["id", "tipo", "x", "y"]]
+            if not (len(a) == len(b) and np.allclose(a[["x", "y"]].values, b[["x", "y"]].values, atol=0.051) and (a.id.values == b.id.values).all()):
+                sys.exit(f"ancore di {pop} diverse dalla base: serve t̄ da A2 [L]")
+    t["mq"] = t.mq.fillna(45.0)  # studenti a 45 m² (DD-2)
+    return t
+
+def tbar_file(pop, cura):
+    if pop in TBAR_BASE: f = "tbar_base.npy" if cura == "lotto" else "tbar_S8_residenza.npy"
+    else: f = f"tbar_{pop}.npy" if cura == "lotto" else f"tbar_{pop}_S8_residenza.npy"
+    f = os.path.join(os.environ.get("PREP_A2", A2O), f)
+    if not os.path.exists(f): sys.exit(f"[L] manca {f} (A2 non lo consegna): arresto")
+    return np.load(f, mmap_mode="r")
+
+def in_tstar(t, regola):  # §2.2, DD-1
+    st = (t.origine == "studente").values; res = (t.canone_mese > t.budget).values
+    stu = {"a": np.ones(len(t), bool), "b": (t.idoneo_dsu.astype(str) == "True").values, "c": np.zeros(len(t), bool)}[regola]
+    return np.where(st, stu, res)
+
+def banda(t):  # -1 studenti; 0 <=10k; 1 banda C (10k,16k]; 2 (16k,40k]; 3 >40k
+    i = t.isee.values; return np.where(t.origine.values == "studente", -1, np.select([i <= 1e4, i <= 1.6e4, i <= 4e4], [0, 1, 2], 3))
+
+def voce(cat, bnd):  # voce della partizione di T* (§5.7): categoria, poi banda C senza categoria, poi aperti
+    return np.where(cat < 5, cat, np.where(bnd == 1, 5, 6))
+
+def vettore_riserve(cat, bnd, T, regola, cat_ist=None, bnd_ist=None):
+    p = np.bincount(voce(cat[T], bnd[T]), minlength=7) / T.sum()
+    if regola == "proporzionali": return p
+    if regola == "senza_C": v = p.copy(); v[6] += v[5]; v[5] = 0; return v
+    if regola == "fisse10": v = p.copy(); v[:5] = 0.10; v[6] = 1 - v[:6].sum(); return v  # [H] C resta proporzionale
+    if regola == "votate":  # [H] voto a una sola voce dei nuclei dell'istanza, IM, minimo = 50% della quota proporzionale (DD-3)
+        v = im(np.eye(7)[voce(cat_ist, bnd_ist)])[0]; v[:5] = np.maximum(v[:5], 0.5 * p[:5]); v[6] = max(0.0, 1 - v[:6].sum())
+        return v / v.sum()
+    raise ValueError(regola)
+
+def scelta(cand, q, Rl, cat, bnd, lotteria, aperti_prima=False):
+    """Funzione di scelta del lotto con riserve morbide (§5.1): {nucleo: tipo di posto}; 0 = riserva della categoria, 1 = riserva C, 2 = aperto."""
+    cand = sorted(cand, key=lambda i: lotteria[i]); adm = {}
+    def prendi(pool, n, t):
+        for i in pool:
+            if n <= 0: break
+            if i not in adm: adm[i] = t; n -= 1
+    if aperti_prima: prendi(cand, Rl[6], 2)  # variante del multiverso [H]
+    for c in range(5): prendi([i for i in cand if cat[i] == c], Rl[c], 0)
+    prendi([i for i in cand if bnd[i] == 1], Rl[5], 1)
+    prendi(cand, q - len(adm), 2)
+    return adm
+
+def da_riferimento(liste, q, R, cat, bnd, lotteria, aperti_prima=False):
+    """Accettazione differita di riferimento (§4.5 p.4), proponenti i nuclei. liste (N,k) posizioni di lotto, -1 = vuoto.
+    Ritorna (lotto, tipo): lotto -1 = escluso; tipo come in scelta()."""
+    N = len(liste); nxt = np.zeros(N, int); tenuti = [[] for _ in q]; lotto = np.full(N, -1); tipo = np.full(N, -1)
+    scegli = lambda l, cand: scelta(cand, q[l], R[l], cat, bnd, lotteria, aperti_prima)
+    liberi = list(range(N)); k = liste.shape[1]
+    while True:  # turni simultanei: ogni nucleo libero propone al lotto successivo della lista
+        prop = {}
+        for i in liberi:
+            if nxt[i] < k and liste[i, nxt[i]] >= 0: prop.setdefault(int(liste[i, nxt[i]]), []).append(i); nxt[i] += 1
+        if not prop: break
+        liberi = []
+        for l, nuovi in prop.items():
+            adm = scegli(l, tenuti[l] + nuovi)
+            for i in tenuti[l] + nuovi:
+                if i in adm: lotto[i] = l; tipo[i] = adm[i]
+                else: lotto[i] = -1; tipo[i] = -1; liberi.append(i)
+            tenuti[l] = list(adm)
+    return lotto, tipo
+
+# ------------------------------------------------------------------ file dei veri (§5.2 p.2, §5.5)
+def g2_ricostruita(t, s):  # ripete le estrazioni di run.generatori, flusso g2, con n_lotti = 50 (§3.0): kd, xs, thr
+    g2 = np.random.default_rng(np.random.SeedSequence(s).spawn(9)[7]); N = len(t)
+    tipo = g2.integers(0, 5, N); W2 = g2.dirichlet(np.ones(5), N); kd = g2.integers(0, 5, N)
+    xs = np.full(N, np.nan); xs[tipo == 2] = g2.uniform(0.3, 0.7, (tipo == 2).sum())
+    thr = np.full(N, np.nan); thr[tipo == 3] = g2.uniform(0.3, 0.7, (tipo == 3).sum())
+    rum50 = g2.standard_normal(((tipo == 4).sum(), 50))
+    dich = np.clip(W2 + 0.1 * g2.standard_normal(W2.shape), 0, None); strat = g2.random(N) < 0.1
+    dich[strat, W2[strat].argmax(1)] *= 2; dich /= dich.sum(1, keepdims=True)
+    return dict(tipo=tipo, W2=W2, kd=kd, xs=xs, thr=thr, dich2=dich, strat2=strat, rum50=rum50)
+
+def scrivi_veri(cel, S, dove):
+    sys.path.insert(0, P4); import run
+    os.makedirs(dove, exist_ok=True); man = {}
+    for pop in sorted({c["pop"] for c in cel.values()}):
+        t = popolazione(pop); G = run.generatori(t, seme=S); k = g2_ricostruita(t, S)
+        assert np.array_equal(k["W2"], G["W2"]) and np.array_equal(k["dich2"], G["dich2"]) and np.array_equal(k["tipo"], G["tipo2"])
+        par = {"G1": dict(W=G["W1"], A=G["A1"], Lam=G["L1"], segnale=G["W1"]),
+               "G2": dict(W=G["W2"], tipo=G["tipo2"], kd=k["kd"], xs=k["xs"], thr=k["thr"], segnale=G["dich2"]),
+               "G3_S01": dict(W=G["W3"], A=G["A3"], Lam=G["L3"], segnale=G["S01"]),
+               "G3_S03": dict(W=G["W3"], A=G["A3"], Lam=G["L3"], segnale=G["S03"])}
+        for g in sorted({c["gen"] for c in cel.values() if c["pop"] == pop}):
+            f = f"param_{pop}_{g}.npz"; np.savez(os.path.join(dove, f), id=t.id.values, **par[g]); man[f] = sha_file(os.path.join(dove, f))
+    st = {str(r): [np.random.default_rng(x).bit_generator.state for x in np.random.SeedSequence([S, r]).spawn(3)] for r in range(R_MAX)}
+    json.dump(st, open(os.path.join(dove, "stati.json"), "w"), default=str); man["stati.json"] = sha_file(os.path.join(dove, "stati.json"))
+    json.dump(man, open(os.path.join(dove, "MANIFEST.json"), "w"), indent=1)
+    return man
+
+def sha_file(f): return hashlib.sha256(open(f, "rb").read()).hexdigest()
+
+# ------------------------------------------------------------------ istanze pubbliche (§5.2 p.2, §5.4, §5.7)
+class Basi:  # ingressi caricati una volta per popolazione
+    def __init__(s): s.lotti = lotti_tutti(); s.pop = {}; s.pct = {}; s.par = {}
+    def P(s, pop):
+        if pop not in s.pop: s.pop = {pop: popolazione(pop)}  # una popolazione per volta (memoria)
+        return s.pop[pop]
+    def X(s, pool):
+        if pool not in s.pct: s.pct[pool] = percentili(pool)
+        return s.pct[pool]
+    def V(s, pop, gen, veri):
+        k = (pop, gen)
+        if k not in s.par: s.par = {k: dict(np.load(os.path.join(veri, f"param_{pop}_{gen}.npz"), allow_pickle=False))}
+        return s.par[k]
+
+def costruisci(c, r, B, veri):
+    """Componenti dell'istanza pubblica della cella c (dict) e della replica r. Ritorna (componenti, par)."""
+    L, N = c["L"], c["N"]; f = flussi(r); t = B.P(c["pop"]); x = B.X(c["pool"])
+    lt = B.lotti.set_index("id").loc[x.index]  # bacino della cella, in ordine di colonna A2
+    li = f[0].choice(len(lt), L, replace=False); ni = f[1].choice(len(t), N, replace=False)  # ordine di estrazione [H]
+    l = lt.iloc[li]; n = t.iloc[ni]
+    cat_all = t.categoria.map({k: i for i, k in enumerate(CAT)}).values; bnd_all = banda(t); T_all = in_tstar(t, c["tstar"])
+    cat, bnd, T = cat_all[ni], bnd_all[ni], T_all[ni]
+    fa = {"05": "far05", "1": "far1", "2": "far2"}[c["far"]]
+    peso = lambda d: np.select([d.k == 0, d.k == 1], [d[f"cap_{fa}"], d.cap_recupero], d[f"cap_scen_{fa}"]).astype(float)  # GFU: scenario [H]
+    w = peso(l); cap_p = peso(B.lotti[B.lotti.in_bacino]).sum()
+    kappa = c["kappa"] or T_all.sum() / cap_p  # κ_T = |T*| / capacità del bacino principale al FAR della cella [H]
+    Q = max(L, int(np.floor(T.sum() / kappa + 0.5)))
+    q = 1 + hamilton(w, Q - L) if Q > L else np.ones(L, int)
+    v = vettore_riserve(cat_all, bnd_all, T_all, c["riserve"], cat, bnd)
+    R = np.array([hamilton(v, qq) for qq in q])
+    lot = np.empty(N, np.int32); lot[f[2].permutation(N)] = np.arange(N)
+    perm4 = np.argsort(f[4].random((N, L)), 1).astype(np.int16)
+    plac = np.stack([np.argsort(f[5].random((N, L)), 1) for _ in range(3)]).astype(np.int16)
+    dev = np.sort(f[6].choice(N, min(20, N), replace=False))
+    spar = np.argsort(np.argsort(np.random.default_rng(np.random.SeedSequence([SEME_PUB, r, 10])).random((N, L)), 1), 1).astype(np.int16)
+    tb = np.asarray(tbar_file(c["pop"], c["cura"])[np.ix_(ni, B.lotti.set_index("id").index.get_indexer(l.index))], np.float32)
+    V = B.V(c["pop"], c["gen"], veri); assert np.array_equal(V["id"][ni], n.id.values)
+    comp = dict(
+        lotti_cap=dict(lotto_id=np.array(l.index.tolist(), dtype="U8"), classe=l.k.values.astype(np.int8), q=q.astype(np.int32)),
+        lotti_ris=dict(R=R.astype(np.int32)),
+        lotti_x=dict(x2=x.loc[l.index, "2"].values, x3=x.loc[l.index, "3"].values, x4=x.loc[l.index, "4"].values,
+                     cstar=l[f"cstar_{c['regione']}_{c['q']}"].values.astype(float), canone_omi=l.canone_omi_P.values.astype(float)),
+        nuclei=dict(riga=ni.astype(np.int32), nucleo_id=n.id.values.astype(np.int64), cat=cat.astype(np.int8),
+                    origine=n.origine.map({k: i for i, k in enumerate(ORIG)}).values.astype(np.int8), eta=n.eta.values.astype(np.int8),
+                    tip=n.tip.values.astype(np.int8), dim=n.dim.values.astype(np.int8), minori=n.minori.values.astype(np.int8),
+                    isee=n.isee.values.astype(float), budget=n.budget.values.astype(float), mq=(n.mq.values * c["sup"]).astype(float),
+                    dsu=n.idoneo_dsu.astype(str).map({"True": 1, "False": 0}).fillna(-1).values.astype(np.int8),
+                    in_T=T, banda=bnd.astype(np.int8), fg_omi=(n.fascia_grigia_omi.astype(str) == "True").values,
+                    fg_annunci=(n.fascia_grigia_annunci.astype(str) == "True").values, lotteria=lot),
+        segnali=dict(w=np.asarray(V["segnale"][ni], float)),
+        tbar=dict(tbar=tb),
+        casuali=dict(perm4=perm4, placebo=plac, spareggio=spar, dev=dev.astype(np.int32)))
+    # parità alla K-esima posizione nel giro 1 (segnali) e per B6-U (media dei segnali proiettati) (29/11 p.3)
+    import nuclei_sim as ns
+    X, P, _ = ns.criteri(dict(**comp["lotti_x"], **comp["nuclei"], **comp["tbar"]))
+    P = P * c["alpha_hat"]; ws = a4.proietta(comp["segnali"]["w"])
+    g6 = a4.proponi(ws, X, c["K"], P)["gap"]; gu = a4.proponi(np.tile(ws.mean(0), (N, 1)), X, c["K"], P)["gap"]
+    par = dict({k: c[k] for k in BASE}, r=r, Q=int(Q), kappa=float(kappa), T_ist=int(T.sum()), vettore_riserve=[float(a) for a in v],
+               soglia_veto=soglie_veto(ws), parita_B6=int((g6 == 0).sum()), parita_B6U=int((gu == 0).sum()),
+               spareggio_B6="lotteria" if (g6 == 0).mean() > 0.01 else "indice", spareggio_B6U="lotteria" if (gu == 0).mean() > 0.01 else "indice")
+    return comp, par
+
+_SV = {}
+def soglie_veto(ws):  # percentili 75/90/95 delle distanze l1 tra coppie (segnali proiettati) del bacino dell'istanza [H]
+    k = hashlib.sha256(ws.tobytes()).hexdigest()
+    if k not in _SV:
+        d = np.concatenate([np.abs(ws[i + 1:] - ws[i]).sum(1) for i in range(len(ws) - 1)])  # coppie i < j
+        _SV.clear(); _SV[k] = {str(p): float(v) for p, v in zip((75, 90, 95), np.percentile(d, [75, 90, 95]))}
+    return _SV[k]
+
+def scrivi_istanza(nome, c, r, B, veri, dove):
+    comp, par = costruisci(c, r, B, veri); os.makedirs(os.path.join(dove, "_comp"), exist_ok=True); h = {}
+    for k, d in comp.items():
+        h[k] = sha_arr(d); f = os.path.join(dove, "_comp", h[k] + ".npz")
+        if not os.path.exists(f): np.savez_compressed(f, **d)
+    os.makedirs(os.path.join(dove, nome), exist_ok=True)
+    json.dump(dict(cella=nome, r=r, componenti=h, par=par), open(os.path.join(dove, nome, f"r{r:03d}.json"), "w"), indent=1)
+    return h
+
+# ------------------------------------------------------------------ conto delle esecuzioni (§5.4, stima)
+AGENTE = {"B0": "B0", "B1": "B1", "B2": "B2", "B3-R": "B3", "B3-0": "B3", "B4-R": "B4", "B4-0": "B4", "B5": "B5", "B6": "B6", "B6-placebo": "B6", "B6-U": "B6"}
+T_REP = {"B0": .01, "B1": .01, "B2": 2.7, "B3-R": .13, "B3-0": .12, "B4-R": 1.31, "B4-0": 1.15, "B5": .06, "B6": .10, "B6-placebo": .12, "B6-U": .10}  # §9.1 [V]; B6-U = B6 [I]
+ISTANZA = ["pop", "tstar", "kappa", "far", "pool", "L", "N"]
+LISTE = ISTANZA + ["gen", "regione", "q", "cura", "sup", "sigma", "m1", "m", "kmax"]
+USA = {"B0": ISTANZA, "B1": LISTE, "B2": ISTANZA + ["gen", "regione", "q", "cura", "sup", "riserve", "pesi"],
+       "B3-R": ISTANZA + ["gen", "regione", "q", "cura", "sup", "riserve", "ordine"], "B3-0": ISTANZA + ["gen", "regione", "q", "cura", "sup"],
+       "B4-R": LISTE + ["riserve", "ordine", "veto"], "B4-0": LISTE + ["veto"], "B5": LISTE + ["riserve", "ordine"],
+       "B6": LISTE + ["riserve", "ordine", "K", "beta", "passo", "alpha_hat", "gamma", "delta"],
+       "B6-placebo": LISTE + ["riserve", "ordine", "K", "beta"], "B6-U": LISTE + ["riserve", "ordine", "K", "beta"]}
+DEV = {"raddoppia": ["B2", "B3-R", "B3-0", "B4-R", "B4-0", "B6"], "tronca3": ["B1", "B4-R", "B4-0", "B5", "B6", "B6-placebo"],
+       "scambia12": ["B1", "B4-R", "B4-0", "B5", "B6", "B6-placebo"], "rifiuta": ["B6"]}  # §3.6 [I sulla regola "cambia input"]
+
+def conto():
+    C = celle(); princ = {(C[k]["pop"], C[k]["gen"]): k for k in ("G1_base", "G2_base", "G1_S5_conviventi", "G2_S5_conviventi")}; righe = []
+    for nome, c in C.items():
+        p = princ.get((c["pop"], c["gen"]))
+        for v in AGENTE:
+            if v == "B6-U" and nome not in princ.values(): continue  # B6-U solo nelle 4 celle principali [H]
+            diff = [k for k in USA[v] if p is None or c[k] != C[p][k]]
+            cambia = int(p is None or nome == p or bool(diff))
+            righe.append(dict(variante=v, agente=AGENTE[v], cella=nome, deviazione="", R=c["R"], cambia_input=cambia, esecuzioni=c["R"] * cambia,
+                              ore_stimate=round(c["R"] * cambia * T_REP[v] / 3600, 3)))
+    for d, vs in DEV.items():
+        for v in AGENTE:
+            a = int(v in vs)
+            righe.append(dict(variante=v, agente=AGENTE[v], cella="G2_base", deviazione=d, R=100, cambia_input=a, esecuzioni=20 * 100 * a,
+                              ore_stimate=round(20 * 100 * a * T_REP[v] / 3600, 3)))
+    d = pd.DataFrame(righe); d.to_csv(os.path.join(QUI, "conto_esecuzioni.csv"), index=False)
+    s = d.groupby("agente")[["esecuzioni", "ore_stimate"]].sum(); s.to_csv(os.path.join(QUI, "conto_per_agente.csv")); print(s.to_string())
+    return d
+
+# ------------------------------------------------------------------ main
+def main(a):
+    C = celle(); sel = [x for x in (a[1].split(",") if len(a) > 1 and not a[1].startswith("--") else C)]
+    if a[0] == "veri":
+        S, vero = seme(); print(json.dumps(scrivi_veri({k: C[k] for k in sel}, S, os.environ["PREP_VERI"]), indent=1), "seme vero:", vero)
+    elif a[0] == "istanze":
+        B = Basi(); dove = os.environ["PREP_ISTANZE"]; Rn = int(a[a.index("--R") + 1]) if "--R" in a else None
+        for g in sorted({(C[k]["pop"], C[k]["gen"]) for k in sel}):  # r fuori e celle dentro: le soglie del veto si calcolano una volta
+            cs = [k for k in sel if (C[k]["pop"], C[k]["gen"]) == g]
+            for r in range(max(Rn or C[k]["R"] for k in cs)):
+                for k in cs:
+                    if r < (Rn or C[k]["R"]): scrivi_istanza(k, C[k], r, B, os.environ["PREP_VERI"], dove)
+            print(g, flush=True)
+    elif a[0] == "conto": conto()
+    elif a[0] == "esempio": esempio()
+
+def esempio():  # istanza_esempio/: G2_base, 3 repliche, seme FINTO 12345, ingressi PROVVISORI; 20 istanze piccole L=5 N=30 per B5
+    os.environ.update(PREP_FINTO="1", PREP_SEME="12345", PREP_PROVVISORIO="1"); veri = os.environ["PREP_VERI"]
+    C = celle(); S, _ = seme(); E = os.path.join(QUI, "istanza_esempio")
+    scrivi_veri({"G2_base": C["G2_base"]}, S, veri); B = Basi()
+    for r in range(3): scrivi_istanza("PROVVISORIO_G2_base", C["G2_base"], r, B, veri, E)
+    import nuclei_sim as ns
+    p = dict(C["G2_base"], L=5, N=30, R=20); sol = {}
+    for r in range(20):
+        scrivi_istanza("PROVVISORIO_piccole", p, r, B, veri, E)
+        os.environ["PREP_ISTANZE"] = E; ist = ns.istanza("PROVVISORIO_piccole", r); li = ns.lista("PROVVISORIO_piccole", r)
+        lo, tp = da_riferimento(li, ist["q"], ist["R"], ist["cat"], ist["banda"], ist["lotteria"])
+        sol[f"r{r:03d}_liste"] = li; sol[f"r{r:03d}_lotto"] = lo; sol[f"r{r:03d}_tipo"] = tp
+    np.savez(os.path.join(E, "PROVVISORIO_piccole", "da_atteso.npz"), **sol)
+
+if __name__ == "__main__":
+    main(sys.argv[1:])

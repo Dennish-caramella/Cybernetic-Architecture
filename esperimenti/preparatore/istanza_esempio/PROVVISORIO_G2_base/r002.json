@@ -1,0 +1,63 @@
+{
+ "cella": "PROVVISORIO_G2_base",
+ "r": 2,
+ "componenti": {
+  "lotti_cap": "f70781f2e54e89292f99830e41a0bd3e3428a085715f0faf45be0287e3acf5e7",
+  "lotti_ris": "3c23527520a85157d668a2a15fca850ecb9009a4966d33d969ac6ca239dae0f1",
+  "lotti_x": "a881e30d0dd8d2fe585bbdfa88aaf62bf1f68a51889b036c2592c423396d6713",
+  "nuclei": "205dd3ce71d0cab1177449d720575db221648c75bc87e97109f40def7cc30ac0",
+  "segnali": "1962bb9d0708257223e490a72fe91d1e9b5346b919f292b4a3b483027b73b30f",
+  "tbar": "fb264889db633e29b35b2a3cb9dcf2862a8c0d20ae4faeb4cc852c8692ef424b",
+  "casuali": "0b4586200a59a883f565b867865112233c394430ae1b5352393a6dbfc6c0b71a"
+ },
+ "par": {
+  "pop": "base",
+  "gen": "G2",
+  "R": 500,
+  "tstar": "b",
+  "kappa": 4.856569425599276,
+  "far": "1",
+  "regione": "tarata",
+  "q": "q50",
+  "pool": "principale",
+  "cura": "lotto",
+  "sup": 1.0,
+  "riserve": "proporzionali",
+  "ordine": "riservati_prima",
+  "pesi": "IM",
+  "sigma": 0.3,
+  "m1": 5,
+  "m": 10,
+  "kmax": 10,
+  "K": 5,
+  "beta": 5.0,
+  "passo": 0.1,
+  "veto": 75,
+  "alpha_hat": 1.0,
+  "gamma": 0.0,
+  "delta": 0.0,
+  "L": 40,
+  "N": 8000,
+  "r": 2,
+  "Q": 820,
+  "T_ist": 3983,
+  "vettore_riserve": [
+   0.10310466456351931,
+   0.15703758890841996,
+   0.12116573344353515,
+   0.00397541412989069,
+   0.17480181134535464,
+   0.10099181635100055,
+   0.3389229712582797
+  ],
+  "soglia_veto": {
+   "75": 1.209528418726677,
+   "90": 1.4325928060779216,
+   "95": 1.5580983511977662
+  },
+  "parita_B6": 6,
+  "parita_B6U": 0,
+  "spareggio_B6": "indice",
+  "spareggio_B6U": "indice"
+ }
+}
