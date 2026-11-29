@@ -65,7 +65,6 @@ def replica(cella, r, varianti):
         t0 = time.perf_counter()
         dev = cella in CELLE_DEV and r < R_DEV
         lotto, tipo, reg, fot = esegui(cella, r, ist, var, liste, registro=True, foto=set(ist["dev"].tolist()) if dev else ())
-        tm.append((cella, r, var, time.perf_counter() - t0))
         es.append(pd.DataFrame(dict(cella=cella, replica=r, variante=var, nucleo=np.arange(len(lotto)), lotto=lotto, tipo_posto=tipo)))
         rg.append(pd.DataFrame(reg, columns=["nucleo", "lotto", "evento", "membro"]).assign(cella=cella, replica=r, variante=var))
         hs.append((var, hashlib.sha256(np.asarray(lotto, "<i4").tobytes() + np.asarray(tipo, "<i1").tobytes()).hexdigest()))
@@ -75,6 +74,7 @@ def replica(cella, r, varianti):
                 for d, li, sg in (("raddoppia", liste, w), ("tronca3", ns.lista(cella, r, devia=(i, "tronca3")), None),
                                   ("scambia12", ns.lista(cella, r, devia=(i, "scambia12")), None)):
                     dv.append((cella, r, var, i, d, esegui(cella, r, ist, var, li, segnali=sg, da=fot[i], ferma=i)[0][i]))
+        tm.append((cella, r, var, time.perf_counter() - t0))  # esecuzione, registro e deviazioni della variante [H-B4-10]
     return es, rg, dv, tm, hs
 
 

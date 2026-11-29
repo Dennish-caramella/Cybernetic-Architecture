@@ -1,0 +1,51 @@
+B4, consenso all'ingresso (B4-R, B4-0) — letture [H] dei punti che la congiunta §5.1 non fissa al livello del codice
+Data: 2026-11-29. Agente del metodo B4. Scritto PRIMA di ogni istanza vera; sviluppo solo su istanza_esempio/ con veri FINTI (seme 12345).
+Fonti lette [V, in sessione]: esperimenti/prereg/00_preregistrazione_congiunta.md (§3.6, §4.5, §5.1–§5.7, §9.1, §11.1, "Deviazioni");
+esperimenti/preparatore/INTERFACCIA.md; nuclei_sim.py (interfaccia); istanza_esempio/LEGGIMI.md; conto_esecuzioni.csv.
+Non letti: veri.py, prepara.py, P_popolazione_v4/run.py, prereg_pilota/, cartelle degli altri metodi, file in $PREP_VERI,
+esperimenti/preparatore/esecuzioni/ (scelte H-P del preparatore: non necessarie a B4, non lette).
+
+Definizione vincolante (congiunta §5.1, D12 b) [V]: un solo passaggio in ordine di lotteria; ogni nucleo prova i lotti della propria lista
+nell'ordine; entra se c'è un posto ammissibile e nessun membro presente vieta (veto deciso dal simulatore); altrimenti il lotto successivo;
+fine lista = escluso. B4-R: dopo il passaggio, secondo giro sui posti riservati vuoti come posti aperti (regola comune "riserve morbide nei
+metodi a passaggio unico"). Registro descrittivo delle deviazioni individualmente stabili sugli N nuclei.
+
+H-B4-1 Ordine e liste. Ordine = `lotteria` crescente (0 = priorità più alta), in entrambi i giri. Liste = nuclei_sim.lista(cella, r)
+       (proposte=None), le stesse per B4-R e B4-0. Il veto è nuclei_sim.veti(cella, r, membri, entrante) con i membri in ordine d'ingresso;
+       si entra se `not veti(...).any()`. In un lotto vuoto si entra senza chiamare il simulatore (veti restituisce un vettore vuoto).
+H-B4-2 Posto ammissibile in B4-R. Per il nucleo i: un posto libero della riserva della propria categoria (cat 0–4), della riserva C
+       (solo banda == 1) o aperto. Si occupa nell'ordine categoria -> riserva C -> aperto (stesso ordine della funzione di scelta del §5.1
+       e di B3-R "la propria riserva se libera, altrimenti un posto aperto"). Nella cella con `ordine == aperti_prima`: aperto -> categoria
+       -> riserva C. tipo_posto: 0 riserva di categoria, 1 riserva C, 2 aperto, -1 escluso. B4-0: tutti i q_l posti aperti (tipo 2).
+       Il simulatore si interroga solo se il lotto ha un posto ammissibile per i.
+H-B4-3 Secondo giro (solo B4-R). Finito il passaggio, i posti riservati rimasti vuoti (categorie e C) diventano aperti; i nuclei ancora
+       senza lotto, in ordine di lotteria, rifanno un solo passaggio sulla propria lista intera con il veto; chi entra in un ex riservato ha
+       tipo_posto 2. B4-0 non ha secondo giro (il §5.1 lo lega alle riserve). Conseguenza dichiarata [I]: in B4-R un escluso ha una seconda
+       occasione anche su lotti dove un veto omofilo sia caduto nel frattempo; in B4-0 no. L'asimmetria è piccola (solo i veti omofili
+       possono cadere) ma tocca il confronto B4-R/B4-0.
+H-B4-4 Deviazione individualmente stabile (ambiguità 8). A fine procedura (dopo il secondo giro), per ogni nucleo i degli N: si scorrono
+       i lotti della sua lista strettamente sopra μ(i) (tutta la lista se escluso); il primo lotto con almeno un posto libero (a fine
+       procedura in B4-R tutti i posti liberi sono aperti, quindi ammissibili per chiunque) dove nessun membro vieta dà una riga
+       (nucleo, lotto, "dev_stabile", membro = -1). Una riga al più per nucleo. Il tasso = righe / N lo calcola il confronto.
+       Solo sulle esecuzioni principali, non sulle deviazioni del §3.6.
+H-B4-5 Registro dei veti. Una riga per tentativo vietato (entrante, lotto), con `membro` = il primo membro che vieta in ordine d'ingresso;
+       il numero di membri che vietano non si registra. Solo esecuzioni principali. Alternativa (una riga per membro che vieta): circa
+       5,8 volte le righe sull'istanza di esempio (r = 0, B4-R: 166.802 contro 28.739) [V, veri finti]. Da approvare.
+H-B4-6 Deviazioni (D12 f, §3.6). Solo cella G2_base, repliche 0–99, i 20 nuclei di `dev`, per B4-R e B4-0: "raddoppia" (riga i dei
+       segnali sostituita da segnale_deviato e passata a veti con segnali=; liste invariate), "tronca3" e "scambia12" (lista con devia=).
+       Si registra il lotto di i in μ^d (−1 se escluso). "rifiuta": non applicabile (conto_esecuzioni.csv, cambia_input = 0).
+H-B4-7 Calcolo delle deviazioni. Si riparte dallo stato salvato subito prima del turno di i nel primo passaggio dell'esecuzione principale
+       e ci si ferma appena il lotto di i è deciso (ingresso; oppure fine del turno nell'ultimo giro). È esatto [I]: prima del turno di i
+       nessuna chiamata a veti coinvolge i e le liste degli altri non cambiano; un lotto occupato non cambia più. Ogni veto resta deciso dal
+       simulatore. Verificato uguale all'esecuzione completa (test_metodo.py: 20 repliche piccole × 20 nuclei, e G2 r = 0 × 3 nuclei,
+       × 3 deviazioni × 2 varianti). Se l'interfaccia corretta di veti introducesse una dipendenza da nuclei non presenti, va rivista.
+H-B4-8 Casualità interna: B4 non ne usa (lotteria, liste e veti sono dati). SeedSequence([20261128, r, 4]) e ([…, 9]) restano dichiarati
+       e non consumati.
+H-B4-9 Esecuzione: `python3 -I metodo.py <cella> <r0> <r1> <cartella> [B4-R,B4-0]`, repliche r0 ≤ r < r1. Il salto delle celle con
+       cambia_input = 0 (conto_esecuzioni.csv, riuso dell'esito della cella principale) lo decide chi lancia la campagna, non metodo.py.
+       Uscite .csv.gz (deviazione del 29/11) in esperimenti/_cache/sigilli/B4_consenso/ (nota del coordinatore 29/11); nel repo SIGILLO.txt
+       e tempi.csv. Più cartelle (una per cella o blocco) vanno riunite in un SIGILLO.txt unico: passo non ancora scritto [L].
+H-B4-10 tempi.csv: secondi per (cella, replica, variante) = esecuzione principale + registro + deviazioni della variante; esclusi la
+       lettura dell'istanza e la lista.
+
+PREVISIONE DEI TEMPI: vedi sotto (misurata su 3 repliche PROVVISORIO_G2_base, veri finti, simulatore attuale).

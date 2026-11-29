@@ -1,0 +1,68 @@
+B2 — ottimizzazione dall'alto. Letture di implementazione dei punti che la congiunta (§5.1 B2, D12 e; §0.3 DD-8 (a); §5.4; §5.7)
+non fissa al livello del codice. Scritto il 2026-11-29 dall'agente del metodo B2, PRIMA di ogni istanza vera.
+Fonti lette: congiunta (§0.3, §3.0, §3.6, §4.5, §5.1-§5.7, §9-§11, "Deviazioni"), preparatore/INTERFACCIA.md, nuclei_sim.py
+(come interfaccia), istanza_esempio/ (LEGGIMI). Non lette: le cartelle degli altri metodi, prereg_pilota/, veri.py, prepara.py,
+P_popolazione_v4/run.py, $PREP_VERI, preparatore/esecuzioni/ (scelte H-P1...H-P25: non nell'elenco delle letture assegnate) [V].
+Codice: metodo.py, test_metodo.py (stessa cartella). Marche: [V] verificato, [I] inferenza, [H] scelta, [L] lacuna.
+
+PROGRAMMA (testo del §5.1, applicato alla lettera)
+  max Σ û_il x_il − M Σ_{g,l} s_gl   s.v.  Σ_l x_il ≤ 1;  Σ_i x_il ≤ q_l;  Σ_{i∈g} x_il + s_gl ≥ r_gl;  x ∈ {0,1}, s ≥ 0.
+  g = categorie 0-4 (cat == g, R[:, g]) e riserva C (banda == 1, R[:, 5]); R[:, 6] = posti aperti, senza vincolo [V, INTERFACCIA §1.2-1.3].
+  Passi DD-8 (a): linprog(method="highs"), interezza entro 1e-9 -> arrotondamento; altrimenti milp(mip_rel_gap = 0,001) [V testo].
+
+LETTURE [H]
+H-B2-1  û_il = w̄ · x̃_il con x̃ = nuclei_sim.criteri(ist)[0] (5 criteri dai dati amministrativi). Nessun termine di penalità (α, λ):
+        il §5.1 non li mette. Coerente con conto_esecuzioni.csv, dove le celle α hanno cambia_input = 0 per B2 [V testo, I coerenza].
+H-B2-2  Segnali sul simplesso prima dell'aggregazione: negativi a 0 e rinormalizzati; riga nulla -> pesi uguali (0,2). È la forma di
+        nuclei_sim.veti/segnale_deviato. Conta solo nelle celle G3 (segnali grezzi): in G1/G2 i segnali sono già sul simplesso
+        [V sull'istanza di esempio G2: minimo 0, somme 1 ± 4e-16]. [L] Non ho letto a4.proietta (A4/B6 la usano): se è un'altra
+        proiezione (es. euclidea), B2 e B6 vedrebbero segnali G3 diversi. Da confermare dal coordinatore.
+H-B2-3  w̄: Independent Markets (Freeman et al., Def. 4.2 e 5.1, come nel §5.7): bisezione su t ∈ [0, 1], 200 iterazioni; si usano le
+        mediane all'estremo superiore (somma ≥ 1, scarto di macchina). Nessuna rinormalizzazione: l'argmax del programma non cambia
+        se w̄ si moltiplica per una costante, perché M = 10 max û scala insieme [I]. Celle "pesi comuni": media aritmetica dei segnali
+        proiettati; "mediana": mediana per coordinata, poi divisa per la somma.
+H-B2-4  "Si riempie tutta la capacità se ci sono abbastanza nuclei": vincolo Σ_i x_il = q_l se N ≥ Q; altrimenti Σ_l x_il = 1 (tutti
+        assegnati, capacità ≤). Con û ≥ 0 il valore ottimo è quello del programma con "≤" [I]; l'uguaglianza decide solo fra ottimi
+        equivalenti e rende esplicito "nessun rifiuto".
+H-B2-5  tipo_posto (non dato dal programma): in ogni lotto, nell'ordine della funzione di scelta del §5.1: posti di categoria ai membri
+        in ordine di lotteria; poi riserva C ai nuclei della banda C non ancora etichettati; poi aperti. Non dipende da par['ordine']:
+        coerente con cambia_input = 0 di B2 nella cella G2_ris_aperti_prima [V conto].
+H-B2-6  PUNTO APERTO, vedi sotto: insieme C = tutti i nuclei con banda == 1 (lettura letterale; si sovrappone alle categorie).
+H-B2-7  60 s di orologio misurati con perf_counter da prima di linprog a dopo milp (esclusi caricamento, criteri, aggregazione e
+        scrittura); a HiGHS si passa time_limit = tempo residuo. Lettura stretta: una soluzione che arriva oltre i 60 s conta come
+        "nessuna soluzione entro 60 s". In quel caso metodo.py scrive b2_registro.csv, stampa "RIPIEGO §5.4" ed esce con codice 3,
+        senza scrivere esiti. Il limite vale per ogni esecuzione, anche per ogni deviazione.
+H-B2-8  Un solo core: os.sched_setaffinity sul primo CPU disponibile (scipy non espone l'opzione threads di HiGHS) [V: linprog
+        accetta solo time_limit, presolve, tolleranze, mip_rel_gap...].
+H-B2-9  Nessuna casualità interna: SeedSequence([20261128, r, 2]) è riservato e non usato. Gli ottimi multipli li decide HiGHS in modo
+        deterministico per la stessa versione e lo stesso input [V: test di determinismo in due processi].
+H-B2-10 Deviazioni (§3.6, D12 f): solo "raddoppia" cambia un input di B2 (INTERFACCIA §2; conto: tronca3/scambia12/rifiuta = 0).
+        Celle G2_base (e PROVVISORIO_G2_base in sviluppo), repliche 0-99, nuclei ist['dev']: la riga i di w diventa
+        segnale_deviato(cella, r, i) e si rifà w̄ e il programma. Se il nuovo w̄ è identico al bit, si riusa l'esito (stesso programma,
+        esito deterministico; registrato come "riuso"). Tempi delle deviazioni in tempi.csv con variante "B2_raddoppia".
+H-B2-11 Formato: esito_sigillato.csv.gz, deviazioni.csv.gz (gzip con mtime 0), tempi.csv, b2_registro.csv (per esecuzione:
+        rilassamento intero, stato di linprog e di milp, gap, obiettivo, M, secondi del solutore, w̄, versioni scipy/HiGHS), SIGILLO.txt
+        con hash per file e per replica (formula di INTERFACCIA §3). Repliche r0 ... r1−1. Cartella d'uscita della campagna:
+        esperimenti/_cache/sigilli/B2_ottimizzazione/<cella>/; nel repo SIGILLO.txt e tempi.csv (nota del coordinatore, 29/11).
+
+PUNTO APERTO (non risolto in silenzio): riserva C sovrapposta alle categorie
+  Fatto [V, istanza di esempio, veri finti, 3 repliche]: con la lettura letterale un nucleo di una categoria e della banda C soddisfa
+  insieme il proprio vincolo di categoria e quello della riserva C. Il programma "copre" tutti i posti riservati (544, 536, 534), ma con
+  "un nucleo, un posto" (H-B2-5) se ne etichettano come riserva 474, 465, 466: 68-71 posti per replica (circa il 13%) sono coperti
+  solo grazie al doppio conteggio. La funzione di scelta del §5.1 (B5, B6, B3-R, B4-R) invece dice "ogni nucleo occupa un solo posto".
+  Conseguenza [I]: in B2 la riserva C è più debole che nei metodi con funzione di scelta; il confronto sulle riserve e su H-D ne risente.
+  Il §5.1 non è contraddittorio (B2 non è fra i metodi con funzione di scelta), ma è ambiguo su questo punto.
+  Proposta: formulazione "un nucleo, un posto". Per i nuclei in categoria ∩ banda C: variabili a_il + b_il ≤ x_il (0 ≤ a, b);
+  a_il conta nel vincolo della categoria, b_il in quello di C; gli altri nuclei contano con x_il come ora. Stesso obiettivo, stessi
+  passi DD-8 (a). Prototipo (fuori dal repo) sulle 3 repliche di esempio: rilassamento intero 3 su 3, 8,1-8,8 s, scarto totale 0.
+  Decide il coordinatore (o Dennis), prima di ogni istanza vera. Senza decisione resta la lettura letterale (codice attuale).
+
+PREVISIONE DEI TEMPI (§5.4) [V misura, I estrapolazione]
+  Macchina: Intel Xeon 2,10 GHz, 4 CPU condivise, un solo core; scipy 1.18.1, HiGHS dalla stessa scipy (versione nel registro).
+  PROVVISORIO_G2_base (40 × 8.000, veri finti), 3 repliche: 5,31 / 5,97 / 4,77 s per replica (mediana 5,31); solutore 4,51-5,67 s;
+  rilassamento intero 3 su 3; milp mai chiamato; nessun ripiego. 60 deviazioni: 25 riusi (circa 0,3 s), 35 programmi (fino a 7,18 s).
+  Conto del preparatore per B2: 12.600 esecuzioni di cella + 2.000 di deviazione = 14.600.
+  Stima: 14.600 × 5,31 s = 21,5 h (con il riuso delle deviazioni 20,4 h); caso pessimo a 7,2 s: 29,2 h. Budget 72 h: rispettato,
+  margine circa 3×. Con la formulazione proposta (circa 9,2 s per replica) circa 37 h: ancora sotto le 72 h.
+  Il pilota (§9.1) dava 2,7 s su altro hardware e con un'altra implementazione: la stima del preparatore (10,95 h) va aggiornata.
+  Limite: 3 repliche, utilità e ingressi PROVVISORI; con le istanze vere l'interezza del rilassamento non è garantita (DD-8, §10).

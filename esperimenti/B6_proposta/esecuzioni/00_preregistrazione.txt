@@ -67,3 +67,11 @@ H-B14 Varianti e deviazioni da eseguire per cella: righe di conto_esecuzioni.csv
 - Corsa di prova [V]: B6 0,67 s (compresa la preparazione dello stato del simulatore, ~0,2 s), B6-placebo 0,20 s, B6-U 0,44 s.
 - Previsione [I]: 0,3–0,7 s per corsa e per deviazione; il §9.1 (0,10 s) non contava simulatore, caricamento e scrittura.
   Con 46.800 esecuzioni (conto_per_agente.csv, deviazioni comprese) la stima è 4–9 h, sotto le 72 h.
+
+6. MODIFICHE DEL 2026-11-29 (decisione del coordinatore, non di Dennis; prima di ogni istanza vera e di ogni esito)
+M1 proposte.csv.gz si scrive SOLO nelle 4 celle principali (G1_base, G2_base, G1_S5_conviventi, G2_S5_conviventi), per B6, B6-placebo e
+   B6-U, tutte le repliche; nelle altre celle no (esito, deviazioni, spinta, parità e tempi sì). Motivo: circa 14 GB stimati con tutte le
+   celle, disco libero circa 19 GB; con la regola circa 6.000 corse × 0,42 MB ≈ 2,5 GB [I, dalla misura su 3 repliche di esempio].
+   Lettura delle metriche [I]: §3.9 (Ω, k*, γ̃) usa K_i di G2_base, che sono anche quelle delle celle con spinta (stessa istanza,
+   controllo degli hash, H-B8); §3.11 non usa le proposte; §3.8 non indica celle (vedi la nota al coordinatore).
+M2 Colonna `risposta` di proposte: intero 1 (accetto), 0 (rifiuto), −1 al giro 3 (nessuna risposta), invece di bool con vuoto.

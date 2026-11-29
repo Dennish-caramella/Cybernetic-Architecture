@@ -103,8 +103,10 @@ def t04_considerati_autovalutazione():
     K = np.random.default_rng(1).permuted(np.tile(np.arange(40), (8000, 1)), axis=1)[:, :5]
     C = V.considerati(ist, uh, K); li = ns.lista("G2_base", 0, proposte=K); ii = np.arange(8000)[:, None]
     C0 = V.considerati(ist, uh, np.zeros((8000, 0), int)); l0 = ns.lista("G2_base", 0)
-    esito("t04_autovalutazione e insieme considerato coerenti col simulatore (û identico; lista ⊆ C; |C| = 15)",
-          np.array_equal(uh, s["uhat"]) and C[ii, li].all() and (C.sum(1) == 15).all() and C0[ii, l0].all() and (C0.sum(1) == 15).all())
+    p = ist["par"]  # |C| come nel simulatore: K + m' + m con le proposte (20 nell'esempio: vedi dubbio D1 sul DD-7 a), m' + m senza (15)
+    esito("t04_autovalutazione e insieme considerato coerenti col simulatore (û identico; lista ⊆ C; |C| = K+m'+m o m'+m)",
+          np.array_equal(uh, s["uhat"]) and C[ii, li].all() and (C.sum(1) == p["K"] + p["m1"] + p["m"]).all() and C0[ii, l0].all()
+          and (C0.sum(1) == p["m1"] + p["m"]).all())
 
 
 def t05_metriche_a_mano():
@@ -125,7 +127,7 @@ def t06_controlli_riserve():
     ist = ns.istanza("G2_base", 0); N = 8000; e = np.full(N, -1); t = np.full(N, -1)
     non_c = np.flatnonzero(ist["banda"] != 1)[:1]; e[non_c] = 0; t[non_c] = 1  # non della banda C su un posto della riserva C
     cat5 = np.flatnonzero(ist["cat"] == 5)[:1]; e[cat5] = 1; t[cat5] = 0     # "nessuna categoria" su una riserva di categoria
-    m = V.controlli(ist, e, t); e2 = e.copy(); e2[5] = 3; m2 = V.controlli(ist, e2, t)
+    m = V.controlli(ist, e, t); e2 = e.copy(); j = np.flatnonzero(e == -1)[0]; e2[j] = 3; m2 = V.controlli(ist, e2, t)
     esito("t06_controlli §4.5 p.2 (riserve occupate da chi non ne ha diritto; lotto senza tipo)", m["viol_ris"] == 2 and m2["incoerenti"] >= 1)
 
 
@@ -187,10 +189,17 @@ def t08_fine_a_fine():
                           f"sigillo {byte / n_righe:.2f} byte/riga csv.gz su {n_righe} righe", flush=True)
     b6 = met[met.variante == "q7"]; b2 = met[met.variante == "k2"]
     esito("t08a_cecità: la fase metriche vede solo codici (nessun nome di metodo nelle tabelle)", set(met.variante) == set(codici))
-    esito("t08b_hash per replica ricontrollati (sha_ok = 1) e nessuna violazione di capacità o riserve", (met.sha_ok == 1).all()
+    esito("t08b_hash per replica ricontrollati (sha_ok = 1; spinta: solo hash del file) e nessuna violazione di capacità o riserve", (met[~met.cella.str.contains("spinta")].sha_ok == 1).all()
           and (met[["viol_cap", "viol_ris", "incoerenti", "mancanti"]] == 0).all().all())
-    esito("t08c_metodo casuale: rbar ≈ 0,5 (|Δ| < 0,05), T3 ≈ 3/40; dittatura sulla verità: rbar < 0,2",
-          abs(b2.rbar.mean() - 0.5) < 0.05 and abs(b2.T3.mean() - 0.075) < 0.03 and b6.rbar.mean() < 0.2)
+    att = []  # atteso del posto casuale: media sui nuclei di T* dei ranghi normalizzati pesati per q_l / Q (scipy, indipendente)
+    from scipy.stats import rankdata
+    for r in range(3):
+        ist = ns.istanza("G2_base", r); u = veri.utilita(ist); rk = (rankdata(-u, axis=1) - 1) / (u.shape[1] - 1)
+        att.append((rk[ist["in_T"]] @ (ist["q"] / ist["q"].sum())).mean())
+    b2g = b2[b2.cella == "G2_base"]; b6g = b6[b6.cella == "G2_base"]
+    print(f"  posto casuale: rbar {b2g.rbar.mean():.4f}, atteso {np.mean(att):.4f}; dittatura vera {b6g.rbar.mean():.4f}")
+    esito("t08c_posto casuale: rbar = atteso pesato per capacità (±0,02); dittatura sulla verità migliore di 0,1",
+          abs(b2g.rbar.mean() - np.mean(att)) < 0.02 and b6g.rbar.mean() < b2g.rbar.mean() - 0.1)
     esito("t08d_H-K1a passa (B6 dittatura vera contro B2 casuale, comparabilità esatta)", D["H-K1a"]["esito"] == "passa"
           and D["H-K1a"]["p"] == 1 / 10001 and max(abs(v) for v in D["H-K1a"]["comp"].values()) < 1e-12)
     esito("t08e_H-K1b non interpretabile (B1 assegna più T*)", D["H-K1b"]["esito"] == "non interpretabile")

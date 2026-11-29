@@ -1,0 +1,1 @@
+2026-11-29T14:42:58Z coordinatore (scelte del coordinatore, non di Dennis): accettate H-B1…H-B14 e le modifiche M1–M2 del 29/11; §3.8 a_sys − a_plac riportato solo nelle 4 celle principali. Test da rifare dopo la correzione del simulatore (revisione preparatore D1, D2, D8).
