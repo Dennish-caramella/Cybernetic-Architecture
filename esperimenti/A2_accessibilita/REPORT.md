@@ -74,7 +74,7 @@ Dettaglio, URL e SHA-256 nella pre-registrazione §1; `run.py` verifica gli hash
 
 - Due destinazioni non sono mai raggiunte: (45,5052; 9,16656) e (45,48753; 9,11402). Sono 245 ancore di 244 nuclei.
 - Senza i cinque lotti la quota scende a 0,097%.
-- Interpretazione [I]: lotti chiusi, o collegati male nella rete OSM. Da E00185 le fermate a 480 m in linea d'aria distano 89–92 min a piedi (pilota). Va verificato sul posto o su OSM [L]. Non è chiarito perché `t_fermata_piedi` valga esattamente 20 min per E00169, E00185 ed E00188 [L].
+- Interpretazione [I], **corretta dalla revisione (§7): non sono lotti chiusi, ma il taglio dei 20 min e una fermata senza corse il martedì.** Lettura originale: lotti chiusi, o collegati male nella rete OSM. Da E00185 le fermate a 480 m in linea d'aria distano 89–92 min a piedi (pilota). Va verificato sul posto o su OSM [L]. Non è chiarito perché `t_fermata_piedi` valga esattamente 20 min per E00169, E00185 ed E00188 [L].
 
 **Diagnosi di I2a** [I]:
 - Le violazioni sono piccole (al massimo 2,9 min) e su distanze brevi. Sono compatibili con l'aggancio dei punti alla rete (fino a 258 m) e con i minuti interi di R5. La tolleranza di 1 min fissata prima non basta.
@@ -154,7 +154,23 @@ Dettaglio, URL e SHA-256 nella pre-registrazione §1; `run.py` verifica gli hash
 - Interruzioni per limite d'uso (registro, punti 11 e 16).
 
 ## 7. Revisione indipendente
-*(da scrivere a cura del `revisore-metodologico`)*
+Testo completo in `REVISIONE.md` (`revisore-metodologico`; altra istanza dello stesso sistema, non una verifica umana). **Esito proposto: NON PASSA, confermato**; regola di arresto: ticket di revisione, decide Dennis, consegne non usabili in A1 né in B0–B6.
+- **Integrità [V].** SHA-256 della pre-registrazione coincidente con il commit 12d848f, che precede pilota ed esecuzione 2; run.py invariato dalle 00:59:10Z; nessuna soglia spostata.
+- **Riprodotti [V]:** hash di `tbar_base` e T1; I1 0,842% (20.354 coppie); I2a 255 (168 nel bacino); riferimento ISTAT; ritaglio OSM byte per byte. A-V1 rifatta su 1.000 coppie: 19,2 / 34,4 / 44,9 / 1,5%.
+- **La diagnosi di I1 del §4 va corretta.** Non sono "lotti chiusi" [V]:
+  - E00169, E00185 ed E00188 arrivano alla prima fermata in poco più di 20 min (20:19 e 20:11), oltre il limite di 1.200 s di H5. R5 tronca: per pochi secondi non hanno accesso al trasporto pubblico. Questo spiega il "20 esatto".
+  - E00366 ed E00369: la fermata vicina (linea 170, "arena santa giulia") non ha corse martedì 17/11.
+- **D1.** La diagnostica `lotti_bacino_senza_fermata_20min` è vuota per errore (minuti interi, test `> 20`, fermate senza servizio): va rifatta in secondi, sulle sole fermate servite.
+- **D2, grave per i dati.** `snap_to_network=True` toglie il tratto dal punto alla rete, quindi i tempi non sono porta a porta come prescrive T1. Spiega 255 violazioni I2a su 255 [V].
+- **D3, grave per l'interpretazione.** Il riferimento di A-V1 è selezionato per mezzo (27% a piedi; il 44% degli occupati usa altri mezzi). A-V1 non distingue l'errore del motore dalla composizione per mezzo; la direzione attesa nella pre-registrazione era argomentata male.
+- **D4, grave per l'uso a valle.** 74.324 nuclei hanno solo l'ancora di cura. Per gli anziani soli t̄ misura la vicinanza alla casa di oggi (Spearman per nucleo 0,79); con S8 diventa uguale per tutti e si sovrappone a `t_mmg` del criterio 3.
+- **D5.** Due destinazioni (245 ancore) sono agganciate a frammenti isolati della rete e valgono 150 su tutti i lotti.
+- **Strade legittime**, da registrare come deviazione prima di rieseguire, con regole generali su tutti i 433 lotti: aggiungere il tempo di aggancio; punto d'accesso del lotto; verifica OSM con un criterio che non dipenda da I1; diagnostica in secondi; aggancio alla componente principale della rete.
+- **Adattamento ex post, da respingere:** tolleranza di I2a a 3 min; H5 a 25 min; H3 = P10; un riferimento ISTAT diverso; esclusione dei cinque lotti dentro A2.
+- **A-V1 resta "non passa".** L'unica via è una validazione nuova a livello di coppia (A-V2 cieca e umana), pre-registrata prima: decide Dennis.
+- **Regola della cura (S8):** va decisa da Dennis prima di A1, senza guardare gli esiti; rischio di circolarità se il valutatore misura il benessere con lo stesso t̄ [L].
+- Minori M1–M4: hash dei file derivati non a registro; test deboli e lista di I1 non consegnata; il 150 senza sensibilità; S8 misurata solo sulle mediane di categoria.
+- Non verificati dal revisore: A-V1 completa, S1–S7 e S9 rifatte da zero, barriere OSM sul posto, licenza ISTAT.
 
 ## 8. Cosa passa alla prova successiva
 Niente, finché Dennis non decide sul ticket di revisione. Se le consegne vengono accettate così o con deviazioni, A1 legge:
