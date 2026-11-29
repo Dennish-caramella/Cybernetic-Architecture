@@ -4,6 +4,7 @@ Una riga per giorno, dal più recente. Le date vengono dal registro storico e da
 
 | Giorno | Cosa è stato fatto | Dove |
 |---|---|---|
+| 2026-11-29 | A4: due revisioni (ferma prima di B6, 5 decisioni a Dennis); A2 completata dopo due interruzioni per limite d'uso: NON PASSA (I1, I2a, A-V1), report scritto dal coordinatore, revisione avviata | `esperimenti/A2_accessibilita/`, `esperimenti/A4_raccomandazione/` |
 | 2026-11-28 | Base P v4 congelata (struttura; reddito non validato) per decisione di Dennis; pre-registrazione congiunta #20: bozza, 17 + 8 decisioni di Dennis, revisione (G1–G6 corretti), pilota a utilità finte, congelata; avvio A1–A4 | `esperimenti/prereg/`, `esperimenti/prereg_pilota/` |
 | 2026-11-23/24 | Le 5 decisioni di Dennis (tutte sì); Base E v2 congelata; banco rifatto sulla base del Lab con zoom, revisione (passa con correzioni) e correzioni D1–D7 applicate, ripubblicato; Base P v4 pre-registrata ed eseguita: P4 fallisce (mediana 28.302 € contro 30.182–55.313), esito cambia; revisione della v4 in corso | `esperimenti/banco/`, `esperimenti/P_popolazione_v4/` |
 | 2026-11-22/23 | Base P v1–v3 (v3: criteri passano, P4 chiuso in attesa di Dennis), Base E v1–v2 (v2: revisione passa con correzioni; canone di pareggio 130–172 €/m²/anno, mai sotto 90), banco pubblicato come artifact, verifica delle fonti del video sulla crisi abitativa, controllo umano di C5 e congelamento della Base L v7 | `esperimenti/P_popolazione*`, `esperimenti/E_economia*`, `esperimenti/banco/` |
@@ -24,4 +25,4 @@ Una riga per giorno, dal più recente. Le date vengono dal registro storico e da
 | 2026-10-10 | Rilettura integrale delle schede 01–24; second brain v1/v2; audit | `secondo_cervello/mappe/`, `secondo_cervello/fonti/AUDIT_CARTELLA_2026-10-10.md` |
 | 2026-10-07 | Gioco "regole comuni" (data del file, non accertata altrimenti) | `prove/archivio/2026-10-07_gioco/` |
 
-Ultimo aggiornamento del giornale: 2026-11-28.
+Ultimo aggiornamento del giornale: 2026-11-29.
