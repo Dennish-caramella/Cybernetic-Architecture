@@ -68,3 +68,29 @@ PREVISIONE DEI TEMPI [V misura su PROVVISORIO_G2_base r = 0, 1, 2, veri finti se
 - Campagna [I]: 13.800 x 0,237 s = 0,91 h; 4.000 x 0,087 s = 0,10 h; totale circa 1,0 h (con il massimo osservato circa 1,6 h),
   contro un budget di 72 h. Il ripiego del §5.4 non scatta per B5. Esclusi: avvio dei processi, scrittura dei sigilli su
   500 repliche, celle con N diverso (S2, kappa, FAR), hardware diverso.
+
+AGGIORNAMENTO 2026-11-29 (dopo INTERFACCIA 1-bis, commit 2604c71; prima di ogni istanza vera e di ogni esito)
+Motivo: interfaccia del simulatore chiusa (classe Corsa con contratto d'uso e registro), istanze piccole con riserve. Non cambia la
+regola di B5 né le letture H-B5-1...5; cambiano solo l'accesso al simulatore, i test e i tempi.
+U1  Simulatore: per ogni replica `ns.Corsa(cella, r, "B5")`, poi `.ist` e una sola `.lista()`; per ogni deviazione una Corsa nuova
+    `ns.Corsa(cella, r, "B5", (i, d))` e una `.lista()`. Nessun accesso a nomi con "_" di nuclei_sim. La lotteria è nel componente
+    `casuali` (stesso campo `lotteria` nel dict dell'istanza). Sostituisce le chiamate ns.lista(...) di H-B5-7.
+U2  Deviazioni (H-B5-7): condizione del codice `cella.endswith("G2_base") and r < 100`, uguale a quella del simulatore; i nuclei sono
+    sempre `ist['dev']`. Tolta la lista DEV_CELLE.
+U3  Registro e rigioco (INTERFACCIA §2.5): B5 non legge né scrive il registro; lo fa il simulatore. Il test di determinismo esegue
+    due volte con i veri e una terza senza PREP_VERI (rigioco): SIGILLO identico salvo tempi.csv.
+U4  Test §4.5 p.4: ora su PROVVISORIO_piccole (q = 1) e PROVVISORIO_piccole_q (N = 60, Q = 20, riserve occupate), in entrambi gli
+    ordini (`*_lotto`, `*_tipo` e `*_lotto_aperti_prima`, `*_tipo_aperti_prima`). Chiude il dubbio 1 della prima consegna.
+    Controllo di potere [V, script fuori dal repo]: con una scelta senza riserve 20/20 repliche di piccole_q diverse dall'atteso;
+    con la riserva C elaborata prima delle categorie 3/20; con la scelta di metodo.py 0/20.
+U5  Conto (conto_esecuzioni.csv 1-bis, colonne variante, agente, cella, deviazione, R, cambia_input, fonte, esecuzioni, ore_stimate):
+    B5 ha 56 righe con cambia_input = 1, 19.600 esecuzioni = 15.600 repliche + 4.000 deviazioni [V, calcolo sul file]
+    (aggiunte le celle ris_senza_C a R = 500). Sostituisce i numeri di H-B5-10.
+TEMPI 1-bis [V, PROVVISORIO_G2_base r = 0, 1, 2, veri finti, registro scritto (cella PROVVISORIO_*), 1 processo, 4 CPU condivise,
+    secondi di orologio]
+- replica: 0,855 / 0,647 / 0,521 s, mediana 0,647 s; 40 deviazioni: 10,14 / 10,58 / 8,91 s, mediana 10,14 s (0,254 s l'una).
+- in rigioco (senza veri): replica mediana 0,154 s, 40 deviazioni mediana 6,37 s.
+- Campagna [I]: 15.600 x 0,647 s = 2,80 h; 4.000 x 0,254 s = 0,28 h; totale circa 3,1 h (con i massimi osservati circa 4,0 h),
+  contro 72 h. Il ripiego del §5.4 non scatta per B5. Le celle non principali non scrivono il registro: la stima è prudente.
+- Registro [I]: 8,7 MB per 3 repliche con 120 deviazioni (123 blob, circa 71 kB l'uno); nelle 4 celle principali circa
+  2.000 + 4.000 liste, quindi circa 0,4 GB in $PREP_REGISTRO (fuori da git).

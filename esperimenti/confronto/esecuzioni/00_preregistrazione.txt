@@ -113,3 +113,35 @@ H-T2  Nel test di taglia e potenza (t10) B = 2.000 per il tempo; R = 500, 4 cell
 
 6. TEMPI [I, misurati sui finti, 4 CPU condivise, un processo]: vedi report. Ordine di grandezza: fase metriche ~4–5 h sull'intera
    campagna (174.000 valutazioni cella × replica × variante), fase decidi < 2 min.
+
+7. AGGIORNAMENTO 2026-11-29 (dopo il congelamento del simulatore 1-bis, commit 2604c71, e il registro.txt del coordinatore delle
+   14:54Z; prima di ogni sigillo e di ogni esito vero). Ho seguito le decisioni del registro e le Deviazioni (a)–(g) della congiunta.
+- Insieme considerato: nuclei_sim._considerati 1-bis (con proposte, parti casuali max(0, m − K); eccezione G2_m0). Nessuna copia nel
+  valutatore. Il punto 6 del §5 è chiuso.
+- E (H-V7): y = rango di `netto_eq` dei veri (param_<pop>_<gen>.npz, INTERFACCIA 1-bis §4) fra i non studenti dell'istanza. L'ISEE
+  proxy resta solo come ripiego per veri senza netto_eq (non è il caso dei veri 1-bis). Il punto 3 è chiuso.
+- Sottogruppo `fuori_milano` dall'istanza (H-V20). Il punto 4 è chiuso.
+- H-D condizione 4 (sostituisce H-V14): sulle 4 celle principali, ciascuna appaiata per replica alla propria cella senza riserva C
+  (G1_ris_senza_C, G2_ris_senza_C, G1_S5_ris_senza_C, G2_S5_ris_senza_C; R = 500). Nell'etichetta di reddito restano le condizioni 1–3
+  (non ci sono celle di reddito senza C) [H-V15]. Il punto 1 è chiuso.
+- H-K4a: la stessa funzione per G2 base e per le 4 popolazioni di reddito (celle G2_<s>_spinta*, corsa gamma = delta = 0 = G2_<s>).
+  Etichetta "regge al reddito" come per le altre ipotesi, a 0,025. Il punto 2 è chiuso.
+  [L, NUOVO, DA DECIDERE] Omega richiede K^(3) di B6 nelle celle G2_<s> (e la corsa gamma = 0 lì). Se B6 scrive proposte.csv.gz
+  solo nelle 4 celle principali (messaggio del commit 92eab7c), l'etichetta di H-K4a resta "manca una cella". Proposta: B6 scrive
+  le proposte (almeno il giro 3) anche in G2_S9_q05, G2_S9_q09, G2_S10_s0, G2_S10_s1.
+- Potenza (punto 5): deviazione documentale accettata dal coordinatore; nessun effetto sul codice.
+- Controllo del §5.2 p.6 nel valutatore:
+  H-V22 (a) `valuta.py repliche <S>`: controlla l'hash di S; poi 20 repliche per cella principale con
+        default_rng(SeedSequence(S)).choice(500, 20, replace=False), nell'ordine G1_base, G2_base, G1_S5_conviventi,
+        G2_S5_conviventi. `valuta.py hash <SIGILLO.txt> <esito_pulito.csv.gz>`: lo SHA-256 per replica dell'esito rieseguito in
+        cartella pulita deve coincidere con il sigillo. La riesecuzione gira con il simulatore in rigioco (senza PREP_VERI, con il
+        registro delle 4 celle principali). Il contratto d'uso (INTERFACCIA 1-bis §2.2) lo fa rispettare il simulatore: una chiamata
+        fuori contratto o non registrata si ferma con PermissionError, e una riesecuzione che si ferma è una violazione (§8 p.6).
+  H-V23 (b) `valuta.py codice <cartella del metodo>`: scansione dei .py. Righe "vietate": import di veri e prepara; P_popolazione_v4
+        e run.py; PREP_VERI e PREP_SEME; prereg_pilota; G3_veri_astratti; nomi privati del simulatore (ns._…, nuclei_sim._…);
+        __closure__ e __globals__; gc e inspect; cartelle di altri metodi. Righe "da guardare": open, np.load, pd.read_, os.environ,
+        glob, getattr, importlib, subprocess, _cache. Una scansione non è una prova: le righe si leggono a mano e l'esito va nel report.
+- Il valutatore scrive in risultati/veri.json il flag `seme_vero` del MANIFEST dei veri: con i veri finti è false. In questo caso
+  nessun numero va nel report del confronto.
+- Test: rifatti sulle istanze d'esempio 1-bis (PROVVISORIO_G2_base, PROVVISORIO_piccole e PROVVISORIO_piccole_q) con i veri finti
+  rigenerati (MANIFEST param_base_G2 180ec118…). Esito nel report del 29/11.

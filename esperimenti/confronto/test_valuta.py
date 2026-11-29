@@ -179,7 +179,7 @@ def t08_fine_a_fine():
             m = {"B6": dittatura(ist, u, primi), "B2": casuale(ist, primi, rng), "B0": casuale(ist, primi, rng), "B3-R": casuale(ist, primi, rng),
                  "B1": dittatura(ist, u, ordine[T[ordine]])}  # B1 solo T*: più T* di B6 -> comparabilità violata
             m["B5"] = m["B6"]; m["B4-R"] = m["B6"]
-            if senza_c: m["B6"] = casuale(ist, primi, rng)  # B6 senza riserva C diverso: la condizione 4 di H-D ha Δ ≠ 0
+            if senza_c: m["B6"] = casuale(ist, ordine[Q:2 * Q], rng)  # B6 senza riserva C su altri nuclei: la condizione 4 di H-D ha Δ ≠ 0
             for v, e in m.items():
                 es.append(pd.DataFrame(dict(cella=cella, replica=r, variante=inv[v], nucleo=np.arange(N), lotto=e, tipo_posto=valido(ist, e, rng))))
             if cella == "G2_base" or cella in [f"G2_{s}" for s in RED]:  # proposte anche nelle G2 di reddito (serve, vedi dubbi)

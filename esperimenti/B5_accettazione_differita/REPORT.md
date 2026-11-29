@@ -19,7 +19,7 @@ Accettazione differita a turni simultanei, propongono i nuclei, sulle liste del 
 - Tempi: mediana 0,237 s per replica, 0,087 s per deviazione; campagna (13.800 + 4.000) ≈ 1,0 h, massimo ≈ 1,6 h [V misura, I stima]. Nessuna metrica di qualità calcolata.
 
 ## 5. Esito
-Passa in sviluppo, con una riserva: **il §4.5 p.4 non controlla le riserve**, perché nelle 20 istanze piccole ogni lotto ha 1 posto e 0 riservati [V]. Le riserve sono coperte dai casi a mano e dai controlli di proprietà sulle G2 (circa 540 riservati su circa 830 posti). Il coordinatore chiede al preparatore istanze piccole con riserve non nulle prima delle istanze vere.
+Passa in sviluppo, con una riserva: **il §4.5 p.4 non controlla le riserve**, perché nelle 20 istanze piccole ogni lotto ha 1 posto e 0 riservati [V]. Le riserve sono coperte dai casi a mano e dai controlli di proprietà sulle G2 (circa 540 riservati su circa 830 posti). **Chiuso il 29/11:** con le istanze `piccole_q` della fase 1-bis del preparatore (480 posti riservati occupati) il test coincide con l'atteso e rileva le funzioni di scelta sbagliate (senza riserve 20/20, riserva C prima delle categorie 3/20) [V]. Campagna ricalcolata circa 3,1 h.
 
 ## 6. Limiti
 - Istanze piccole senza posti riservati (sopra).

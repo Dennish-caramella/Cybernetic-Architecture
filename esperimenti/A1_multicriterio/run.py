@@ -1,19 +1,30 @@
-"""A1 multicriterio, primo tempo (ticket #21): criteri 2 e 4 dei lotti, superficie dei NIL, SMAA parziale sui criteri
-{1, 2, 4} per categoria con sensibilità. Regole: esecuzioni/00_preregistrazione.txt (SHA-256 68e47177…a459).
-Uso: python3 -I run.py [--semi-extra]   (--semi-extra: solo R3, analisi principale con SEME_A1+1 e +2)."""
+"""A1 multicriterio, SECONDO TEMPO (ticket #21) — PROVVISORIO: consegne di A2 non accettate (A2 NON PASSA), esito condizionato.
+Criteri 2, 3, 4 dei lotti (C1), superficie dei NIL, SMAA completa sui criteri 0-4 per categoria con sensibilità (C2).
+Regole: esecuzioni/00_preregistrazione.txt (SHA-256 68e47177…a459) e esecuzioni/01_deviazione.txt (d702cb55…6eee).
+Uso: python3 -I run.py [--semi-extra] [--prova]   (--semi-extra: solo R3; --prova: M = 5.000, nulla di conservato)."""
 import hashlib, json, os, sys
 import numpy as np, pandas as pd, geopandas as gpd
-from scipy.stats import spearmanr
+from scipy.stats import spearmanr, gamma
 
 QUI = os.path.dirname(os.path.abspath(__file__)); ESP = os.path.join(QUI, "..")
 TAB = os.path.join(QUI, "tabelle"); CACHE = os.path.join(ESP, "_cache", "A1_multicriterio")
-SEME_A1, M, K, M_CONF = 2121, 100_000, 10, 20_000                                    # [H] prereg §4
+A2T, A2O = os.path.join(ESP, "A2_accessibilita", "tabelle"), os.path.join(ESP, "_cache", "A2_accessibilita", "out")
+PROVA = "--prova" in sys.argv
+SEME_A1, M, K, M_CONF = 2121, (5_000 if PROVA else 100_000), 10, 20_000              # [H] prereg §4
+STATO = "PROVVISORIO: consegne di A2 non accettate (A2 NON PASSA); esito condizionato alla decisione di Dennis"
 H_DS964 = "780dfb9b3d18b11fd905e53c7faf634c2fdde76d057362da47e41505b66ccd4d"
+H_A2 = {"criterio3_servizi_piedi.csv": "29c96ba0c7f7d2e4000b1e83d48c41a91a82e907bc386288f731daa6293d7970",          # deviazione §1
+        "lotti_ordine.csv": "122d83816c4d783670a5e941fa39a78312c2c9757b9e4d5a6955bb6a8bde5c66",
+        "accesso_fermate.csv": "1ef0dd52e252b269baf44aa1515d22a784c59684b58ceeb00e4b3b9cd8b61ce0"}
+H_TBAR = {"base": "89f558793c6c3cdecf7b2d01e8c5a124636241ca5b1a8ab4a2d195eb85fd75fb",
+          "S8_residenza": "33ad6a86fd3b8bce7dae9110d74ac29c6b02e29079efd3011a5603bda24504ef"}
 URL_DS964 = ("https://dati.comune.milano.it/dataset/e8e765fc-d882-40b8-95d8-16ff3d39eb7c/resource/"
              "9c4e0776-56fc-4f3d-8a90-f4992a3be426/download/ds964_nil_wm.geojson")
 CAT = ["famiglie con figli minorenni", "anziani soli", "giovani soli e nuovi arrivati", "studenti fuori sede",
        "giovani coppie", "nessuna categoria", "tutti"]
+ALFA0 = {"famiglie con figli minorenni": 2, "anziani soli": 2}                        # forma G1 della Base P [V]
 sha = lambda p: hashlib.sha256(open(p, "rb").read()).hexdigest()
+sha_arr = lambda a: hashlib.sha256(np.ascontiguousarray(a).tobytes()).hexdigest()
 
 
 def ds964():
@@ -25,16 +36,37 @@ def ds964():
     assert sha(p) == H_DS964; return p
 
 
+def a2():
+    """Consegne di A2 (deviazione §1): hash dei file, lotti con t_medio, t_medio senza medico, oltre_1200s, colonna di tbar."""
+    for f, h in H_A2.items(): assert sha(os.path.join(A2T, f)) == h, f
+    c3 = pd.read_csv(os.path.join(A2T, "criterio3_servizi_piedi.csv"))
+    c3["t_medio_c3m"] = c3[["t_nido", "t_infanzia", "t_primaria", "t_sec1"]].mean(1)  # variante C3m [H], deviazione §4
+    lo = pd.read_csv(os.path.join(A2T, "lotti_ordine.csv"))[["colonna", "id"]]
+    af = pd.read_csv(os.path.join(A2T, "accesso_fermate.csv"))[["id", "oltre_1200s"]]
+    return c3.merge(lo, on="id").merge(af, on="id")
+
+
+def tbar(nome, r):
+    t = np.load(os.path.join(A2O, f"tbar_{nome}.npy"))
+    assert t.shape == (343108, 433) and sha_arr(t) == H_TBAR[nome] and np.isfinite(t).all(), nome
+    o = pd.read_csv(os.path.join(A2O, "nuclei_ordine.csv.gz"), usecols=["categoria"])
+    assert (o.categoria.values == r.categoria.values).all(); return t
+
+
 def lotti():
     g = gpd.read_file(os.path.join(ESP, "L_lotti_v7", "lotti_v7.gpkg"), layer="lotti")
-    g = g[g.classe != "area di attivazione"].copy()
+    g = g[g.classe != "area di attivazione"].reset_index(drop=True)
+    g = g.merge(a2()[["id", "t_medio", "t_medio_c3m", "colonna", "oltre_1200s"]], on="id", how="left"); assert len(g) == 433
     ed, ri, gfu = g.classe == "lotto edificabile", g.classe == "lotto da riusare", g.classe.str.startswith("edificabile per")
     base = (ed & (g.id != "E00170")) | (ri & (g.cap_recupero > 0))
     g["recupero"] = ri.values                                                         # c* "R1 recupero"; GFU = nuovo [H]
     B = {"principale": base, "F1_con_E00170": base | (g.id == "E00170"), "F2_con_riuso_cap0": base | (ri & (g.cap_recupero == 0)),
          "F3_senza_AdP": base & (g.gruppo_ambito != "ADP"), "F4_senza_riuso": base & ~ri, "F5_con_GFU": base | gfu,
-         "F6_senza_E00205": base & (g.id != "E00205")}
-    return g.reset_index(drop=True), {k: v.values for k, v in B.items()}
+         "F6_senza_E00205": base & (g.id != "E00205"), "F7_senza_mal_serviti": base & ~g.oltre_1200s.fillna(False).astype(bool)}
+    B = {k: np.asarray(v) for k, v in B.items()}
+    assert sorted(g.colonna[B["principale"]]) == list(range(345))                    # colonne 0…344 = bacino di A1
+    for m in B.values(): assert g[m][["t_medio", "colonna"]].notna().all().all()
+    return g.reset_index(drop=True), B
 
 
 def nil_tab():
@@ -70,34 +102,32 @@ def x1(r, regione="tarata", q="cstar_q50"):
     return f(c["nuovo"]), f(c["R1 recupero"])
 
 
-def smaa(X2, X4, rec, s_new, s_rec, rng, m=M, k=K, tie=True):
-    """SMAA-2 a livello di nucleo su {1,2,4}: estrazione = (nucleo uniforme, w ~ Dirichlet(1,1,1)). Restituisce b (n,k),
-    pesi centrali (n,3), conteggi da primo. tie=True: pari merito rotti a caso; False: per indice di lotto."""
-    n = len(X2); b = np.zeros((n, k)); wc = np.zeros((n, 3)); kp = tenuti(X2, X4, rec, s_new, s_rec, k); X2, X4, rec = X2[kp], X4[kp], rec[kp]
+def utilita(w, x0, x1n, x1r, rec, X):
+    """u = Σ_j w_j x̃_j; w (c,5); x0 (c,n) o (1,n); x1n, x1r (c,); rec (n,); X (n,3) = criteri 2, 3, 4."""
+    return w[:, :1] * x0 + w[:, 1:2] * np.where(rec[None], x1r[:, None], x1n[:, None]) + w[:, 2:] @ X.T
+
+
+def smaa(X, rec, s_new, s_rec, x0f, alfa, rng, m=M, k=K, tie=True):
+    """SMAA-2 a livello di nucleo: estrazione = (nucleo i uniforme, w ~ Dirichlet(alfa), permutazione per i pari merito).
+    x0f(i) -> x̃_0 (len(i), n) o (1, n); alfa con 4 componenti = senza criterio 0 (V0, w_0 = 0). Restituisce b (n,k), pesi centrali (n,5)."""
+    n = len(X); b = np.zeros((n, k)); wc = np.zeros((n, 5))
     for s0 in range(0, m, 5000):
-        c = min(5000, m - s0); i = rng.integers(len(s_new), size=c); w = rng.dirichlet(np.ones(3), c)
-        U = w[:, :1] * np.where(rec[None], s_rec[i, None], s_new[i, None]) + w[:, 1:2] * X2[None] + w[:, 2:] * X4[None]
-        o = kp[np.lexsort((rng.random(U.shape) if tie else np.broadcast_to(np.arange(len(kp)), U.shape), -U), axis=-1)[:, :k]]
+        c = min(5000, m - s0); i = rng.integers(len(s_new), size=c); w = rng.dirichlet(alfa, c)
+        if len(alfa) == 4: w = np.c_[np.zeros(c), w]
+        U = utilita(w, x0f(i), s_new[i], s_rec[i], rec, X)
+        o = np.lexsort((rng.random(U.shape) if tie else np.broadcast_to(np.arange(n), U.shape), -U), axis=-1)[:, :k]
         for r in range(k): b[:, r] += np.bincount(o[:, r], minlength=n)
         np.add.at(wc, o[:, 0], w)
     f = b[:, 0].copy()
-    return b / m, np.divide(wc, f[:, None], out=np.full_like(wc, np.nan), where=f[:, None] > 0), f
+    return b / m, np.divide(wc, f[:, None], out=np.full_like(wc, np.nan), where=f[:, None] > 0)
 
 
-def tenuti(X2, X4, rec, s_new, s_rec, k=K):
-    """Lotti che possono stare nei primi k. Escluso chi ha >= k lotti che lo superano per ogni w > 0 e ogni nucleo: x2 e x4 non
-    peggiori, classe non peggiore (s_rec >= s_new per ogni nucleo, controllato), e x2 o x4 strettamente migliore. Esatto."""
-    assert (s_rec >= s_new).all()
-    d = ((X2[None] >= X2[:, None]) & (X4[None] >= X4[:, None]) & (rec[None] >= rec[:, None]) & ((X2[None] > X2[:, None]) | (X4[None] > X4[:, None]))).sum(1)
-    return np.where(d < k)[0]
-
-
-def confidenza(X2, X4, rec, s_new, s_rec, wc, rng):
-    kp = tenuti(X2, X4, rec, s_new, s_rec); i = rng.integers(len(s_new), size=M_CONF); pc = np.full(len(X2), np.nan)
-    x1m = np.where(rec[kp][None], s_rec[i, None], s_new[i, None])
-    for l in np.where(~np.isnan(wc[:, 0]))[0]:                                       # pari merito: quota 1/(n. lotti al massimo)
-        U = wc[l, 0] * x1m + wc[l, 1] * X2[kp][None] + wc[l, 2] * X4[kp][None]; mx = U.max(1, keepdims=True); j = np.searchsorted(kp, l)
-        pc[l] = ((U[:, j] == mx[:, 0]) / (U == mx).sum(1)).mean()
+def confidenza(X, rec, s_new, s_rec, x0f, wc, rng):
+    """p^c_ℓ = Pr_i[ℓ primo con w = w^c_ℓ], M_CONF nuclei; pari merito: quota 1/(n. lotti al massimo)."""
+    i = rng.integers(len(s_new), size=M_CONF); x0 = x0f(i); pc = np.full(len(X), np.nan)
+    for l in np.where(~np.isnan(wc[:, 0]))[0]:
+        U = utilita(np.repeat(wc[l:l + 1], len(i), 0), x0, s_new[i], s_rec[i], rec, X); mx = U.max(1, keepdims=True)
+        pc[l] = ((U[:, l] == mx[:, 0]) / (U == mx).sum(1)).mean()
     return pc
 
 
@@ -112,64 +142,74 @@ def wilson(p, m=M, z=1.96):
 
 
 def varianti():
-    """(nome, bacino, normalizzazione, densità come costo, colonna densità, appartenenza, regione, quantile, media)."""
-    v = [("principale", "principale", "pct", False, "densita", "bacino", "tarata", "cstar_q50", False)]
-    v += [(f, f, "pct", False, "densita", "bacino", "tarata", "cstar_q50", False) for f in
-          ["F1_con_E00170", "F2_con_riuso_cap0", "F3_senza_AdP", "F4_senza_riuso", "F5_con_GFU", "F6_senza_E00205"]]
-    v += [("N1_minmax", "principale", "minmax", False, "densita", "bacino", "tarata", "cstar_q50", False),
-          ("D1_densita_costo", "principale", "pct", True, "densita", "bacino", "tarata", "cstar_q50", False),
-          ("P1_con_arrivi", "principale", "pct", False, "densita_con_arrivi", "bacino", "tarata", "cstar_q50", False),
-          ("T1_target", "principale", "pct", False, "densita", "target", "tarata", "cstar_q50", False),
-          ("C_cubo", "principale", "pct", False, "densita", "bacino", "cubo", "cstar_q50", False),
-          ("C_bandi_deserti", "principale", "pct", False, "densita", "bacino", "bandi", "cstar_q50", False),
-          ("C_tarata_q05", "principale", "pct", False, "densita", "bacino", "tarata", "cstar_q05", False),
-          ("C_tarata_q95", "principale", "pct", False, "densita", "bacino", "tarata", "cstar_q95", False),
-          ("V_media", "principale", "pct", False, "densita", "bacino", "tarata", "cstar_q50", True)]
-    return v
+    """(nome, bacino, normalizzazione, densità come costo, colonna densità, appartenenza, regione, quantile, media, tbar, colonna c3).
+    Prima quelle della prereg §5 (W1 compresa: nel primo tempo coincideva con la principale), poi in coda quelle della deviazione 01 (F7, C3m, S8, V0)."""
+    d = dict(bac="principale", norm="pct", inv=False, dcol="densita", app="bacino", reg="tarata", q="cstar_q50", media=False,
+             tb="base", c3="t_medio", w1=False)
+    v = [("principale", {})] + [(f, dict(bac=f)) for f in ["F1_con_E00170", "F2_con_riuso_cap0", "F3_senza_AdP", "F4_senza_riuso",
+                                                            "F5_con_GFU", "F6_senza_E00205"]]
+    v += [("N1_minmax", dict(norm="minmax")), ("D1_densita_costo", dict(inv=True)), ("P1_con_arrivi", dict(dcol="densita_con_arrivi")),
+          ("T1_target", dict(app="target")), ("C_cubo", dict(reg="cubo")), ("C_bandi_deserti", dict(reg="bandi")),
+          ("C_tarata_q05", dict(q="cstar_q05")), ("C_tarata_q95", dict(q="cstar_q95")), ("V_media", dict(media=True)), ("W1_dirichlet1", dict(w1=True)),
+          ("F7_senza_mal_serviti", dict(bac="F7_senza_mal_serviti")), ("C3m_servizi_senza_medico", dict(c3="t_medio_c3m")),
+          ("S8_medico_residenza", dict(tb="S8_residenza")), ("V0_senza_criterio0", dict(tb=None))]
+    return [(n, {**d, **o}) for n, o in v]
 
 
 def criteri(g, B, nt):
-    """C1 e versioni del percentile per bacino (DA-2)."""
+    """C1 e versioni del percentile per bacino (DA-2). Criterio 3 invertito: percentile di −t_medio."""
     g = g.merge(nt[["nil_id", "densita", "densita_con_arrivi"]], on="nil_id", how="left")
-    b = B["principale"]; righe = []
+    g["meno_t_medio"] = -g.t_medio; b = B["principale"]; righe = []
     for nome, m in B.items():
-        for col, j in [("nil_indice_verde", 2), ("densita", 4), ("densita_con_arrivi", "4_arrivi")]:
-            righe.append(pd.DataFrame(dict(variante=nome, id=g.id[m], criterio=str(j), grezzo=g[col][m],
+        for col, j in [("nil_indice_verde", 2), ("meno_t_medio", 3), ("densita", 4), ("densita_con_arrivi", "4_arrivi")]:
+            righe.append(pd.DataFrame(dict(variante=nome, id=g.id[m], criterio=str(j), grezzo=g[col][m].abs() if j == 3 else g[col][m],
                                            x_fisso_345=pct(g[col][m], g[col][b]), x_ricalcolato=pct(g[col][m], g[col][m]))))
-    return g, pd.concat(righe, ignore_index=True)
+    pv = pd.concat(righe, ignore_index=True); pv.insert(0, "stato", STATO); return g, pv
+
+
+def matrice(h, o):
+    """Criteri 2, 3, 4 normalizzati sul bacino h della variante."""
+    if o["norm"] == "pct": X = np.c_[pct(h.nil_indice_verde, h.nil_indice_verde), pct(-h[o["c3"]], -h[o["c3"]]), pct(h[o["dcol"]], h[o["dcol"]])]
+    else:
+        mm = lambda v: ((v - v.min()) / (v.max() - v.min())).values
+        X = np.c_[mm(h.nil_indice_verde), mm(-h[o["c3"]]), mm(h[o["dcol"]])]
+    if o["inv"]: X[:, 2] = 1 - X[:, 2]
+    return X
 
 
 def gira(semi=(SEME_A1,), solo_principale=False):
-    g, B = lotti(); nt = nil_tab(); g, pv = criteri(g, B, nt); r = richiedenti()
-    c1 = g[B["principale"]][["id", "classe", "nil_id", "nil_nome", "nil_indice_verde", "densita"]].copy()
-    c1["x2_verde"] = pct(c1.nil_indice_verde, c1.nil_indice_verde); c1["x4_densita"] = pct(c1.densita, c1.densita)
-    c1["x3_servizi"] = np.nan                                                          # [L] da A2 (DA-1 b, secondo tempo)
+    r = richiedenti(); g, B = lotti(); nt = nil_tab(); g, pv = criteri(g, B, nt)
+    c1 = g[B["principale"]][["id", "classe", "nil_id", "nil_nome", "nil_indice_verde", "t_medio", "densita"]].copy()
+    c1["x2_verde"] = pct(c1.nil_indice_verde, c1.nil_indice_verde); c1["x3_servizi"] = pct(-c1.t_medio, -c1.t_medio)
+    c1["x4_densita"] = pct(c1.densita, c1.densita); c1 = c1.rename(columns=dict(t_medio="t_medio_servizi")); c1.insert(0, "stato", STATO)
     pool = {c: np.where((r.categoria == c).values | (c == "tutti"))[0] for c in CAT}
     VV = varianti()[:1] if solo_principale else varianti()
-    ss = np.random.SeedSequence(semi[0]).spawn(len(VV) * len(CAT))
+    ss = np.random.SeedSequence(semi[0]).spawn(len(VV) * len(CAT)); TB = {"base": tbar("base", r)}
     out, dom = [], []
-    for vi, (nome, bac, norm, inv, dcol, app, reg, q, media) in enumerate(VV):
-        m = B[bac]; h = g[m]
-        if norm == "pct": X2, X4 = pct(h.nil_indice_verde, h.nil_indice_verde), pct(h[dcol], h[dcol])
-        else: X2, X4 = [((h[c] - h[c].min()) / (h[c].max() - h[c].min())).values for c in ("nil_indice_verde", dcol)]
-        if inv: X4 = 1 - X4
-        rec = h.recupero.values; sn, sr = x1(r, reg, q)
+    for vi, (nome, o) in enumerate(VV):
+        m = B[o["bac"]]; h = g[m]; X = matrice(h, o); rec = h.recupero.values; col = h.colonna.astype(int).values
+        if o["tb"] and o["tb"] not in TB: TB[o["tb"]] = tbar(o["tb"], r)
+        t = TB.get(o["tb"]); sn, sr = x1(r, o["reg"], o["q"])
         for ci, c in enumerate(CAT):
-            p = pool[c][r.target.values[pool[c]]] if app == "target" else pool[c]
+            p = pool[c][r.target.values[pool[c]]] if o["app"] == "target" else pool[c]
             a, bb = sn[p], sr[p]
-            if media: a, bb = np.array([a.mean()]), np.array([bb.mean()])
+            x0f = (lambda i, p=p: 1 - np.minimum(1, t[p[i][:, None], col[None]] / 90)) if t is not None else (lambda i: np.zeros((1, len(col))))
+            if o["media"]:
+                x0m = sum(x0f(np.arange(s, min(s + 20000, len(p)))).sum(0) for s in range(0, len(p), 20000)) / len(p)
+                a, bb = np.array([a.mean()]), np.array([bb.mean()]); x0f = lambda i, x=x0m: x[None]
+            alfa = np.ones(4) if t is None else np.r_[1 if o["w1"] else ALFA0.get(c, 1), np.ones(4)]   # "tutti": (1,…,1) [I]
             rng = np.random.default_rng(ss[vi * len(CAT) + ci])
-            b, wc, _ = smaa(X2, X4, rec, a, bb, rng); pc = confidenza(X2, X4, rec, a, bb, wc, rng)
+            b, wc = smaa(X, rec, a, bb, x0f, alfa, rng); pc = confidenza(X, rec, a, bb, x0f, wc, rng)
             d = pd.DataFrame(b, columns=[f"b{k + 1}" for k in range(K)]); d.insert(0, "id", h.id.values)
             d.insert(0, "categoria", c); d.insert(0, "variante", nome); d["a10"] = b.sum(1)
             d["b1_lo"], d["b1_hi"] = wilson(b[:, 0]); d["a10_lo"], d["a10_hi"] = wilson(d.a10.values)
-            d[["wc1", "wc2", "wc4"]] = wc; d["p_conf"] = pc
-            if media:
-                X = np.c_[np.where(rec, bb[0], a[0]), X2, X4]; d["profondita"] = profondita(X)
-                dom.append(dict(categoria=c, non_dominati=int((d.profondita == 0).sum()), b1_positivo=int((d.b1 > 0).sum()),
+            d[["wc0", "wc1", "wc2", "wc3", "wc4"]] = wc; d["p_conf"] = pc
+            if o["media"]:
+                Xm = np.c_[x0m, np.where(rec, bb[0], a[0]), X]; d["profondita"] = profondita(Xm)
+                dom.append(dict(stato=STATO, categoria=c, non_dominati=int((d.profondita == 0).sum()), b1_positivo=int((d.b1 > 0).sum()),
                                 profondita_ge_10=int((d.profondita >= K).sum()), a10_max_tra_essi=float(d.a10[d.profondita >= K].max())))
             out.append(d); print(nome, c, flush=True)
-    return c1, nt, pv, pd.concat(out, ignore_index=True), pd.DataFrame(dom), g, B, r, pool
+    return c1, nt, pv, pd.concat(out, ignore_index=True), pd.DataFrame(dom), g, B, r, pool, TB["base"]
 
 
 def stabilita(S):
@@ -180,60 +220,81 @@ def stabilita(S):
         righe.append(dict(variante=v, categoria=c, lotti_comuni=len(q), spearman_a10=spearmanr(q.a10, d.a10)[0],
                           jaccard_a10_ge_05=len(A & Bs) / len(A | Bs) if A | Bs else np.nan, max_abs_delta_a10=float((q.a10 - d.a10).abs().max()),
                           primo_principale=q.b1.idxmax(), primo_variante=d.b1.idxmax(), b1_max_principale=q.b1.max(), b1_max_variante=d.b1.max()))
-    t = pd.DataFrame(righe); t["stesso_primo"] = t.primo_principale == t.primo_variante; return t
+    t = pd.DataFrame(righe); t["stesso_primo"] = t.primo_principale == t.primo_variante; t.insert(0, "stato", STATO); return t
 
 
 def etichette(S, T):
+    """Etichette pre-registrate: filtri F1-F6 e N1 (F7 escluso, deviazione §6)."""
     F = [f"F{k}" for k in range(1, 7)]; pr = S[S.variante == "principale"]; righe = []
     for c, d in pr.groupby("categoria"):
         alt = S[(S.categoria == c) & (S.variante.str[:2].isin(F) | (S.variante == "N1_minmax"))]
         mn = alt.groupby("id").a10.min().reindex(d.id).fillna(1).values
         lab = np.where((d.a10.values >= .5) & (mn >= .5), "robusto", np.where(d.a10.values >= .5, "a10>=0,5 ma non regge a filtri/normalizzazione",
                        np.where(d.a10.values >= .1, "dipende dai pesi", "raro")))
-        righe.append(pd.DataFrame(dict(categoria=c, id=d.id.values, a10=d.a10.values, a10_min_filtri_norm=mn, etichetta=lab)))
+        righe.append(pd.DataFrame(dict(stato=STATO, categoria=c, id=d.id.values, a10=d.a10.values, a10_min_filtri_norm=mn, etichetta=lab)))
     E = pd.concat(righe); tf = T[T.variante.str[:2].isin(F)]
     C = tf.groupby("categoria").apply(lambda x: pd.Series(dict(
         spearman_min=x.spearman_a10.min(), jaccard_min=x.jaccard_a10_ge_05.min(),
         etichetta="robusta ai filtri" if (x.spearman_a10 >= .9).all() and (x.jaccard_a10_ge_05.fillna(0) >= .7).all() else "sensibile ai filtri",
         filtro_peggiore=x.loc[x.spearman_a10.idxmin(), "variante"])), include_groups=False).reset_index()
-    return E, C
+    C.insert(0, "stato", STATO); return E, C
 
 
-def sobol(g, B, r, pool, S, nb=14, nboot=1000):
-    """Indici di Sobol' (primo ordine Saltelli 2010, totale Jansen) per Y = 1[lotto nei primi 10]; fattori: G_1, G_2, G_4 ~ Gamma(1)
-    e nucleo (uniforme); pari merito per indice di lotto. Descrittivo."""
-    h = g[B["principale"]]; X2, X4 = pct(h.nil_indice_verde, h.nil_indice_verde), pct(h.densita, h.densita); rec = h.recupero.values
-    sn, sr = x1(r); N = 2 ** nb; righe = []
+def sobol(g, B, r, pool, S, t, nb=14, nboot=1000):
+    """Indici di Sobol' (primo ordine Saltelli 2010, totale Jansen) per Y = 1[lotto nei primi 10]; fattori: G_0…G_4 ~ Gamma(α_cj, 1)
+    e nucleo (uniforme). Pari merito per indice di lotto. Descrittivo."""
+    h = g[B["principale"]]; o = varianti()[0][1]; X = matrice(h, o); rec = h.recupero.values; col = h.colonna.astype(int).values
+    sn, sr = x1(r); N = 2 ** (10 if PROVA else nb); righe = []
     for ci, c in enumerate(CAT):
         pr = S[(S.variante == "principale") & (S.categoria == c)].reset_index(drop=True)
         sel = pr.index[pr.a10 >= .1][np.argsort(-pr.a10[pr.a10 >= .1].values)][:10]
         if not len(sel): continue
-        rng = np.random.default_rng(np.random.SeedSequence([SEME_A1, 99, ci])); A, Bm = rng.random((N, 4)), rng.random((N, 4))
-        p = pool[c]; a, bb = sn[p], sr[p]; kp = tenuti(X2, X4, rec, a, bb)
+        rng = np.random.default_rng(np.random.SeedSequence([SEME_A1, 99, ci])); A, Bm = rng.random((N, 6)), rng.random((N, 6))
+        p = pool[c]; a, bb = sn[p], sr[p]; a0 = ALFA0.get(c, 1)
 
         def f(Z):
-            from scipy.stats import gamma
-            G = gamma.ppf(Z[:, :3], 1); w = G / G.sum(1, keepdims=True); i = np.minimum((Z[:, 3] * len(a)).astype(int), len(a) - 1)
-            U = w[:, :1] * np.where(rec[kp][None], bb[i, None], a[i, None]) + w[:, 1:2] * X2[kp][None] + w[:, 2:] * X4[kp][None]
-            o = kp[np.lexsort((np.broadcast_to(np.arange(len(kp)), U.shape), -U), axis=-1)[:, :K]]
-            Y = np.zeros((len(Z), len(X2)), bool); np.put_along_axis(Y, o, True, 1); return Y[:, sel].astype(float)
+            i = np.minimum((Z[:, 5] * len(a)).astype(int), len(a) - 1)
+            G = np.c_[gamma.ppf(Z[:, 0], a0), gamma.ppf(Z[:, 1:5], 1)]; w = G / G.sum(1, keepdims=True)
+            Y = np.zeros((len(Z), len(X)), bool)
+            for s in range(0, len(Z), 4096):
+                j = slice(s, s + 4096); U = utilita(w[j], 1 - np.minimum(1, t[p[i[j]][:, None], col[None]] / 90), a[i[j]], bb[i[j]], rec, X)
+                o_ = np.lexsort((np.broadcast_to(np.arange(len(X)), U.shape), -U), axis=-1)[:, :K]; np.put_along_axis(Y[j], o_, True, 1)
+            return Y[:, sel].astype(float)
         fA, fB = f(A), f(Bm); fAB = []
-        for j in range(4): Z = A.copy(); Z[:, j] = Bm[:, j]; fAB.append(f(Z))
+        for j in range(6): Z = A.copy(); Z[:, j] = Bm[:, j]; fAB.append(f(Z))
 
         def ind(ix):
             V = np.var(np.r_[fA[ix], fB[ix]], 0)
             with np.errstate(invalid="ignore", divide="ignore"):
-                return (np.array([(fB[ix] * (fAB[j][ix] - fA[ix])).mean(0) / V for j in range(4)]),
-                        np.array([((fA[ix] - fAB[j][ix]) ** 2).mean(0) / (2 * V) for j in range(4)]))
-        S1, ST = ind(np.arange(N)); bs = [ind(rng.integers(N, size=N)) for _ in range(nboot)]
+                return (np.array([(fB[ix] * (fAB[j][ix] - fA[ix])).mean(0) / V for j in range(6)]),
+                        np.array([((fA[ix] - fAB[j][ix]) ** 2).mean(0) / (2 * V) for j in range(6)]))
+        S1, ST = ind(np.arange(N)); bs = [ind(rng.integers(N, size=N)) for _ in range(100 if PROVA else nboot)]
         b1, bt = np.array([x[0] for x in bs]), np.array([x[1] for x in bs])
-        for j, fat in enumerate(["w1_sostenibilita", "w2_verde", "w4_densita", "nucleo"]):
+        for j, fat in enumerate(["w0_ancore", "w1_sostenibilita", "w2_verde", "w3_servizi", "w4_densita", "nucleo"]):
             for k, l in enumerate(sel):
-                righe.append(dict(categoria=c, id=pr.id[l], a10=pr.a10[l], fattore=fat, S1=S1[j, k], S1_lo=np.nanpercentile(b1[:, j, k], 2.5),
+                righe.append(dict(stato=STATO, categoria=c, id=pr.id[l], a10=pr.a10[l], fattore=fat, S1=S1[j, k], S1_lo=np.nanpercentile(b1[:, j, k], 2.5),
                                   S1_hi=np.nanpercentile(b1[:, j, k], 97.5), ST=ST[j, k], ST_lo=np.nanpercentile(bt[:, j, k], 2.5),
                                   ST_hi=np.nanpercentile(bt[:, j, k], 97.5)))
         print("sobol", c, flush=True)
     return pd.DataFrame(righe)
+
+
+def sovrapposizione(g, B, r, S, c1):
+    """Deviazione §4 (a) e §6, controlli su A2: Spearman di A2, quota "solo cura" per categoria, x3 contro A2, lotti di F7."""
+    e = json.load(open(os.path.join(A2T, "esito.json"))); o = pd.read_csv(os.path.join(A2O, "nuclei_ordine.csv.gz"))
+    c3 = pd.read_csv(os.path.join(A2T, "criterio3_servizi_piedi.csv")).set_index("id").loc[c1.id]
+    f7 = sorted(set(g.id[B["principale"]]) - set(g.id[B["F7_senza_mal_serviti"]]))
+    pr = S[(S.variante == "principale") & S.id.isin(f7)][["categoria", "id", "b1", "a10"]]
+    def cerca(d):
+        for k, v in d.items():
+            if k == "cura_vs_t_mmg_spearman_bacino": return v
+            if isinstance(v, dict) and (x := cerca(v)) is not None: return x
+    return dict(stato=STATO, spearman_cura_t_mmg_A2=cerca(e),
+                quota_solo_cura=o.groupby("categoria").solo_cura.mean().to_dict() | {"tutti": float(o.solo_cura.mean())},
+                quota_tutte_fuori_milano=o.groupby("categoria").tutte_fuori_milano.mean().to_dict(),
+                max_scarto_x3_contro_A2=float((c1.x3_servizi.values - c3.x3_percentile.values).__abs__().max()),
+                spearman_x3_t_medio=float(spearmanr(c1.x3_servizi, c1.t_medio_servizi)[0]),
+                lotti_F7=f7, a10_b1_lotti_F7_principale=pr.to_dict("records"))
 
 
 def figura(S):
@@ -242,31 +303,37 @@ def figura(S):
     p = p[p.max(1) >= .1].sort_values("tutti", ascending=False)
     fig, ax = plt.subplots(figsize=(8, max(3, .25 * len(p)))); im = ax.imshow(p.values, aspect="auto", cmap="viridis", vmin=0, vmax=1)
     ax.set_xticks(range(len(CAT)), CAT, rotation=40, ha="right", fontsize=7); ax.set_yticks(range(len(p)), p.index, fontsize=6)
-    fig.colorbar(im, label="accettabilità nei primi 10 (a10)"); ax.set_title("A1 primo tempo: SMAA parziale {1,2,4}, a10 ≥ 0,1", fontsize=9)
+    fig.colorbar(im, label="accettabilità nei primi 10 (a10)")
+    ax.set_title("A1 secondo tempo PROVVISORIO (A2 non accettata): SMAA {0..4}, a10 ≥ 0,1", fontsize=8)
     fig.tight_layout(); fig.savefig(os.path.join(QUI, "fig", "a10_per_categoria.png"), dpi=130)
 
 
 if __name__ == "__main__":
+    if PROVA: TAB = os.path.join(CACHE, "prova")
     os.makedirs(TAB, exist_ok=True)
     if "--semi-extra" in sys.argv:                                                     # R3
         R = {s: gira((s,), True)[3] for s in (SEME_A1 + 1, SEME_A1 + 2)}
         R[SEME_A1] = pd.read_csv(os.path.join(TAB, "smaa.csv.gz")).query("variante == 'principale'")
-        d = {}
+        d = {"stato": STATO}
         for s1, s2 in [(SEME_A1, SEME_A1 + 1), (SEME_A1, SEME_A1 + 2), (SEME_A1 + 1, SEME_A1 + 2)]:
             x, y = R[s1].set_index(["categoria", "id"]), R[s2].set_index(["categoria", "id"]).reindex(R[s1].set_index(["categoria", "id"]).index)
             d[f"{s1}-{s2}"] = dict(max_abs_delta_a10=float((x.a10 - y.a10).abs().max()), max_abs_delta_b1=float((x.b1 - y.b1).abs().max()))
         d["soglia"] = 0.011; d["passa"] = all(v["max_abs_delta_a10"] <= .011 and v["max_abs_delta_b1"] <= .011 for k, v in d.items() if "-" in k)
         json.dump(d, open(os.path.join(TAB, "R3_semi.json"), "w"), indent=1); print(d); sys.exit()
-    c1, nt, pv, S, dom, g, B, r, pool = gira()
+    c1, nt, pv, S, dom, g, B, r, pool, t = gira()
     c1.to_csv(os.path.join(TAB, "criteri_2_4.csv"), index=False, float_format="%.6f")
     nt.to_csv(os.path.join(TAB, "nil.csv"), index=False, float_format="%.6f")
     pv.to_csv(os.path.join(TAB, "percentile_per_bacino.csv"), index=False, float_format="%.6f")
+    S.insert(0, "stato", "PROVVISORIO")
     S.to_csv(os.path.join(TAB, "smaa.csv.gz"), index=False, float_format="%.6f", compression=dict(method="gzip", mtime=0))
+    S = S.drop(columns="stato")
     dom.to_csv(os.path.join(TAB, "dominanza_V_media.csv"), index=False)
     T = stabilita(S); T.to_csv(os.path.join(TAB, "stabilita.csv"), index=False, float_format="%.4f")
     E, C = etichette(S, T); E.to_csv(os.path.join(TAB, "etichette_lotti.csv"), index=False, float_format="%.4f")
     C.to_csv(os.path.join(TAB, "etichette_categorie.csv"), index=False, float_format="%.4f")
-    sobol(g, B, r, pool, S).to_csv(os.path.join(TAB, "sobol.csv"), index=False, float_format="%.4f")
-    figura(S)
-    fl = ["criteri_2_4.csv", "nil.csv", "percentile_per_bacino.csv", "smaa.csv.gz", "dominanza_V_media.csv", "stabilita.csv", "sobol.csv"]
-    json.dump({f: sha(os.path.join(TAB, f)) for f in fl}, open(os.path.join(TAB, "hash_uscite.json"), "w"), indent=1)
+    json.dump(sovrapposizione(g, B, r, S, c1), open(os.path.join(TAB, "sovrapposizione_A2.json"), "w"), indent=1, default=float)
+    sobol(g, B, r, pool, S, t).to_csv(os.path.join(TAB, "sobol.csv"), index=False, float_format="%.4f")
+    if not PROVA: figura(S)
+    fl = ["criteri_2_4.csv", "nil.csv", "percentile_per_bacino.csv", "smaa.csv.gz", "dominanza_V_media.csv", "stabilita.csv",
+          "etichette_lotti.csv", "etichette_categorie.csv", "sovrapposizione_A2.json", "sobol.csv"]
+    json.dump({"stato": STATO} | {f: sha(os.path.join(TAB, f)) for f in fl}, open(os.path.join(TAB, "hash_uscite.json"), "w"), indent=1)
