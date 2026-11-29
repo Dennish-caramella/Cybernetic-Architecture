@@ -1,1 +1,2 @@
 2026-11-29T14:34:38Z coordinatore (scelte del coordinatore, non di Dennis): accettate H-B0-1…10. Dimensione degli esiti: gli esiti sigillati di tutti i metodi stanno fuori da git, in esperimenti/_cache/sigilli/<metodo>/ (ignorata); nel repo vanno SIGILLO.txt (hash di file e repliche) e tempi.csv. Copia degli esiti sul PC (ELENCO_NON_VERSIONATI).
+2026-11-29T19:39:05Z coordinatore: B0 verificato sull'interfaccia 1-bis (metodo.py invariato, test estesi a piccole_q, 3/3, hash per replica invariati). Dimensione dell'esito già decisa: fuori da git (vedi sopra).

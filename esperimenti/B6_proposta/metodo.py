@@ -22,9 +22,9 @@ def criteri(ist, alpha):  # x̃ (N,L,5) e penalità (N,L,2)·α̂ dai soli dati 
     return np.stack([x0, x1] + [np.broadcast_to(np.asarray(ist[k], float), (N, L)) for k in ("x2", "x3", "x4")], -1), alpha * pen
 
 
-def proponi(w, X, P, K, sp):  # a4.proponi; parità alla K-esima > 1% di N -> spareggio con la lotteria pubblica (Deviazioni 29/11 p.3)
-    o = a4.proponi(w, X, K, P); n0 = int((o["gap"] == 0).sum())
-    if n0 <= 0.01 * len(w): return o["lotti"], n0, False
+def proponi(w, X, P, K, sp=None):  # a4.proponi -> lotti, parità alla K-esima (descrittiva); sp: chiave `spareggio` se la cella decide la lotteria
+    o = a4.proponi(w, X, K, P); n0 = int((o["gap"] == 0).sum())  # (Deviazioni 29/11 p.3 e 1-bis (e): decisione per istanza dal giro 1)
+    if sp is None: return o["lotti"], n0, False
     ii = np.arange(len(w))[:, None]; s = np.argsort(sp, 1, kind="stable")  # lotti in ordine di chiave: a parità vince la chiave più bassa
     return s[ii, a4.proponi(w, X[ii, s], K, P[ii, s])["lotti"]], n0, True
 
@@ -55,24 +55,24 @@ def da(liste, ist, aperti_prima):  # accettazione differita a turni simultanei, 
     return held, tipo
 
 
-def esegui(cella, r, variante, devia=None, gamma=None, delta=None):
-    """Una corsa. variante ∈ {B6, B6-placebo, B6-U}; devia = (i, raddoppia|tronca3|scambia12|rifiuta); γ, δ di default dalla cella."""
-    ist = ns.istanza(cella, r); p = ist["par"]; K = p["K"]
+def esegui(cella, r, variante, devia=None):
+    """Una corsa (INTERFACCIA 1-bis §2.2). variante ∈ {B6, B6-placebo, B6-U}; devia = (i, raddoppia|tronca3|scambia12|rifiuta).
+    γ, δ, K, β, passo, α̂ e spareggio sono quelli della cella."""
+    c = ns.Corsa(cella, r, variante, devia); ist = c.ist; p = ist["par"]; K = p["K"]
     X, P = criteri(ist, p["alpha_hat"])
     w = np.array(ist["w"], float)
-    if devia and devia[1] == "raddoppia": w[devia[0]] = ns.segnale_deviato(cella, r, devia[0])
+    if devia and devia[1] == "raddoppia": w[devia[0]] = c.segnale_deviato()
     w = a4.proietta(w)
     if variante == "B6-U": w = np.repeat(w.mean(0, keepdims=True), len(w), 0)
-    dr = devia if devia and devia[1] == "rifiuta" else None
+    sp = ist["spareggio"] if p["spareggio_B6U" if variante == "B6-U" else "spareggio_B6"] == "lotteria" else None
     giri, parita = [], []
     for g in (1, 2, 3):
         if variante == "B6-placebo": Kg = ist["placebo"][g - 1][:, :K].astype(int)
-        else: Kg, n0, lot = proponi(w, X, P, K, ist["spareggio"]); parita.append((g, n0, lot))
-        a = ns.risposte(cella, r, g, Kg, dr) if g < 3 else None
+        else: Kg, n0, lot = proponi(w, X, P, K, sp); parita.append((g, n0, lot))
+        a = c.risposte(g, Kg) if g < 3 else None
         giri.append((Kg, a))
         if variante == "B6" and g < 3: w = a4.aggiorna(w, X, Kg, a, p["passo"])
-    liste = ns.lista(cella, r, Kg, p["gamma"] if gamma is None else gamma, p["delta"] if delta is None else delta,
-                     devia if devia and devia[1] in ("tronca3", "scambia12") else None)
+    liste = c.lista(Kg)
     lotto, tipo = da(liste, ist, p["ordine"] == "aperti_prima")
     return dict(lotto=lotto, tipo=tipo, giri=giri, parita=parita, liste=liste, ist=ist)
 
@@ -91,11 +91,12 @@ def main(cella, r0, r1, out):
         for v in var:
             t0 = time.perf_counter(); e = esegui(cella, r, v); s = time.perf_counter() - t0
             p = e["ist"]["par"]; N = len(e["lotto"]); nodo = np.arange(N)
-            nome = v + (f"_alpha{p['alpha_hat']:.1f}" if p["alpha_hat"] != 1 else "")
+            nome = v  # nelle celle α la variante resta B6 (INTERFACCIA 1-bis §3)
             T["tempi"].append(pd.DataFrame(dict(cella=[cella], replica=r, variante=nome, secondi=s)))
             righe.append(f"replica {cella} {nome} {r} {sha_replica(e['lotto'], e['tipo'])}")
             if p["gamma"] or p["delta"]:  # corse di H-K4a: proposte identiche a G2_base (stessa istanza, stesse risposte) [H]
-                assert e["ist"]["hash"] == ns.istanza("G2_base", r)["hash"], "spinta su un'istanza diversa da G2_base"
+                base = cella.split("_spinta")[0]; base += "_base" if base.endswith("G2") else ""  # G2_spintaA0.1 -> G2_base; G2_S9_q05_spinta… -> G2_S9_q05
+                assert e["ist"]["hash"] == ns.istanza(base, r)["hash"], f"spinta su un'istanza diversa da {base}"
                 T["spinta"].append(pd.DataFrame(dict(cella=cella, replica=r, nucleo=nodo, lotto=e["lotto"], tipo_posto=e["tipo"])))
                 continue
             T["esito_sigillato"].append(pd.DataFrame(dict(cella=cella, replica=r, variante=nome, nucleo=nodo, lotto=e["lotto"], tipo_posto=e["tipo"])))

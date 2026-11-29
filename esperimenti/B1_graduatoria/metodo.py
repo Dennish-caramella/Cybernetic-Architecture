@@ -4,7 +4,8 @@ Uso:  python3 -I metodo.py <cella> <r0> <r1> <cartella_uscita>   repliche r0..r1
       python3 -I metodo.py sigilla <cartella_uscita> [<dest> <repo>] riunisce le parti: csv.gz e SIGILLO.txt in <dest>/
                                                                     (default esperimenti/_cache/sigilli/B1_graduatoria, fuori da git),
                                                                     copia di SIGILLO.txt e tempi.csv in <repo>/ (default sigillo/ accanto a questo file)
-Variabili d'ambiente: PREP_ISTANZE, PREP_VERI (lette solo dal simulatore). Nessuna casualità interna:
+Simulatore: nuclei_sim.Corsa(cella, r, "B1", devia), una lista() per corsa (INTERFACCIA 1-bis §2.2).
+Variabili d'ambiente: PREP_ISTANZE, PREP_VERI, PREP_REGISTRO (lette solo dal simulatore). Nessuna casualità interna:
 lo spareggio è la lotteria pubblica, quindi SeedSequence([20261128, r, 1]) non viene usato."""
 import glob, gzip, hashlib, os, shutil, sys, time
 import numpy as np
@@ -15,8 +16,7 @@ DEST = os.path.join(QUI, "..", "_cache", "sigilli", "B1_graduatoria"); REPO = os
 sys.path.insert(0, os.path.join(QUI, "..", "preparatore"))
 import nuclei_sim as sim
 
-CELLE_DEV = {"G2_base", "PROVVISORIO_G2_base"}  # deviazioni (§3.6): G2 base, repliche 0-99; la PROVVISORIA solo per sviluppo
-DEVIAZIONI = ("tronca3", "scambia12")  # le sole applicabili a B1 (INTERFACCIA §2)
+DEVIAZIONI = ("tronca3", "scambia12")  # le sole applicabili a B1 (INTERFACCIA 1-bis §2.4): celle *G2_base, r < 100, nuclei `dev`
 
 
 def punteggio(ist):
@@ -47,16 +47,16 @@ def hash_replica(lotto, tipo):
 def replica(cella, r):
     """-> (esito DataFrame, deviazioni DataFrame, tempi list)."""
     t0 = time.perf_counter()
-    ist = sim.istanza(cella, r); o = ordine(ist)
-    lotto = assegna(sim.lista(cella, r), ist["q"], o); tipo = np.where(lotto >= 0, 2, -1)  # nessuna riserva: ogni posto è aperto
+    c = sim.Corsa(cella, r, "B1"); ist = c.ist; o = ordine(ist)
+    lotto = assegna(c.lista(), ist["q"], o); tipo = np.where(lotto >= 0, 2, -1)  # nessuna riserva: ogni posto è aperto
     tempi = [(cella, r, "B1", time.perf_counter() - t0)]
     esito = pd.DataFrame(dict(cella=cella, replica=r, variante="B1", nucleo=np.arange(len(lotto)), lotto=lotto, tipo_posto=tipo))
     dev = []
-    if cella in CELLE_DEV and r < 100:
+    if cella.endswith("G2_base") and r < 100:
         t0 = time.perf_counter()
         for i in ist["dev"]:
             for d in DEVIAZIONI:
-                dev.append((cella, r, "B1", int(i), d, int(assegna(sim.lista(cella, r, devia=(int(i), d)), ist["q"], o)[i])))
+                dev.append((cella, r, "B1", int(i), d, int(assegna(sim.Corsa(cella, r, "B1", (int(i), d)).lista(), ist["q"], o)[i])))
         tempi.append((cella, r, "B1_dev", time.perf_counter() - t0))  # tempo delle 40 riesecuzioni della replica [H]
     return esito, pd.DataFrame(dev, columns=["cella", "replica", "variante", "nucleo", "deviazione", "lotto"]), tempi
 

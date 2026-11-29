@@ -1,13 +1,15 @@
-"""Test di B5 (congiunta §4.5 p.1-4). Uso: PREP_VERI=<veri finti> PREP_ISTANZE=<istanze> python3 -I test_metodo.py
-Istanze di sviluppo: PROVVISORIO_piccole (20 x L=5, N=30, con da_atteso.npz) e PROVVISORIO_G2_base (3 x 40 x 8.000)."""
+"""Test di B5 (congiunta §4.5 p.1-4). Uso: PREP_VERI=<veri finti> PREP_ISTANZE=<istanze> PREP_REGISTRO=<cartella temporanea> python3 -I test_metodo.py
+Istanze di sviluppo (INTERFACCIA 1-bis §5): PROVVISORIO_piccole (20 x L=5, N=30, q=1), PROVVISORIO_piccole_q (20 x L=5, N=60, Q=20,
+con riserve), entrambe con da_atteso.npz, e PROVVISORIO_G2_base (3 x 40 x 8.000)."""
 import hashlib, os, sys, tempfile
 import numpy as np
 
 QUI = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, QUI)
 import metodo as M
-sim = M.sim
+ns = M.ns
 D = os.environ.get("PREP_ISTANZE", os.path.join(QUI, "..", "preparatore", "istanza_esempio"))
-CASI = [("PROVVISORIO_piccole", r) for r in range(20)] + [("PROVVISORIO_G2_base", r) for r in range(3)]
+PICCOLE = ("PROVVISORIO_piccole", "PROVVISORIO_piccole_q")
+CASI = [(c, r) for c in PICCOLE for r in range(20)] + [("PROVVISORIO_G2_base", r) for r in range(3)]
 
 
 def test_scelta_a_mano():
@@ -64,36 +66,44 @@ def proprieta(ist, liste, lotto, tipo):
 
 
 def test_istanze():
-    atteso = np.load(os.path.join(D, "PROVVISORIO_piccole", "da_atteso.npz"))
+    atteso = {c: np.load(os.path.join(D, c, "da_atteso.npz")) for c in PICCOLE}
+    riservati = 0
     for cella, r in CASI:
-        ist = sim.istanza(cella, r); liste = sim.lista(cella, r)
-        arg = (ist["q"], ist["R"], ist["cat"], ist["banda"], ist["lotteria"], ist["par"]["ordine"] == "aperti_prima")
-        lotto, tipo = M.da(liste, *arg)
-        if cella == "PROVVISORIO_piccole":  # §4.5 p.4: coincidenza con l'accettazione differita di riferimento
-            assert (liste == atteso[f"r{r:03d}_liste"]).all(), (cella, r, "liste")
-            assert (lotto == atteso[f"r{r:03d}_lotto"]).all() and (tipo == atteso[f"r{r:03d}_tipo"]).all(), (cella, r)
-        l2, t2 = da_sequenziale(liste, *arg); assert (l2 == lotto).all() and (t2 == tipo).all(), (cella, r, "ordine")
-        proprieta(ist, liste, lotto, tipo)
-        for ap in (True,):  # anche la variante "aperti_prima" (riserve diverse nella G2 base)
-            a2 = arg[:5] + (ap,); la, ta = M.da(liste, *a2); proprieta(dict(ist, par=dict(ist["par"], ordine="aperti_prima")), liste, la, ta)
-            lb, tb = da_sequenziale(liste, *a2); assert (lb == la).all() and (tb == ta).all()
+        c = ns.Corsa(cella, r, "B5"); ist = c.ist; liste = c.lista()
+        assert ist["par"]["ordine"] == "riservati_prima"
+        for ap, suf in ((False, ""), (True, "_aperti_prima")):  # anche la variante "aperti_prima"
+            arg = (ist["q"], ist["R"], ist["cat"], ist["banda"], ist["lotteria"], ap)
+            lotto, tipo = M.da(liste, *arg)
+            if cella in PICCOLE:  # §4.5 p.4: coincidenza con l'accettazione differita di riferimento del preparatore
+                a = atteso[cella]; k = f"r{r:03d}_"
+                assert (liste == a[k + "liste"]).all(), (cella, r, "liste")
+                assert (lotto == a[k + "lotto" + suf]).all() and (tipo == a[k + "tipo" + suf]).all(), (cella, r, suf)
+                riservati += int((tipo[lotto >= 0] < 2).sum())
+            l2, t2 = da_sequenziale(liste, *arg); assert (l2 == lotto).all() and (t2 == tipo).all(), (cella, r, suf, "ordine")
+            proprieta(dict(ist, par=dict(ist["par"], ordine="aperti_prima" if ap else "riservati_prima")), liste, lotto, tipo)
+    assert riservati > 0  # le istanze piccole esercitano davvero le riserve
+    print("  posti riservati occupati nelle piccole (due ordini):", riservati)
 
 
 def test_deviazioni():  # troncare o scambiare non migliora mai il lotto sulla lista dichiarata (B5 a prova di manipolazione) [I]
     for r in range(3):
-        cella = "PROVVISORIO_G2_base"; ist = sim.istanza(cella, r); liste = sim.lista(cella, r)
+        cella = "PROVVISORIO_G2_base"; c = ns.Corsa(cella, r, "B5"); ist = c.ist; liste = c.lista()
         arg = (ist["q"], ist["R"], ist["cat"], ist["banda"], ist["lotteria"], False); lotto, _ = M.da(liste, *arg)
         pos = lambda i, l: list(liste[i]).index(l) if l >= 0 else 99
         for i in map(int, ist["dev"]):
             for d in M.DEV:
-                ld = M.da(sim.lista(cella, r, devia=(i, d)), *arg)[0][i]; assert pos(i, ld) >= pos(i, lotto[i]), (r, i, d)
+                ld = M.da(ns.Corsa(cella, r, "B5", (i, d)).lista(), *arg)[0][i]; assert pos(i, ld) >= pos(i, lotto[i]), (r, i, d)
 
 
-def test_determinismo():  # §4.5 p.3: stessa uscita rieseguendo
+def test_determinismo():  # §4.5 p.3: stessa uscita rieseguendo; la terza volta senza PREP_VERI, in rigioco dal registro (§5.2 p.6 a)
     with tempfile.TemporaryDirectory() as t:
+        os.environ["PREP_REGISTRO"] = os.path.join(t, "registro"); veri = os.environ["PREP_VERI"]
         for k in "ab": M.main("PROVVISORIO_G2_base", 0, 2, os.path.join(t, k))
-        s = [open(os.path.join(t, k, "SIGILLO.txt")).read().splitlines() for k in "ab"]
-        assert [x for x in s[0] if "tempi" not in x] == [x for x in s[1] if "tempi" not in x]
+        del os.environ["PREP_VERI"]
+        try: M.main("PROVVISORIO_G2_base", 0, 2, os.path.join(t, "c"))
+        finally: os.environ["PREP_VERI"] = veri
+        s = [[x for x in open(os.path.join(t, k, "SIGILLO.txt")).read().splitlines() if "tempi" not in x] for k in "abc"]
+        assert s[0] == s[1] == s[2], s
         assert sum(x.startswith("replica") for x in s[0]) == 2 and any("deviazioni.csv.gz" in x for x in s[0])
 
 

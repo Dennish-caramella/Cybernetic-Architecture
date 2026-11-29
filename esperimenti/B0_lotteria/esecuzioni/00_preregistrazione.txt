@@ -34,3 +34,13 @@ Esecuzioni B0: 9.600 (conto_esecuzioni.csv) [V]. Stima: 9.600 × 0,04 s ≈ 6,4 
 contro 72 h di budget [I]. Il conto del preparatore stima 0,03 h.
 Dimensione stimata dell'esito: ≈ 22 KB per replica gzip [V] × 9.600 ≈ 213 MB [I]: oltre i 20 MB per prova del protocollo -> serve una
 decisione del coordinatore (sigillo fuori da git con solo SIGILLO.txt versionato, oppure solo gli ammessi). Da decidere prima delle istanze vere.
+
+Aggiunta del 2026-11-29 (sera), dopo INTERFACCIA 1-bis (commit 2604c71), prima di ogni istanza vera e di ogni esito.
+- Nessuna lettura [H] cambia. Le deviazioni (a)–(g) della congiunta non toccano B0 [V, letta la sezione "Deviazioni"].
+- Contratto d'uso (INTERFACCIA §2.2): B0 non fa chiamate al simulatore; metodo.py usa solo ns.istanza (q, lotteria; `lotteria` ora sta
+  nel componente `casuali`, il dict piatto non cambia). Nessuna Corsa, nessun nome con "_", PREP_VERI non serve. Per questo il registro
+  della riesecuzione pulita non serve a B0.
+- Nuove celle (ris_senza_C, spinte nelle popolazioni di reddito): per B0 cambia_input = 0 [V, conto_esecuzioni.csv]. Totale B0
+  invariato: 9.600 esecuzioni [V]; conto_per_agente stima 0,108 h.
+- Test estesi a PROVVISORIO_piccole_q (L = 5, N = 60, Q = 20, q > 1). Tempi rimisurati sulle istanze rigenerate: 0,031–0,045 s per
+  replica (3 lanci × 3 repliche) [V]; hash per replica di PROVVISORIO_G2_base r0–2 identici a prima (q e lotteria invariati) [V].

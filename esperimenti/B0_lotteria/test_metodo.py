@@ -5,7 +5,7 @@ from scipy.stats import chisquare
 
 QUI = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, QUI)
 import metodo
-CASI = [("PROVVISORIO_G2_base", r) for r in range(3)] + [("PROVVISORIO_piccole", r) for r in range(20)]
+CASI = [("PROVVISORIO_G2_base", r) for r in range(3)] + [(c, r) for c in ("PROVVISORIO_piccole", "PROVVISORIO_piccole_q") for r in range(20)]
 
 
 def test_invarianti():  # capacità mai superata, piena se N >= Q, primi min(N,Q) della lotteria ammessi, tipo coerente, nessuna riserva

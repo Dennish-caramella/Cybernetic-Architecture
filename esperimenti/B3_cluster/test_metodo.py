@@ -3,7 +3,7 @@ import os, subprocess, sys, tempfile
 import numpy as np
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import metodo as m
-sim = m.sim
+ns = m.ns
 
 
 def a_mano(riserve, aperti_prima=False):
@@ -50,13 +50,14 @@ def proprieta(ist, v, l, t):
 
 
 def test_proprieta():
-    for cella, rr in (("PROVVISORIO_piccole", range(20)), ("PROVVISORIO_G2_base", range(3))):
+    for cella, rr in (("PROVVISORIO_piccole", range(20)), ("PROVVISORIO_piccole_q", range(20)), ("PROVVISORIO_G2_base", range(3))):
         for r in rr:
-            ist = sim.istanza(cella, r); X = sim.criteri(ist)[0]; w = m.proietta(ist["w"])
+            ist = ns.istanza(cella, r); X = ns.criteri(ist)[0]; w = m.proietta(ist["w"])
             for v, k in m.K.items():
                 rng = np.random.default_rng(np.random.SeedSequence([20261128, r, k]))
-                l, t = m.assegna(w, X, ist["q"], ist["R"], ist["cat"], ist["banda"], ist["lotteria"], rng, v == "B3-R")
-                proprieta(ist, v, l, t)
+                for ap in (False, True):
+                    l, t = m.assegna(w, X, ist["q"], ist["R"], ist["cat"], ist["banda"], ist["lotteria"], rng, v == "B3-R", ap)
+                    proprieta(ist, v, l, t)
 
 
 def test_riproducibile():

@@ -15,7 +15,6 @@ sys.path.insert(0, os.path.join(QUI, "..", "preparatore"))
 import nuclei_sim as ns  # noqa: E402
 
 LIMITE, TOL, GAP = 60.0, 1e-9, 1e-3
-CELLE_DEV = ("G2_base", "PROVVISORIO_G2_base")  # deviazioni: G2 base, repliche 0-99 (§3.6)
 VERSIONI = f"scipy {scipy.__version__}; HiGHS {_hc.HIGHS_VERSION_MAJOR}.{_hc.HIGHS_VERSION_MINOR}.{_hc.HIGHS_VERSION_PATCH}"
 
 
@@ -137,9 +136,9 @@ def main(cella, r0, r1, out):
         N = len(lot); hashes.append((r, sha_replica(lot, tipo)))
         esiti.append(pd.DataFrame(dict(cella=cella, replica=r, variante="B2", nucleo=np.arange(N), lotto=lot, tipo_posto=tipo)))
         sec = time.perf_counter() - t0; tempi.append(dict(cella=cella, replica=r, variante="B2", secondi=sec))
-        if cella in CELLE_DEV and r < 100:  # deviazione 'raddoppia' (§3.6, D12 f): unica che cambia un input di B2
+        if cella.endswith("G2_base") and r < 100:  # deviazione 'raddoppia' (§3.6, D12 f; INTERFACCIA 1-bis §2.4): unica per B2
             for i in I["dev"]:
-                t1 = time.perf_counter(); W2 = W.copy(); W2[i] = ns.segnale_deviato(cella, r, int(i)); w2 = pesi_comuni(W2, regola)
+                t1 = time.perf_counter(); W2 = W.copy(); W2[i] = ns.Corsa(cella, r, "B2", devia=(int(i), "raddoppia")).segnale_deviato(); w2 = pesi_comuni(W2, regola)
                 if np.array_equal(w2, wbar): lot2, reg2 = lot, dict(stato_lp="riuso: w̄ identico al bit")  # stesso programma, esito deterministico
                 else:
                     lot2, reg2 = risolvi(X @ w2, *arg)

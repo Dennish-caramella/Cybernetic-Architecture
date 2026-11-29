@@ -1,11 +1,11 @@
 """Test di B4 (congiunta §4.5 p.2 e p.3, più invarianti del §5.1). Uso: PREP_VERI=... PREP_ISTANZE=... PREP_REGISTRO=... python3 -I test_metodo.py
-Istanze: PROVVISORIO_piccole (20 repliche, L=5, N=30) e PROVVISORIO_G2_base r=0 (40 x 8.000). Veri finti, seme 12345."""
+Istanze: PROVVISORIO_piccole (20 repliche, L=5, N=30, q=1), PROVVISORIO_piccole_q (20 repliche, N=60, Q=20, riserve) e PROVVISORIO_G2_base r=0 (40 x 8.000). Veri finti, seme 12345."""
 import os, sys, tempfile
 import numpy as np
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import metodo as m
 ns = m.ns
-PIC, G2 = "PROVVISORIO_piccole", "PROVVISORIO_G2_base"
+PIC, PICQ, G2 = "PROVVISORIO_piccole", "PROVVISORIO_piccole_q", "PROVVISORIO_G2_base"
 
 
 class Spia(ns.Corsa):  # registra le chiamate al simulatore: ("veto", lotto, entrante, vietato) e ("ammetti", lotto, nucleo)
@@ -72,11 +72,13 @@ def riproducibile():  # §4.5 p.3: stessi file e stesso SIGILLO.txt (tranne temp
 
 if __name__ == "__main__":
     n = 0
-    for cella, rr in ((PIC, range(20)), (G2, [0])):
+    for cella, rr, ordine in ((PIC, range(20), None), (PICQ, range(20), None), (PICQ, range(20), "aperti_prima"), (G2, [0], None)):
         for r in rr:
             for var in ("B4-R", "B4-0"):
-                c = Spia(cella, r, var); lotto, tipo, _ = m.esegui(c, var)
-                lotto2, tipo2, reg = m.esegui(ns.Corsa(cella, r, var), var, registro=True)
+                c, c2 = Spia(cella, r, var), ns.Corsa(cella, r, var)
+                if ordine: c.ist["par"]["ordine"] = c2.ist["par"]["ordine"] = ordine  # ramo `aperti_prima` sulle istanze con riserve
+                lotto, tipo, _ = m.esegui(c, var)
+                lotto2, tipo2, reg = m.esegui(c2, var, registro=True)
                 assert (lotto == lotto2).all() and (tipo == tipo2).all()
                 li = ns.Corsa(cella, r, var).lista()
                 capacita_riserve(c.ist, li, lotto, tipo, var); veti_rispettati(lotto, c.log, reg); dev_stabili(li, lotto, reg)

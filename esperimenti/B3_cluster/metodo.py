@@ -8,14 +8,14 @@ from scipy.cluster.vq import kmeans2
 
 QUI = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(QUI, "..", "preparatore"))  # con -I serve il percorso; il simulatore importa da lì il proprio modulo dei veri
-import nuclei_sim as sim
+import nuclei_sim as ns  # API pubblica (INTERFACCIA 1-bis): istanza, criteri, Corsa(...).segnale_deviato()
 
 K = {"B3-R": 3, "B3-0": 8}  # §5.5: k del flusso interno
 CELLE_DEV = ("G2_base", "PROVVISORIO_G2_base")  # §3.6: deviazioni su G2 base, repliche 0–99 (la seconda solo per lo sviluppo)
 
 
 def proietta(w):
-    """Segnali sul simplesso: negativi a 0 e rinormalizzati (come il simulatore); riga nulla -> pesi uguali [H-B3-1]."""
+    """Segnali sul simplesso: negativi a 0 e rinormalizzati, riga nulla -> pesi uguali; come a4.proietta secondo nuclei_sim [H-B3-1]."""
     w = np.clip(np.asarray(w, float), 0, None); s = w.sum(1, keepdims=True)
     return np.where(s > 0, w / np.where(s > 0, s, 1), 0.2)
 
@@ -65,8 +65,8 @@ def hash_replica(lotto, tipo):
 
 def replica(cella, r):
     """Esiti, deviazioni e tempi di una replica per le due varianti."""
-    ist = sim.istanza(cella, r); p = ist["par"]
-    X = sim.criteri(ist)[0]; w = proietta(ist["w"])
+    ist = ns.istanza(cella, r); p = ist["par"]  # B3 non chiama il simulatore (contratto §2.2), salvo segnale_deviato nelle deviazioni
+    X = ns.criteri(ist)[0]; w = proietta(ist["w"])
     a = (X, ist["q"], ist["R"], ist["cat"], ist["banda"], ist["lotteria"])
     esiti, dev, tempi = [], [], []
     for v, k in K.items():
@@ -78,7 +78,7 @@ def replica(cella, r):
         if cella in CELLE_DEV and r < 100:
             t = time.perf_counter()
             for i in ist["dev"]:
-                wd = w.copy(); wd[i] = sim.segnale_deviato(cella, r, int(i))
+                wd = w.copy(); wd[i] = ns.Corsa(cella, r, v, devia=(int(i), "raddoppia")).segnale_deviato()
                 dev.append((cella, r, v, int(i), "raddoppia", int(assegna(wd, *a, rng(), **kw)[0][i])))
             tempi.append((cella, r, v + ":raddoppia", time.perf_counter() - t))
     return esiti, dev, tempi

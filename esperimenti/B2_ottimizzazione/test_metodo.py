@@ -52,6 +52,15 @@ def flusso(lot, l, R, cat, banda):
     return maximum_flow(csr_matrix((w.astype(np.int32), (a, b)), shape=(n + 8, n + 8)), S, T).flow_value
 
 
+def ungherese(U, R, cat, banda):
+    """Controllo indipendente: assegnazione ungherese nucleo -> posto; un posto riservato vale U + M se occupato da chi ne ha diritto.
+    Valore − M × (posti riservati) = Σ U − M × (riservati non coperti), cioè l'obiettivo "un nucleo, un posto" (capacità piena se N ≥ Q)."""
+    M = 10 * U.max(); lot_p = np.repeat(np.repeat(np.arange(R.shape[0]), 7), R.ravel()); voce = np.tile(np.arange(7), R.shape[0]).repeat(R.ravel())
+    dir_ = np.where(voce[None, :] < 5, cat[:, None] == voce[None, :], (voce[None, :] == 5) & (banda[:, None] == 1))
+    V = U[:, lot_p] + M * dir_; a, b = linear_sum_assignment(V, maximize=True)
+    return V[a, b].sum() - M * R[:, :6].sum()
+
+
 def controlla(t, lot, tipo, q, R, cat, banda):
     """§4.5 p.2: capacità mai superata (piena se N ≥ Q); tipo coerente: riserva di categoria solo ai membri, riserva C solo alla banda C,
     posti etichettati entro R; nessun nucleo su due lotti (un solo lotto per riga, per costruzione)."""
@@ -109,14 +118,15 @@ class TestOttimo(unittest.TestCase):
         self.assertAlmostEqual(valore(U, lot, R, cat, banda), forza_bruta(U, q, R, cat, banda), places=9)
 
     def test_piccole_assegnazione(self):
-        """PROVVISORIO_piccole (20): controllo indipendente con linear_sum_assignment sui posti (qui R ha solo posti aperti)."""
-        for r in range(20):
-            I = ns.istanza("PROVVISORIO_piccole", r); X, _, _ = ns.criteri(I); U = X @ B2.pesi_comuni(B2.proietta(I["w"]), I["par"]["pesi"])
-            lot, reg = B2.risolvi(U, I["q"], I["R"], I["cat"], I["banda"]); self.assertTrue(reg["rilassamento_intero"])
-            if I["R"][:, :6].sum() == 0:
-                cols = np.repeat(np.arange(len(I["q"])), I["q"]); a, b = linear_sum_assignment(U[:, cols], maximize=True)
-                self.assertAlmostEqual(U[lot >= 0, lot[lot >= 0]].sum(), U[a, cols[b]].sum(), places=9)
-            controlla(self, lot, B2.tipi(lot, I["R"], I["cat"], I["banda"], I["lotteria"]), I["q"], I["R"], I["cat"], I["banda"])
+        """PROVVISORIO_piccole (q = 1) e PROVVISORIO_piccole_q (q > 1, riserve non nulle), 20 + 20: ottimo = assegnazione ungherese sui posti."""
+        for cella in ("PROVVISORIO_piccole", "PROVVISORIO_piccole_q"):
+            for r in range(20):
+                I = ns.istanza(cella, r); X, _, _ = ns.criteri(I); U = X @ B2.pesi_comuni(B2.proietta(I["w"]), I["par"]["pesi"])
+                lot, reg = B2.risolvi(U, I["q"], I["R"], I["cat"], I["banda"]); self.assertTrue(reg["rilassamento_intero"])
+                self.assertAlmostEqual(reg["obiettivo"], ungherese(U, I["R"], I["cat"], I["banda"]), places=6, msg=(cella, r))
+                self.assertAlmostEqual(valore(U, lot, I["R"], I["cat"], I["banda"]), reg["obiettivo"], places=6, msg=(cella, r))
+                tipo = B2.tipi(lot, I["R"], I["cat"], I["banda"], I["lotteria"]); controlla(self, lot, tipo, I["q"], I["R"], I["cat"], I["banda"])
+                self.assertEqual(((tipo == 0) | (tipo == 1)).sum(), sum(flusso(lot, l, I["R"], I["cat"], I["banda"]) for l in range(len(I["q"]))))
 
 
 class TestGrande(unittest.TestCase):
@@ -128,6 +138,7 @@ class TestGrande(unittest.TestCase):
         self.assertTrue((lot == lot2).all())
         tipo = B2.tipi(lot, I["R"], I["cat"], I["banda"], I["lotteria"])
         controlla(self, lot, tipo, I["q"], I["R"], I["cat"], I["banda"])
+        self.assertAlmostEqual(reg["obiettivo"], ungherese(U, I["R"], I["cat"], I["banda"]), places=6)
         # nessun posto riservato coperto due volte: posti etichettati come riserva = flusso massimo per lotto = riservati − scarti del programma
         cop = sum(flusso(lot, l, I["R"], I["cat"], I["banda"]) for l in range(len(I["q"])))
         scarti = (U[lot >= 0, lot[lot >= 0]].sum() - reg["obiettivo"]) / reg["M"]
@@ -144,7 +155,7 @@ class TestDeterminismo(unittest.TestCase):  # §4.5 p.3: due processi, stessi ha
         base = tempfile.mkdtemp(); righe = []
         for k in (1, 2):
             out = os.path.join(base, f"b2_det{k}")
-            subprocess.run([sys.executable, "-I", os.path.join(QUI, "metodo.py"), "PROVVISORIO_piccole", "0", "20", out], check=True,
+            subprocess.run([sys.executable, "-I", os.path.join(QUI, "metodo.py"), "PROVVISORIO_piccole_q", "0", "20", out], check=True,
                            env=os.environ, capture_output=True)
             righe.append([x for x in open(os.path.join(out, "SIGILLO.txt")) if not x.rstrip().endswith(("tempi.csv", "b2_registro.csv"))])
         self.assertEqual(righe[0], righe[1])

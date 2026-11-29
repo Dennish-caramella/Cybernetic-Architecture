@@ -2,7 +2,9 @@
 §5.2 p.4 sigillo, Deviazioni 29/11: .csv.gz invece di .parquet; INTERFACCIA.md §1-§3, §6).
 
 Uso: python3 -I metodo.py <cella> <r0> <r1> <cartella_uscita>   (repliche r0 <= r < r1)
-Env: PREP_ISTANZE (istanze), PREP_VERI (letto solo dal simulatore), PREP_SIM (cartella di nuclei_sim.py; default ../preparatore).
+Env: PREP_ISTANZE (istanze), PREP_VERI e PREP_REGISTRO (usati solo dal simulatore, INTERFACCIA 1-bis §2.5),
+PREP_SIM (cartella di nuclei_sim.py; default ../preparatore). Simulatore: solo ns.Corsa(cella, r, "B5", devia), .ist e .lista() una volta
+(contratto d'uso di B5, INTERFACCIA §2.2); nessun nome con "_" di nuclei_sim.
 B5 non usa casualità interna: la lotteria è pubblica (flusso [2]) e le liste vengono dal simulatore. Il flusso riservato
 SeedSequence([20261128, r, 5]) (§5.5) non viene quindi mai consumato [H, 00_preregistrazione.txt H-B5-6]."""
 import gzip, hashlib, os, sys, time
@@ -10,10 +12,9 @@ import numpy as np, pandas as pd
 
 QUI = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.environ.get("PREP_SIM", os.path.join(QUI, "..", "preparatore")))
-import nuclei_sim as sim  # solo l'interfaccia pubblica: istanza, lista
+import nuclei_sim as ns  # interfaccia pubblica 1-bis: Corsa(...).lista()
 
-DEV_CELLE = ("G2_base", "PROVVISORIO_G2_base")  # deviazioni §3.6 su G2 base, repliche 0-99 (la seconda è l'esempio di sviluppo)
-DEV = ("tronca3", "scambia12")  # le sole applicabili a B5 (INTERFACCIA §2; conto_esecuzioni.csv)
+DEV = ("tronca3", "scambia12")  # le sole deviazioni di B5 (§3.6; INTERFACCIA §2.4): celle *G2_base, r < 100, nuclei ist['dev']
 
 
 def scegli(cand, q, R, cat, banda, lot, aperti_prima=False):
@@ -59,15 +60,15 @@ def main(cella, r0, r1, out):
     os.makedirs(out, exist_ok=True)
     esiti, devs, tempi, hr = [], [], [], []
     for r in range(r0, r1):
-        t0 = time.perf_counter(); ist = sim.istanza(cella, r)
+        t0 = time.perf_counter(); c = ns.Corsa(cella, r, "B5"); ist = c.ist
         arg = (ist["q"], ist["R"], ist["cat"], ist["banda"], ist["lotteria"], ist["par"]["ordine"] == "aperti_prima")
-        lotto, tipo = da(sim.lista(cella, r), *arg); t1 = time.perf_counter()
+        lotto, tipo = da(c.lista(), *arg); t1 = time.perf_counter()
         N = len(lotto)
         esiti.append(pd.DataFrame(dict(cella=cella, replica=r, variante="B5", nucleo=np.arange(N), lotto=lotto, tipo_posto=tipo)))
         tempi.append((cella, r, "B5", round(t1 - t0, 4))); hr.append(f"replica {cella} B5 {r} {h_replica(lotto, tipo)}")
-        if cella in DEV_CELLE and r < 100:
+        if cella.endswith("G2_base") and r < 100:  # stessa condizione del simulatore (G2_base; PROVVISORIO_G2_base in sviluppo)
             for i in map(int, ist["dev"]):
-                for d in DEV: devs.append((cella, r, "B5", i, d, int(da(sim.lista(cella, r, devia=(i, d)), *arg)[0][i])))
+                for d in DEV: devs.append((cella, r, "B5", i, d, int(da(ns.Corsa(cella, r, "B5", (i, d)).lista(), *arg)[0][i])))
             tempi.append((cella, r, "B5/deviazioni", round(time.perf_counter() - t1, 4)))
     files = {"esito_sigillato.csv.gz": pd.concat(esiti, ignore_index=True)}
     if devs: files["deviazioni.csv.gz"] = pd.DataFrame(devs, columns=["cella", "replica", "variante", "nucleo", "deviazione", "lotto"])

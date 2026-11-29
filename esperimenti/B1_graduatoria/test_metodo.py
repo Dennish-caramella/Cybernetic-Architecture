@@ -1,13 +1,15 @@
 """Test di B1 (congiunta §4.5 p.2, p.3; §5.1 B1). Uso: PREP_ISTANZE=... PREP_VERI=... python3 -I test_metodo.py
-Istanze: PROVVISORIO_piccole (20 repliche, L=5, N=30) e PROVVISORIO_G2_base (3 repliche, 40 x 8.000)."""
+Istanze: PROVVISORIO_piccole (20 repliche, L=5, N=30, q=1), PROVVISORIO_piccole_q (20, L=5, N=60, Q=20), PROVVISORIO_G2_base (3, 40 x 8.000).
+Il registro del simulatore va in PREP_REGISTRO (default: cartella temporanea)."""
 import os, sys, tempfile
 import numpy as np
 import pandas as pd
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+os.environ.setdefault("PREP_REGISTRO", tempfile.mkdtemp())
 import metodo as m
 sim = m.sim
-CASI = [("PROVVISORIO_piccole", r) for r in range(20)] + [("PROVVISORIO_G2_base", r) for r in range(3)]
+CASI = [(c, r) for c in ("PROVVISORIO_piccole", "PROVVISORIO_piccole_q") for r in range(20)] + [("PROVVISORIO_G2_base", r) for r in range(3)]
 
 
 def test_punteggio():
@@ -20,8 +22,8 @@ def test_punteggio():
 
 
 def controlla(cella, r):
-    ist = sim.istanza(cella, r); q = ist["q"]; L = len(q)
-    liste = sim.lista(cella, r); o = m.ordine(ist); lotto = m.assegna(liste, q, o)
+    c = sim.Corsa(cella, r, "B1"); ist = c.ist; q = ist["q"]; L = len(q)
+    liste = c.lista(); o = m.ordine(ist); lotto = m.assegna(liste, q, o)
     N = len(lotto); p = m.punteggio(ist); rif = sorted(range(N), key=lambda i: (-p[i], ist["lotteria"][i]))  # ordine di riferimento, scritto a parte
     rango = np.empty(N, int); rango[rif] = np.arange(N)
     # p.2 capacità mai superata (e un solo lotto per nucleo per costruzione dell'array)
@@ -42,9 +44,14 @@ def controlla(cella, r):
     assert (e["lotto"].to_numpy() == lotto).all() and ((e["tipo_posto"] == 2) == (e["lotto"] >= 0)).all() and ((e["tipo_posto"] == -1) == (e["lotto"] == -1)).all()
     # p.3 determinismo
     e2, dv2, _ = m.replica(cella, r); assert e.equals(e2) and dv.equals(dv2)
+    # rigioco senza PREP_VERI (riesecuzione pulita, §5.2 p.6 a; INTERFACCIA §2.5): stesso esito dal solo registro
+    veri = os.environ.pop("PREP_VERI")
+    try: e3, dv3, _ = m.replica(cella, r)
+    finally: os.environ["PREP_VERI"] = veri
+    assert e.equals(e3) and dv.equals(dv3)
     # deviazioni: il lotto registrato è quello della riesecuzione con la sola lista di i cambiata
     for _, x in dv.iterrows():
-        ld = sim.lista(cella, r, devia=(x.nucleo, x.deviazione))
+        ld = sim.Corsa(cella, r, "B1", (x.nucleo, x.deviazione)).lista()
         assert (np.delete(ld, x.nucleo, 0) == np.delete(liste, x.nucleo, 0)).all()
         assert m.assegna(ld, q, o)[x.nucleo] == x.lotto
     return len(dv)
