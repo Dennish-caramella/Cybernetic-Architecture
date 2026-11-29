@@ -88,8 +88,9 @@ Con β = 20 su G1 Δ = 0 esatto: i 5 lotti proposti sono i veri primi 5, tutti a
 
 ## 5. Esito rispetto alla soglia
 **Passa**: tutti i 19 test superano le soglie pre-registrate [V].
-- **Coerenza** al 100%; la qualità segue quella del segnale: G1 1,00 > S01 0,97 > S03 0,87 > G2 0,46.
+- **Coerenza** al 100%; contro il caso la qualità segue quella del segnale: G1 1,00 > S01 0,97 > S03 0,87 > G2 0,46. **Correzione dopo la revisione (G1):** il riferimento è troppo facile. Contro un controllo non personale (stessa proposta per tutti, pesi medi) A4 perde su G2 (−0,071) e su S03 (−0,052). Questi test **non mostrano** che la personalizzazione aggiunga valore; lo misura il braccio descrittivo B6-U del confronto (decisione di Dennis del 29/11).
 - **Stabilità**: certificato senza eccezioni.
+- C3, C4, C5, S1 e S3 sono veri per costruzione: sono controlli del codice, non prove di qualità; la soglia di F2 è molto larga (revisione M6).
 - **Comprensibilità**: solo proxy; spiegazione fedele per costruzione, 2–3 criteri bastano per l'80% del vantaggio nella maggior parte dei casi. Con persone non misurata [L, F2].
 
 ## 6. Limiti
@@ -98,10 +99,12 @@ Con β = 20 su G1 Δ = 0 esatto: i 5 lotti proposti sono i veri primi 5, tutti a
 - **α̂ = λ̂ = 1 senza segnale** [H, L]: su G1 e G3 reali è una mis-specificazione.
 - **Test su G1 tautologici.** Su G2 i polarizzati stanno sotto il casuale (g = −0,12): A4 lineare non rappresenta un punto ideale.
 - **Feedback**: migliora poco con segnali già buoni (S01), peggiora appena su G1 (+0,00003; +0,0056 con β = 1); con S01 e β = 1 Δ = +0,0007: con risposte molto rumorose il feedback può peggiorare le proposte [I]. Non è un test, ma conta per H-K1c.
-- **Recupero lento**: dopo 20 giri ‖w − W3‖₁ resta 0,60 partendo da S03; da S01 resta un errore residuo di circa 0,32 dovuto alla proiezione sul simplesso.
-- **Proposte fragili**: circa il 35% dei nuclei ha gap < 0,01; la spiegazione lo rende visibile e va mostrato.
+- **Recupero lento**: dopo 20 giri ‖w − W3‖₁ resta 0,60 partendo da S03; da S01 resta un errore residuo di circa 0,32; la causa (proiezione sul simplesso) è un'ipotesi [H] non dimostrata (revisione M5).
+- **Proposte vicine al bordo**: circa il 35% dei nuclei ha un gap < 0,01 fra il K-esimo e il (K+1)-esimo lotto. Il certificato è prudente: con una perturbazione dei pesi di 0,01 l'insieme proposto resta in media uguale al 96% (Jaccard 0,96). Non vuol dire che un terzo delle proposte sia instabile; vuol dire che per molti nuclei il quinto e il sesto lotto si equivalgono, e la spiegazione deve dirlo (revisioni: governance D3, metodologica).
 - **Fedeltà al modello, non alla preferenza vera**: una spiegazione fedele di un modello sbagliato può persuadere (CONFRONTO §3, rischio 1); l'influenza si misura in B6 con H-K4a e il placebo.
-- **Riproducibilità bit a bit** fra due esecuzioni complete separate non verificata.
+- **Riproducibilità**: I1 è stato fatto nello stesso processo, non con due esecuzioni come pre-registrato (deviazione non dichiarata in origine, revisione D4). La revisione ha poi verificato due esecuzioni separate identiche bit a bit; il punto è chiuso.
+- **IC condizionati a un insieme di lotti** (revisione D6): larghi circa 0,001, mentre fra insiemi di lotti g(S03) va da 0,78 a 0,87. Gli IC non misurano l'incertezza su A4.
+- **C2** fatto su tutti i lotti, non su uno estratto dal flusso [2] come pre-registrato (revisione M4).
 - **Esiti visti in anticipo** nel debug su 3.000 nuclei (soglie già congelate).
 - **Interruzione** dell'agente per limite d'uso tra circa 20:40Z e 23:32Z, dopo la fine dell'esecuzione completa; non rilanciata (registro, riga 5).
 
@@ -119,10 +122,10 @@ Due revisioni (altre istanze dello stesso sistema, non verifiche umane).
 - Bloccano F2: D4 informare il nucleo dei pari merito; D7 il simulatore non vede la spiegazione, quindi la persuasione vale zero per costruzione. Altri: D5 polarizzati e rifiuti senza aggiornamento; D6 nessuna analisi per categoria o ISEE; D8 feedback come profilazione (GDPR art. 4.4 [S]); D9 pesi usati anche per il voto sulle regole.
 - H-K4a e placebo non bastano a misurare la persuasione: per F2 quattro bracci (nessuna raccomandazione; senza spiegazione; con spiegazione; placebo con spiegazione), DPIA, comitato etico, ratifica dei pesi. AI Act art. 6.3: le misure di influenza diventerebbero anche prove giuridiche [I, L]. Fonti normative [S]: EUR-Lex bloccato, non aggirato.
 
-**Stato: regola di arresto prima di B6; decisioni a Dennis** (vedi `tesi/DECISIONI.md`).
+**Stato:** regola di arresto prima di B6, **sciolta da Dennis il 29/11** (`tesi/DECISIONI.md`): (1) braccio descrittivo B6-U; (2) α̂ = λ̂ = 1 ratificati, varianti α = λ ∈ {0; 0,5; 2}; (3) parità contate, lotteria a seme pubblico se > 1%; (4) cinque scelte ratificate; correzione D3 applicata (`aggiorna` proietta i segnali; controllo M2 su NaN/inf), esiti invariati salvo arrotondamenti < 1e-12 (registro, 29/11).
 
 ## 8. Cosa passa alla prova successiva
-- **Per B6**: `a4.py` con `proponi`, `teach_back`, `aggiorna`, `criteri01`, `proietta`, con i cinque dettagli vincolanti del §1.
+- **Per B6**: `a4.py` (SHA-256 dopo la correzione nel registro) con `proponi`, `teach_back`, `aggiorna`, `criteri01`, `proietta`, con i cinque dettagli vincolanti del §1, ratificati da Dennis; parità contate secondo la decisione del 29/11; braccio B6-U e varianti α, λ.
 - **Ingressi che B6 deve calcolare**: x̃ dei criteri 2–4 (A1), tempi t̄ (A2, con le regole per studenti e ancore fuori Milano), costi c (A3).
 - **Da tenere presente in B6 e nel confronto**: G2 con i polarizzati; proposte fragili; feedback che può peggiorare con β basso; assenza di α e λ nei segnali.
 - **F2**: comprensibilità e teach-back con persone; eventuale aggiornamento bayesiano, esplorativo.
