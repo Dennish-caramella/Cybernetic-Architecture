@@ -1,0 +1,90 @@
+DEVIAZIONE 01 di A1 — secondo tempo (criteri 0 e 3 da A2). PROVVISORIA, condizionata alla decisione di Dennis sulle consegne di A2.
+Scritta il 2026-11-29 (sera) da analista-decisionale-mcda (istanza Claude), PRIMA di modificare run.py e PRIMA di ogni calcolo del
+secondo tempo. Dopo il primo tempo (registro, punti 1-6) non è stato calcolato nulla.
+VALIDITÀ: vale solo se è committata prima della prima esecuzione del secondo tempo, prova a vuoto compresa. Il commit va a registro.
+Vincolo: esecuzioni/00_preregistrazione.txt (commit 61f2503, SHA-256 68e47177…a459). Questo documento NON cambia nessuna scelta
+della pre-registrazione: aggiunge varianti e controlli che la pre-registrazione non prevede e che ora servono.
+Marche: [V] verificato in sessione; [S] secondaria; [I] inferenza; [H] ipotesi o parametro scelto; [L] lacuna.
+
+CHE COSA HO VISTO PRIMA DI SCRIVERE (la deviazione non è cieca su questi punti)
+ - Tutti gli esiti del primo tempo di A1 (REPORT.md, tabelle/).
+ - REPORT.md e README.md di A2 (esecuzioni 4-5): NON PASSA (I1 0,740%; A-V1 14,9 p.p.); i quattro lotti del bacino con accesso a una
+   fermata servita oltre 1.200 s; mediane di t̄ per categoria (T4); Spearman 0,994 fra la cura del criterio 0 e t_mmg; S8 per gli
+   anziani soli (Spearman 0,498 sui lotti); tempo medio a piedi sui 345 lotti (mediana 7,7, massimo 65,9 min).
+ - Di tabelle/criterio3_servizi_piedi.csv e lotti_ordine.csv solo intestazione e prime due righe; di accesso_fermate.csv
+   intestazione e due righe; di esito.json gli hash e le chiavi su cura/S8. Non ho aperto tbar_*.npy, né alcun file AV2_*,
+   né esperimenti/prereg_pilota/.
+ Per questo le regole sotto sono generali: nessun lotto è nominato per id; ogni regola vale per tutti i lotti e tutte le categorie.
+
+0. STATO E COSA NON CAMBIA
+ - Stato PROVVISORIO (autorizzazione del coordinatore, 29/11): le consegne di A2 sono "non accettate" finché Dennis non decide
+   (A2 REPORT §5). La pre-registrazione §7 prevede l'arresto se manca il criterio 0 o 3: l'ingrediente esiste ma non è accettato.
+   Quindi: si esegue, ma l'esito di A1 non può essere "PASSA"; al massimo "test superati, PASSA CONDIZIONATO all'accettazione di A2".
+   Ogni file di uscita del secondo tempo porta in testa (o nel nome della colonna/chiave "stato") la dicitura PROVVISORIO.
+   Nessuna consegna al preparatore finché A2 non è accettata.
+ - Invariati: bacino (345), formula del percentile (prereg §3), criteri 1, 2, 4, forma dei pesi (Dirichlet G1: (2,1,1,1,1) per
+   famiglie con figli minorenni e anziani soli, (1,1,1,1,1) per le altre), SMAA a livello di nucleo, M = 100.000, k = 10,
+   M_CONF = 20.000, SEME_A1 = 2121, varianti del §5 (F1-F6, N1, D1, P1, T1, costo, V-media), misure di stabilità, etichette e soglie,
+   Sobol' (N = 2^14, 1.000 bootstrap), test I1-I10, R1-R3, K1-K2.
+
+1. INGRESSI DA A2 E LORO VERIFICA (estende I1)
+ Prima di ogni calcolo run.py verifica e si ferma se un controllo fallisce:
+ - SHA-256 dei file: criterio3_servizi_piedi.csv 29c96ba0…7970, lotti_ordine.csv 122d8381…5c66, accesso_fermate.csv 1ef0dd52…1ce0
+   (valori in A2 tabelle/esito.json [V]);
+ - SHA-256 dei byte degli array tbar_base.npy 89f55879…75fb e tbar_S8_residenza.npy 33ad6a86…04ef (esito.json); forma (343.108, 433);
+   valori finiti;
+ - le colonne 0…344 di lotti_ordine.csv sono esattamente i 345 lotti del bacino di A1; ogni lotto usato da una variante (anche E00170,
+   riuso a capacità 0, GFU) ha una colonna e una riga in criterio3_servizi_piedi.csv;
+ - nuclei_ordine.csv.gz ha 343.108 righe e la colonna categoria coincide riga per riga con richiedenti_base.csv.gz.
+
+2. CRITERIO 3 (C1) — nessuna scelta nuova
+ Valore grezzo = t_medio (prereg §3: rango percentile invertito). Si consegnano entrambe le versioni (DA-2): fissa sui 345 e
+ ricalcolata sul bacino di ogni variante di filtro, in percentile_per_bacino.csv come criterio "3". Il controllo x3_percentile di A2
+ si confronta con il nostro (scarto massimo riportato; differenze solo di arrotondamento attese [I]).
+
+3. CRITERIO 0 (SMAA) — nessuna scelta nuova
+ x̃_0 = 1 − min(1, t̄_i(ℓ)/90), t̄ da tbar_base.npy (righe = richiedenti, colonne per id via lotti_ordine.csv). Studenti: A2 ha già
+ la sola ancora università (T4). Coppie non raggiungibili a 150 min: regola di A2, non toccata (le S10 di A2 hanno Spearman 1,000).
+ V-media: x̃_0 di categoria = media su i della categoria di x̃_0,iℓ (media dei criteri normalizzati, non di t̄) [H, la prereg dice
+ "criteri 0 e 1 come media di categoria"].
+
+4. SOVRAPPOSIZIONE FRA CURA (CRITERIO 0) E t_mmg (CRITERIO 3) — NUOVO (DECISIONI 29/11 punto 8: "A1 deve dichiararlo")
+ La pre-registrazione non la prevede. Regole:
+ (a) si dichiara e si misura: Spearman di A2 (0,994, [V in esito.json]); quota di nuclei "solo cura" per categoria (nuclei_ordine);
+ (b) variante C3m "criterio 3 senza medico": valore grezzo = media di t_nido, t_infanzia, t_primaria, t_sec1; percentile invertito sui
+     345 come il criterio 3; tutto il resto come l'analisi principale; tutte le categorie [H];
+ (c) variante S8 (al punto 5), che toglie la sovrapposizione dal lato del criterio 0.
+ Nessuna delle due diventa principale: l'analisi principale resta quella pre-registrata, con la sovrapposizione dichiarata.
+
+5. VARIANTE S8 "medico vicino alla residenza" — NUOVA, obbligatoria (DECISIONI 29/11 punto 8)
+ Criterio 0 da tbar_S8_residenza.npy invece di tbar_base.npy; tutto il resto come l'analisi principale; tutte le categorie.
+
+6. FILTRO F7 "lotti mal serviti" — NUOVO (sensibilità ai filtri iniziali; i lotti di I1 di A2)
+ Regola generale: si tolgono dal bacino i lotti con oltre_1200s = True in accesso_fermate.csv (accesso a piedi alla fermata servita
+ più vicina oltre il limite H5 di A2, 1.200 s). Percentile ricalcolato sul bacino della variante, come F1-F6. Si riporta anche
+ a^(10) e b^1 di questi lotti nell'analisi principale. F7 entra in stabilita.csv e in percentile_per_bacino.csv; NON entra nelle
+ etichette pre-registrate ("robusto", "robusta ai filtri"), che restano su F1-F6 e N1; si riporta a parte se le cambierebbe.
+
+7. VARIANTE V0 "senza criterio 0" — NUOVA, descrittiva
+ SMAA su {1, 2, 3, 4} con pesi Dirichlet(1,1,1,1) per tutte le categorie (marginale esatta della forma G1 dopo aver tolto il
+ criterio 0, per l'aggregazione della Dirichlet [I]). Serve se Dennis accetta il criterio 3 ma non il criterio 0. Stabilità come
+ le altre varianti.
+
+8. CAMBI DI CODICE CHE NON CAMBIANO SCELTE
+ - Il filtro di dominanza del primo tempo (registro 4c) vale solo se x̃_1 dipende dalla sola classe; con x̃_0 per nucleo si toglie e si
+   ordinano tutti i lotti (esatto: stessa distribuzione, solo più lento). Fattore di confidenza come prima (pari merito esatti).
+ - Flussi del seme: SeedSequence(2121).spawn su (variante, categoria) nell'ordine della nuova tabella delle varianti (le nuove
+   varianti in coda). Sobol': fattori G_0…G_4 ~ Gamma(α_cj, 1) e nucleo (prereg §5).
+ - Le uscite del primo tempo che il secondo sovrascrive si spostano in tabelle/primo_tempo/ e fig/primo_tempo/ (non si cancellano).
+ - Test: I6 esteso al criterio 3 (Spearman −1 con t_medio, sul bacino e per variante); I10 esteso a x̃_0 ∈ [0,1] e a x3_servizi senza
+   mancanti; R1 su criteri_2_4.csv con x3_servizi; R3 sull'analisi principale completa.
+
+9. PREVISIONI (scritte prima di ogni calcolo; non sono soglie, non decidono nulla)
+ P1 Con il criterio 0 le categorie si separano: la differenza massima di a^(10) fra le sei categorie supera 0,116 (primo tempo).
+ P2 S8: lo Spearman di a^(10) più basso è quello degli anziani soli; le altre categorie hanno Spearman ≥ 0,9.
+ P3 C3m: lo Spearman più basso è quello degli anziani soli.
+ P4 F7: i lotti tolti hanno a^(10) < 0,1 in tutte le categorie nell'analisi principale; Spearman di F7 ≥ 0,98 in tutte le categorie.
+ P5 V0: differenza massima di a^(10) fra le sei categorie ≤ 0,15 (quasi degenere, come il primo tempo).
+ P6 Sobol': S_T del nucleo supera 0,011 (massimo del primo tempo) in almeno una categoria.
+ P7 Nessun lotto "robusto" in nessuna categoria (come nel primo tempo), con probabilità alta ma non certa [I].
+ Tempo previsto: 2-4 volte il primo tempo (ordinamento completo e criterio 0 per nucleo), cioè 10-20 min per corsa, un processo.
