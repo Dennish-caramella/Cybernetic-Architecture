@@ -1,0 +1,36 @@
+B0, lotteria — letture [H] dei punti che la congiunta §5.1 non fissa al livello del codice, e previsione dei tempi
+Scritto il 2026-11-29 nella fase di sviluppo, prima di ogni istanza vera e di ogni esito; da committare a cura del coordinatore.
+Fonti lette: esperimenti/prereg/00_preregistrazione_congiunta.md (§3.6, §4.5, §5.1–§5.7, Deviazioni), esperimenti/preparatore/INTERFACCIA.md,
+nuclei_sim.py (solo interfaccia), istanza_esempio/ (LEGGIMI), conto_esecuzioni.csv, conto_per_agente.csv. Non letti: tesi/CONFRONTO (T7) e note 02/07 [L].
+
+Regola (§5.1, testo [V]): "In ordine di lotteria, ogni nucleo riceve un lotto con posti liberi estratto in modo uniforme (flusso interno
+del metodo), finché c'è capacità. Nessuna riserva." Casualità interna: SeedSequence([20261128, r, 0]) (§5.5, k = 0 = B0) [V].
+
+H-B0-1  Uniforme sui LOTTI con almeno un posto libero, non sui posti (lettura letterale di "un lotto con posti liberi estratto in modo
+        uniforme"). Conseguenza [I]: i lotti piccoli si riempiono prima; i nuclei con lotteria peggiore finiscono più spesso nei lotti grandi.
+        L'alternativa (uniforme sui posti = permutazione casuale dei posti) non è quella scritta; non la uso.
+H-B0-2  Estrazione esatta: rng = default_rng(SeedSequence([20261128, r, 0])); per ogni nucleo ammesso, in ordine di lotteria,
+        una chiamata rng.integers(n) con n = numero di lotti con posti liberi; l'indice sceglie tra quei lotti in ordine crescente di
+        posizione. Nessun'altra estrazione. Il flusso non dipende dalla cella [I: celle con stessi q e lotteria danno lo stesso esito].
+H-B0-3  Ordine di lotteria = argsort del campo pubblico `lotteria` (0 = priorità più alta), stabile; nelle istanze d'esempio è una
+        permutazione di 0…N−1 [V], quindi non ci sono parità.
+H-B0-4  Concorrono tutti gli N nuclei dell'istanza (non solo T*), studenti compresi; nessuno rifiuta il lotto assegnato (B0 non usa
+        preferenze: §5.3 "B0 (non serve)" [V]); budget e costo non entrano.
+H-B0-5  Arresto: quando la capacità totale Q è piena o i nuclei sono finiti; ammessi esattamente i primi min(N, Q) della lotteria.
+H-B0-6  Nessuna riserva: tipo_posto = 2 (aperto) per ogni ammesso, −1 per gli esclusi; R non è letto. Il test §4.5 p.2 sulle riserve è
+        quindi vuoto per B0 (resta il test sulla capacità).
+H-B0-7  Deviazioni (§3.6, D12 f): B0 non usa input che le deviazioni cambiano -> tutte "non applicabile", G_i = 0
+        (conto_esecuzioni.csv: righe B0 deviazione con cambia_input = 0 [V]). Non scrivo deviazioni.csv.gz.
+H-B0-8  Componenti usati per la regola degli hash del §5.4: lotti_cap (q) e nuclei (lotteria). Nessuna chiamata a lista/risposte/veti;
+        PREP_VERI non serve (i test girano senza).
+H-B0-9  Sigillo: file .csv.gz (deviazione 29/11), una riga per nucleo, variante "B0". metodo.py scrive in coda e salta le repliche già
+        presenti in SIGILLO.txt; le righe "<sha256>  <file>" si aggiungono alla chiusura con sha256sum. tempi.csv: secondi da lettura
+        dell'istanza a esito calcolato, scrittura esclusa.
+H-B0-10 Comando: python3 -I metodo.py <cella> <r0> <r1> <cartella>, repliche r0…r1−1 (r1 escluso).
+
+Previsione dei tempi (§5.4, utilità non usate da B0): 3 repliche PROVVISORIO_G2_base (40 × 8.000, Q = 837/826/820 [V]), 3 lanci,
+un processo: 0,030–0,043 s per replica, mediana ≈ 0,038 s [V, misura 29/11]; processo intero con avvio e scrittura ≈ 0,6 s per 3 repliche.
+Esecuzioni B0: 9.600 (conto_esecuzioni.csv) [V]. Stima: 9.600 × 0,04 s ≈ 6,4 min; anche a 0,2 s/replica (scrittura compresa) ≈ 0,5 h,
+contro 72 h di budget [I]. Il conto del preparatore stima 0,03 h.
+Dimensione stimata dell'esito: ≈ 22 KB per replica gzip [V] × 9.600 ≈ 213 MB [I]: oltre i 20 MB per prova del protocollo -> serve una
+decisione del coordinatore (sigillo fuori da git con solo SIGILLO.txt versionato, oppure solo gli ammessi). Da decidere prima delle istanze vere.
