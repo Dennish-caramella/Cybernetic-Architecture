@@ -66,3 +66,25 @@ PREVISIONE DEI TEMPI (§5.4) [V misura, I estrapolazione]
   margine circa 3×. Con la formulazione proposta (circa 9,2 s per replica) circa 37 h: ancora sotto le 72 h.
   Il pilota (§9.1) dava 2,7 s su altro hardware e con un'altra implementazione: la stima del preparatore (10,95 h) va aggiornata.
   Limite: 3 repliche, utilità e ingressi PROVVISORI; con le istanze vere l'interezza del rilassamento non è garantita (DD-8, §10).
+
+MODIFICA DEL 2026-11-29 (decisione del coordinatore, non di Dennis; prima di ogni istanza vera e senza aver visto esiti veri)
+  Motivo (del coordinatore): la lettura letterale indebolisce la riserva C solo in B2 e sbilancerebbe il confronto sulle riserve e su
+  H-D; nel dubbio si sceglie la lettura che non svantaggia il concorrente della tesi.
+M-1 (sostituisce H-B2-6, chiude il PUNTO APERTO) "Un nucleo, un posto". D = nuclei con cat < 5 e banda == 1. Per i ∈ D e per ogni lotto:
+    variabili continue a_il, b_il ∈ [0, 1] con a_il + b_il ≤ x_il; nel vincolo della categoria di i conta a_il, in quello della
+    riserva C conta b_il; per gli altri nuclei conta x_il, come prima. Obiettivo, capacità, M, passi DD-8 (a) e 60 s invariati;
+    nel programma intero sono interi solo gli x. Con x intero la copertura migliore è un flusso massimo, quindi intera [I].
+M-2 (sostituisce H-B2-5) tipo_posto: in ogni lotto, posti di categoria prima ai membri fuori dalla banda C, poi ai doppi (ciascun gruppo
+    in ordine di lotteria); poi riserva C alla banda C non ancora etichettata, in ordine di lotteria; poi aperti. Così i posti
+    etichettati come riserva sono il massimo possibile e coincidono con quelli coperti dal programma [V: test con flusso massimo
+    indipendente su G2 r0 e con enumerazione su 60 istanze piccole]. Differenza dalla funzione di scelta del §5.1: lì un doppio con
+    lotteria migliore prende il posto di categoria anche se poi la riserva C resta vuota; qui l'etichetta segue la copertura del
+    programma [H].
+Effetto [V, istanza di esempio, veri finti]: nelle 3 repliche il programma copre 544/544, 536/536, 534/534 posti riservati con nuclei
+  distinti (prima 474, 465, 466 nuclei distinti). Rilassamento intero 3 su 3. Nessun rilassamento frazionario trovato su 6.000 istanze
+  piccole costruite con molta sovrapposizione (con la lettura letterale: 2 su 1.801); interezza non dimostrata [L].
+Tempi rifatti (solo repliche base; le deviazioni non si sono potute rieseguire perché il preparatore sta cambiando l'interfaccia del
+  simulatore): 8,96 / 9,02 / 9,45 s per replica, di cui solutore 8,63-9,10 s. Stima [I]: 14.600 × 9,02 s = 36,6 h (con il riuso
+  delle deviazioni, quota del 25/60 misurata prima, circa 34,6 h); caso peggiore a 11 s per esecuzione circa 44,6 h. Sotto le 72 h,
+  margine circa 2×. Nessun ripiego.
+M-3 Proiezione dei segnali (H-B2-2): il coordinatore ha verificato che coincide con a4.proietta. Dubbio chiuso.

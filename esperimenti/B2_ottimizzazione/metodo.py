@@ -47,24 +47,31 @@ def pesi_comuni(W, regola):
 
 def risolvi(U, q, R, cat, banda, limite=LIMITE, solo_intero=False):
     """Programma del §5.1: max Σ U x − M Σ s; Σ_l x_il ≤ 1; Σ_i x_il = q_l (capacità piena se N ≥ Q [H-B2-4]);
-    Σ_{i∈g} x_il + s_gl ≥ r_gl per g = categorie 0-4 (cat == g) e riserva C (banda == 1); x ∈ {0,1}, s ≥ 0; M = 10 max U.
+    Σ_{i∈g} y^g_il + s_gl ≥ r_gl per g = categorie 0-4 (cat == g) e riserva C (banda == 1); x ∈ {0,1}, s ≥ 0; M = 10 max U.
+    Un nucleo, un posto (decisione del coordinatore del 29/11): per i nuclei doppi D (categoria e banda C) y^cat = a, y^C = b,
+    a_il + b_il ≤ x_il, a, b ∈ [0, 1] continue; per gli altri y = x. Con x intero la copertura è un flusso, quindi intera [I].
     Passi DD-8 (a): rilassamento con linprog (HiGHS); se intero entro 1e-9 si arrotonda; altrimenti milp (gap 0,001). Limite di orologio
     totale `limite`. Ritorna (lotto per nucleo o None se nessuna soluzione ammissibile entro il limite, registro)."""
     N, L = U.shape; q = np.asarray(q, int); nx = N * L; M = 10 * float(U.max())
-    memb = [cat == g for g in range(5)] + [banda == 1]
+    D = np.flatnonzero((cat < 5) & (banda == 1)); nD = len(D); pos = np.full(N, -1); pos[D] = np.arange(nD)
+    na = nx + nD * L; nb = na + nD * L                                                     # x | a (D×L) | b (D×L) | s
     gl = [(g, l) for g in range(6) for l in range(L) if R[l, g] > 0]; ns_ = len(gl)
-    rows, cols = [np.repeat(np.arange(N), L)], [np.arange(nx)]                           # righe 0..N-1: nuclei
-    rows.append(N + np.tile(np.arange(L), N)); cols.append(np.arange(nx))                # righe N..N+L-1: lotti
-    lb = [np.full(N, -np.inf), q.astype(float)]; ub = [np.ones(N), q.astype(float)]
+    rows, cols, vals = [np.repeat(np.arange(N), L)], [np.arange(nx)], [np.ones(nx)]       # righe 0..N-1: nuclei
+    rows.append(N + np.tile(np.arange(L), N)); cols.append(np.arange(nx)); vals.append(np.ones(nx))  # righe N..N+L-1: lotti
+    k = np.arange(nD * L); r0 = N + L; ij = (D[:, None] * L + np.arange(L)).ravel()          # righe a + b − x ≤ 0
+    rows += [r0 + k] * 3; cols += [nx + k, na + k, ij]; vals += [np.ones(nD * L), np.ones(nD * L), -np.ones(nD * L)]
+    lb = [np.full(N, -np.inf), q.astype(float), np.full(nD * L, -np.inf)]; ub = [np.ones(N), q.astype(float), np.zeros(nD * L)]
     if N < q.sum(): lb[0] = np.ones(N); lb[1] = np.full(L, -np.inf)                       # pochi nuclei: tutti assegnati
+    r0 += nD * L
     for j, (g, l) in enumerate(gl):                                                       # righe delle riserve
-        ii = np.flatnonzero(memb[g]); rows += [np.full(len(ii) + 1, N + L + j)]; cols += [np.r_[ii * L + l, nx + j]]
-    A = coo_matrix((np.ones(sum(len(c) for c in cols)), (np.concatenate(rows), np.concatenate(cols))),
-                   shape=(N + L + ns_, nx + ns_)).tocsr()
+        ii = np.flatnonzero(cat == g) if g < 5 else np.flatnonzero(banda == 1); d = pos[ii] >= 0
+        cc = np.where(d, (nx if g < 5 else na) + pos[ii] * L + l, ii * L + l)
+        rows += [np.full(len(ii) + 1, r0 + j)]; cols += [np.r_[cc, nb + j]]; vals += [np.ones(len(ii) + 1)]
+    A = coo_matrix((np.concatenate(vals), (np.concatenate(rows), np.concatenate(cols))), shape=(r0 + ns_, nb + ns_)).tocsr()
     lb = np.r_[np.concatenate(lb), [R[l, g] for g, l in gl]]; ub = np.r_[np.concatenate(ub), np.full(ns_, np.inf)]
-    c = np.r_[-U.ravel(), np.full(ns_, M)]
-    bnd = [(0, 1)] * nx + [(0, np.inf)] * ns_
-    reg = dict(rilassamento_intero=None, stato_lp="", stato_milp="", gap=np.nan, obiettivo=np.nan, M=M, n_slack=ns_)
+    c = np.r_[-U.ravel(), np.zeros(2 * nD * L), np.full(ns_, M)]
+    bnd = [(0, 1)] * nb + [(0, np.inf)] * ns_
+    reg = dict(rilassamento_intero=None, stato_lp="", stato_milp="", gap=np.nan, obiettivo=np.nan, M=M, n_slack=ns_, n_doppi=nD)
     t0 = time.perf_counter(); x = None
     if not solo_intero:
         eq = lb == ub; up = np.isfinite(ub) & ~eq; lo_ = np.isfinite(lb) & ~eq
@@ -78,7 +85,7 @@ def risolvi(U, q, R, cat, banda, limite=LIMITE, solo_intero=False):
     if x is None and (solo_intero or reg["rilassamento_intero"] is False):
         resto = limite - (time.perf_counter() - t0)
         if resto > 0:
-            res = milp(c, integrality=np.r_[np.ones(nx), np.zeros(ns_)], bounds=Bounds(*np.array(bnd, float).T),
+            res = milp(c, integrality=np.r_[np.ones(nx), np.zeros(2 * nD * L + ns_)], bounds=Bounds(*np.array(bnd, float).T),
                        constraints=LinearConstraint(A, lb, ub), options=dict(time_limit=resto, mip_rel_gap=GAP))
             reg["stato_milp"] = f"{res.status}: {res.message}"
             if res.x is not None:
@@ -90,13 +97,15 @@ def risolvi(U, q, R, cat, banda, limite=LIMITE, solo_intero=False):
 
 
 def tipi(lot, R, cat, banda, lotteria):
-    """Tipo di posto, nell'ordine della funzione di scelta (§5.1): per ogni lotto, posti delle categorie ai membri in ordine di lotteria,
-    poi riserva C alla banda C non ancora etichettata, poi aperti [H-B2-5]. −1 = escluso."""
-    tipo = np.where(lot >= 0, 2, -1).astype(np.int8); resto = np.array(R[:, :6], int); ordine = np.argsort(lotteria, kind="stable")
+    """Tipo di posto, un nucleo un posto: per ogni lotto, posti delle categorie ai membri (prima chi non è della banda C, poi i doppi,
+    ciascun gruppo in ordine di lotteria), poi riserva C alla banda C non ancora etichettata, poi aperti [H-B2-5 rivista].
+    Così i posti etichettati come riserva sono il massimo possibile, cioè quelli coperti dal programma. −1 = escluso."""
+    tipo = np.where(lot >= 0, 2, -1).astype(np.int8); resto = np.array(R[:, :6], int)
+    ordine = np.lexsort((lotteria, banda == 1))  # categorie: prima i non doppi
     for i in ordine:
         l, g = lot[i], cat[i]
         if l >= 0 and g < 5 and resto[l, g] > 0: resto[l, g] -= 1; tipo[i] = 0
-    for i in ordine:
+    for i in np.argsort(lotteria, kind="stable"):
         l = lot[i]
         if l >= 0 and tipo[i] == 2 and banda[i] == 1 and resto[l, 5] > 0: resto[l, 5] -= 1; tipo[i] = 1
     return tipo

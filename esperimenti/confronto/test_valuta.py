@@ -99,14 +99,14 @@ def t02_t03_invidia_ottenibili():
 
 
 def t04_considerati_autovalutazione():
-    ist = ns.istanza("G2_base", 0); s = ns._stato("G2_base", 0); uh = V.autovalutazione(ist)
+    os.environ["PREP_REGISTRO"] = os.path.join(LAV, "registro")  # il simulatore registra le chiamate: fuori dal repo
+    ist = ns.istanza("G2_base", 0); uh = V.autovalutazione(ist); p = ist["par"]
     K = np.random.default_rng(1).permuted(np.tile(np.arange(40), (8000, 1)), axis=1)[:, :5]
-    C = V.considerati(ist, uh, K); li = ns.lista("G2_base", 0, proposte=K); ii = np.arange(8000)[:, None]
-    C0 = V.considerati(ist, uh, np.zeros((8000, 0), int)); l0 = ns.lista("G2_base", 0)
-    p = ist["par"]  # |C| come nel simulatore: K + m' + m con le proposte (20 nell'esempio: vedi dubbio D1 sul DD-7 a), m' + m senza (15)
-    esito("t04_autovalutazione e insieme considerato coerenti col simulatore (û identico; lista ⊆ C; |C| = K+m'+m o m'+m)",
-          np.array_equal(uh, s["uhat"]) and C[ii, li].all() and (C.sum(1) == p["K"] + p["m1"] + p["m"]).all() and C0[ii, l0].all()
-          and (C0.sum(1) == p["m1"] + p["m"]).all())
+    C = V.considerati(ist, uh, K); li = ns.Corsa("G2_base", 0, "B6").lista(proposte=K).astype(int); ii = np.arange(8000)[:, None]
+    l0 = ns.Corsa("G2_base", 0, "B5").lista().astype(int); C0 = V.considerati(ist, uh, np.zeros((8000, 0), int))
+    esito("t04_autovalutazione e insieme considerato coerenti col simulatore (û identico; lista ⊆ C; |C| = 15 con e senza proposte, DD-7 a)",
+          np.array_equal(uh, ns._vero("G2_base", 0)["uh"]) and C[ii, np.maximum(li, 0)].all() and (C.sum(1) == 15).all()
+          and C0[ii, np.maximum(l0, 0)].all() and (C0.sum(1) == p["m1"] + p["m"]).all())
 
 
 def t05_metriche_a_mano():
@@ -134,10 +134,10 @@ def t06_controlli_riserve():
 def t07_p_holm():
     V.B_BOOT = 10000; V._IDX.clear()
     p1 = V.p_contro(V.boot_media(np.full(50, -0.2)), -0.05, ">="); p2 = V.p_contro(V.boot_media(np.zeros(50)), -0.05, ">=")
-    p3 = V.p_contro(V.boot_media(np.zeros(50)), 0.0, ">"); p4 = V.p_contro(V.boot_media(np.zeros(50)), 0.0, ">=")
+    p3 = V.p_contro(V.boot_media(np.zeros(50)), 0.0, ">"); p4 = V.p_contro(V.boot_media(np.zeros(50)), 0.0, ">="); p5 = V.p_contro(V.boot_media(np.full(50, np.nan)), 0.5, "<=")
     h = V.holm({"a": 0.001, "b": 0.004, "c": 0.0045, "d": 0.03, "e": 0.5, "f": 0.9, "g": 0.006})
     # soglie Holm: 0,025/7=0,00357 (a ok), /6=0,00417 (b ok), /5=0,005 (c ok), /4=0,00625 (g ok), /3=0,00833 (d no) -> d, e, f no
-    esito("t07_p bootstrap contro la soglia e Holm (casi a mano)", p1 == 1 / 10001 and p2 == 1 and p3 == 1 / 10001 and p4 == 1
+    esito("t07_p bootstrap contro la soglia e Holm (casi a mano)", p1 == 1 / 10001 and p2 == 1 and p3 == 1 / 10001 and p4 == 1 and p5 == 1
           and [h[k][0] for k in "abcgdef"] == [True] * 4 + [False] * 3)
 
 
@@ -244,8 +244,23 @@ def t10_taglia_potenza(nsim=400, B=2000):
     return res
 
 
+# ------------------------------------------------ t11: guadagno dalla manipolazione (§3.6) con deviazioni costruite
+def t11_guadagni():
+    ist = ns.istanza("G2_base", 0); u = veri.utilita(ist); N = len(u); e = dittatura(ist, u, np.argsort(ist["lotteria"])[:ist["q"].sum()])
+    mm = {("G2_base", "x"): np.stack([e, np.where(e >= 0, 2, -1)])[:, None, :].astype(np.int8), ("G2_base", "y"): np.stack([e, np.where(e >= 0, 2, -1)])[:, None, :].astype(np.int8)}
+    z = ns._std(veri.utilita(ist, e)); dv = ist["dev"]; best = z.argmax(1); worst = z.argmin(1)
+    zmu = np.where(e >= 0, z[np.arange(N), np.maximum(e, 0)], z.min(1))
+    d = pd.concat([pd.DataFrame(dict(cella="G2_base", variante="x", replica=0, nucleo=dv, deviazione="tronca3", lotto=worst[dv])),  # 1 deviazione: G = max(0, ·)
+                   pd.DataFrame(dict(cella="G2_base", variante="y", replica=0, nucleo=np.repeat(dv, 4), deviazione=np.tile(["raddoppia", "tronca3", "scambia12", "rifiuta"], 20),
+                                     lotto=np.ravel(np.stack([worst[dv], worst[dv], -np.ones(20, int), worst[dv]], 1))))])  # 4 deviazioni: G può essere < 0
+    G = V.guadagni(d, mm).set_index(["variante", "nucleo"]).G
+    att_x = np.maximum(0, z[dv, worst[dv]] - zmu[dv]); att_y = np.maximum(z[dv, worst[dv]], z[dv].min(1)) - zmu[dv]
+    esito("t11_guadagni: G = max(0, ·) con deviazioni non applicabili; G = max sulle 4 altrimenti; escluso = lotto peggiore",
+          np.allclose(G["x"].loc[dv].values, att_x) and np.allclose(G["y"].loc[dv].values, att_y) and (att_x == 0).all() and (att_y <= 0).all())
+
+
 if __name__ == "__main__":
-    t01_ranghi(); t02_t03_invidia_ottenibili(); t04_considerati_autovalutazione(); t05_metriche_a_mano(); t06_controlli_riserve(); t07_p_holm()
+    t01_ranghi(); t02_t03_invidia_ottenibili(); t04_considerati_autovalutazione(); t05_metriche_a_mano(); t06_controlli_riserve(); t07_p_holm(); t11_guadagni()
     tv, td = t08_fine_a_fine(); t09_hk4a_iniettato(); pot = t10_taglia_potenza()
     json.dump(dict(esiti=ESITI, secondi_per_valutazione=tv, secondi_decidi=td, potenza={k: list(v) for k, v in pot.items()}),
               open(os.path.join(LAV, "test_esito.json"), "w"), indent=1)

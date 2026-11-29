@@ -74,12 +74,8 @@ def ottenibili(ist, e, t):
 
 
 def considerati(ist, uhat, prop):
-    """Insieme considerato C_i (§5.3), ricostruito come in nuclei_sim.lista prima del taglio a kmax."""
-    p = ist["par"]; N, L = uhat.shape; ii = np.arange(N)[:, None]; M = np.zeros((N, L), bool); M[ii, prop] = True
-    if p["m1"]: M[ii, np.argsort(-np.where(M, -np.inf, uhat), 1, kind="stable")[:, :p["m1"]]] = True
-    pm = ist["perm4"].astype(int); add = ~np.take_along_axis(M, pm, 1); add &= np.cumsum(add, 1) <= p["m"]
-    np.put_along_axis(M, pm, np.take_along_axis(M, pm, 1) | add, 1)
-    return M
+    """Insieme considerato C_i (§5.3, DD-7 a): la stessa funzione del simulatore, per non avere due copie della regola."""
+    return ns._considerati(ist["par"], uhat, ist["perm4"].astype(int), np.asarray(prop))
 
 
 def omega(ist, u, uhat, e, t, K):
@@ -222,8 +218,9 @@ def fase_metriche(cartelle):
     if "PREP_SEME" in os.environ: assert sha(os.environ["PREP_SEME"].encode()) == SHA_S, "hash di S diverso dal §5.5 (arresto, §8 p.7)"
     lavoro = os.environ["CONFRONTO_LAVORO"]; os.makedirs(lavoro, exist_ok=True); os.makedirs(OUT(), exist_ok=True)
     mm, prop, dev, b4, rep = leggi_sigilli(cartelle, lavoro)
-    celle = sorted({c for c, _ in mm}); righe, sotto, det, rk_main = [], [], [], {}
+    celle = sorted({c for c, _ in mm}); rk_main = {}; tab = os.path.join(lavoro, "tabelle"); os.makedirs(tab, exist_ok=True)
     for cella in celle:
+        righe, sotto, det = [], [], []  # scritte per cella: la memoria resta piccola sull'intera campagna
         par = ns.istanza(cella, 0)["par"]; rif = f"{par['gen'].split('_')[0]}_base"
         codici = {v: mm[(cella, v)] for c, v in mm if c == cella}
         if cella not in SPINTA:  # riuso dell'esito della cella principale per le varianti assenti (§5.4, "cambia input" = 0) [H-V12]
@@ -234,8 +231,8 @@ def fase_metriche(cartelle):
             V = veri.param(ist); omof = (V["tipo"][ist["riga"]] == 1) if "tipo" in V else np.zeros(N, bool)
             u0 = None if par["gen"] == "G2" else veri.utilita(ist); uh = None
             det.append(dict(cella=cella, replica=r, Q=int(ist["q"].sum()), **{f"q_{p}": float(np.percentile(ist["q"], p)) for p in (0, 25, 50, 75, 100)},
-                            **{f"stud_sost_{k}_dsu{s}": float(np.mean((ist["cstar"][ist["classe"] == (k == "riuso")][0] * ist["mq"] / 12 <= ist["budget"])[ist["in_T"] & (ist["origine"] == 2) & (ist["dsu"] == s)]))
-                               if ((ist["classe"] == (k == "riuso")).any() and (ist["in_T"] & (ist["origine"] == 2) & (ist["dsu"] == s)).any()) else np.nan
+                            **{f"stud_sost_{k}_dsu{s}": float(np.mean((ist["cstar"][ist["classe"] == (k == "riuso")][0] * ist["mq"] / 12 <= ist["budget"])[(ist["origine"] == 2) & (ist["dsu"] == s)]))
+                               if ((ist["classe"] == (k == "riuso")).any() and ((ist["origine"] == 2) & (ist["dsu"] == s)).any()) else np.nan
                                for k in ("nuovo", "riuso") for s in (0, 1)}))
             for var, x in codici.items():
                 if r >= x.shape[1] or (x[0, r] == -2).all(): continue
@@ -254,9 +251,11 @@ def fase_metriche(cartelle):
                     if k not in rk_main:
                         rk_main[k] = np.lib.format.open_memmap(os.path.join(lavoro, f"ranghi__{cella}__{var}.npy"), "w+", np.int8, (par["R"], N)); rk_main[k][:] = -1
                     rk_main[k][r] = np.where(ist["in_T"] & ~np.isnan(rk), 2 * np.nan_to_num(rk), -1)
-    pd.DataFrame(righe).to_csv(os.path.join(OUT(), "metriche.csv.gz"), index=False)
-    pd.DataFrame(sotto).to_csv(os.path.join(OUT(), "sottogruppi.csv.gz"), index=False)
-    pd.DataFrame(det).to_csv(os.path.join(OUT(), "deterministiche.csv"), index=False)
+        for nome, x in (("metriche", righe), ("sottogruppi", sotto), ("deterministiche", det)):
+            pd.DataFrame(x).to_csv(os.path.join(tab, f"{nome}__{cella}.csv.gz"), index=False)
+    for nome in ("metriche", "sottogruppi", "deterministiche"):
+        pd.concat([pd.read_csv(os.path.join(tab, f"{nome}__{c}.csv.gz"), dtype={"variante": str}) for c in celle]).to_csv(
+            os.path.join(OUT(), f"{nome}.csv.gz"), index=False)
     if dev is not None: guadagni(dev, mm).to_csv(os.path.join(OUT(), "guadagni.csv.gz"), index=False)
     if b4 is not None:
         b4.groupby(["cella", "variante", "replica", "evento"]).nucleo.nunique().unstack(fill_value=0).reset_index().to_csv(os.path.join(OUT(), "b4_registro.csv"), index=False)
@@ -270,7 +269,7 @@ def guadagni(dev, mm):
     out = []
     for (cella, var, r), g in dev.groupby(["cella", "variante", "replica"]):
         ist = ns.istanza(cella, r); x = mm[(cella, var)]; e = np.where(x[0, r] < 0, -1, x[0, r]).astype(int)
-        z = ns._std(veri.utilita(ist, e)); zz = lambda i, l: np.where(l >= 0, z[i, np.maximum(l, 0)], z[i].min())
+        z = ns._std(veri.utilita(ist, e)); zz = lambda i, l: np.where(l >= 0, z[i, np.maximum(l, 0)], z[i].min(1))
         g = g.assign(gain=zz(g.nucleo.values, g.lotto.values) - zz(g.nucleo.values, e[g.nucleo.values]))
         for i, h in g.groupby("nucleo"):
             out.append(dict(cella=cella, variante=var, replica=r, nucleo=i, n_dev=len(h), G=max(0.0, h.gain.max()) if len(h) < 4 else h.gain.max()))  # < 4 deviazioni: le altre sono 'non applicabili' (0)
@@ -289,7 +288,7 @@ def indici(R):
 
 def p_contro(m, s, h0):
     """p bootstrap unilaterale contro la soglia (§4.1): (1 + #{medie bootstrap dalla parte di H0}) / (B + 1)."""
-    return (1 + {">=": m >= s, "<=": m <= s, ">": m > s}[h0].sum()) / (len(m) + 1)
+    return (1 + ({">=": m >= s, "<=": m <= s, ">": m > s}[h0] | np.isnan(m)).sum()) / (len(m) + 1)  # media non definita: lato di H0 [H-V11]
 
 
 def boot_media(x): return np.nanmean(np.asarray(x, float)[indici(len(x))], 1)
@@ -349,7 +348,7 @@ def valuta_ipotesi(spec, M, celle_map=lambda c: c, soglia_alt=False):
             z2 = celle_map(z)
             if z2 is None: continue
             x = f(z2); m = boot_media(x); p = p_contro(m, s, h0); pH = max(pH, p)
-            r = dict(condizione=nome, cella=z2, soglia=s, H0=f"E {h0} {s}", stima=float(np.nanmean(x)), p=p, R=len(x),
+            r = dict(condizione=nome, cella=z2, soglia=s, H0=f"E {h0} {s}", stima=float(np.nanmean(x)), p=p, R=len(x), R_nan=int(np.isnan(x).sum()),
                      d=float(np.nanmean(x) / np.nanstd(x, ddof=1)) if np.nanstd(x) > 0 else np.nan, boot=m)
             xx = x[~np.isnan(x)] - s
             r["wilcoxon_p"] = float(stats.wilcoxon(xx, alternative="less" if h0 == ">=" else "greater").pvalue) if (xx != 0).sum() > 0 else np.nan
@@ -386,7 +385,7 @@ def fase_decidi(chiave_file):
         except KeyError as ex: esiti[h] = dict(p=np.nan, nota=f"non calcolabile: {ex}"); continue
         comp = comparabile(M, sp["comp"], sorted({z for c in sp["cond"] for z in c[1]})) if "comp" in sp else {}
         esiti[h] = dict(p=pH, comp=comp, interpretabile=all(v >= -0.02 for v in comp.values()))
-        dett += [dict(ipotesi=h, **{k: v for k, v in r.items() if k != "boot"}) for r in rr]
+        dett += [dict(ipotesi=h, **r) for r in rr]
     sec = [h for h in spec if h != "H-K1a" and not np.isnan(esiti[h]["p"])]
     hb = holm({h: (esiti[h]["p"] if esiti[h]["interpretabile"] else 1.0) for h in sec})  # non interpretabile: p = 1 [H-V13]
     for h in spec:
@@ -394,6 +393,9 @@ def fase_decidi(chiave_file):
         if np.isnan(E["p"]): E["esito"] = E["nota"]; continue
         rif, s = (E["p"] <= ALFA, ALFA) if h == "H-K1a" else hb[h]
         E.update(alfa=s, esito="non interpretabile" if not E["interpretabile"] else ("passa" if rif else "non passa"))
+    for r in dett:  # IC percentile al livello del gradino raggiunto (§4.1): si riportano, non decidono
+        a_ = esiti[r["ipotesi"]].get("alfa", ALFA); m = r.pop("boot")
+        r.update(ic_livello=1 - 2 * a_, ic_inf=float(np.nanpercentile(m, 100 * a_)), ic_sup=float(np.nanpercentile(m, 100 * (1 - a_))))
     try:
         p4, r4, info4 = hk4a(M); esiti["H-K4a"] = dict(p=p4, alfa=ALFA, esito="passa" if p4 <= ALFA else "non passa", **info4, reddito="non calcolabile [L]")
         dett += [dict(ipotesi="H-K4a", **{k: v for k, v in r.items() if k != "boot"}) for r in r4]

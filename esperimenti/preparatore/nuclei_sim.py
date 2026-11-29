@@ -1,19 +1,23 @@
-"""Simulatore dei nuclei abitativi per B0-B6 (congiunta §5.3, §5.1 B4/B6, §3.6, §5.5; INTERFACCIA.md). Non restituisce mai utilità:
-solo istanza pubblica, liste, risposte accetto/rifiuto, veti e segnali deviati.
-Istanze da $PREP_ISTANZE (default: istanza_esempio/ accanto a questo file); verità da $PREP_VERI (percorso non comunicato ai metodi).
-API pubblica: istanza, criteri, lista, risposte, veti, segnale_deviato."""
-import json, os
+"""Simulatore dei nuclei abitativi per B0-B6 (congiunta §5.3, §5.1 B4/B6, §3.6, §5.5; INTERFACCIA.md). Non restituisce mai utilità.
+Funzioni pubbliche: istanza, criteri; classe Corsa (una variante su una replica): lista, risposte, veto, ammetti, segnale_deviato.
+Modalità: con $PREP_VERI nell'ambiente risponde dai veri e REGISTRA ogni chiamata in $PREP_REGISTRO; senza $PREP_VERI RIGIOCA dal
+registro e si ferma su una chiamata non registrata (riesecuzione pulita, §5.2 p.6 a). Il contratto d'uso di ogni variante è controllato."""
+import hashlib, json, os
 import numpy as np
 
 QUI = os.path.dirname(os.path.abspath(__file__))
-_S = {}  # stato della sola coppia (cella, r) corrente
+SOLO_LISTA = {"B1", "B4-R", "B4-0", "B5"}
+B6F = {"B6", "B6-placebo", "B6-U"}
+VARIANTI = SOLO_LISTA | B6F | {"B0", "B2", "B3-R", "B3-0"}
+DEVIAZIONI = {"raddoppia": {"B2", "B3-R", "B3-0", "B4-R", "B4-0", "B6"}, "tronca3": {"B1", "B4-R", "B4-0", "B5", "B6", "B6-placebo"},
+              "scambia12": {"B1", "B4-R", "B4-0", "B5", "B6", "B6-placebo"}, "rifiuta": {"B6"}}  # §3.6
 
 
 def istanza(cella, r):
-    """Istanza pubblica: dict di array (vedi INTERFACCIA.md §1) più 'par' (parametri della cella) e 'hash' (SHA-256 dei componenti)."""
+    """Istanza pubblica: dict di array (INTERFACCIA.md §1) più 'par' (parametri) e 'hash' (SHA-256 dei componenti)."""
     d = os.environ.get("PREP_ISTANZE", os.path.join(QUI, "istanza_esempio"))
     m = json.load(open(os.path.join(d, cella, f"r{r:03d}.json")))
-    out = dict(par=m["par"], hash=m["componenti"])
+    out = dict(par=m["par"], hash=m["componenti"], hash_variante=m.get("hash_variante", {}))
     for h in m["componenti"].values():
         with np.load(os.path.join(d, "_comp", h + ".npz")) as z: out.update({k: z[k] for k in z.files})
     return out
@@ -32,74 +36,169 @@ def _std(u):  # standardizzazione sui lotti dell'istanza (ddof 0); varianza null
     s = u.std(1, keepdims=True); return np.where(s > 0, (u - u.mean(1, keepdims=True)) / np.where(s > 0, s, 1), 0.0)
 
 
-def _stato(cella, r):
-    if _S.get("chiave") == (cella, r): return _S
-    import veri
-    ist = istanza(cella, r); p = ist["par"]; N, L = ist["tbar"].shape
-    _, gb, gc = veri.flussi(r)
-    z = _std(veri.utilita(ist))  # utilità vera prima dell'esito (omofili: quota del bacino dell'istanza)
-    uhat = z + p["sigma"] * gb.standard_normal((N, L))  # autovalutazione (§5.3), flusso [3](b)
-    u1, u2, us = gc.random((N, p["K"])), gc.random((N, p["K"])), gc.random(N)  # flusso [3](c), ordine del §5.5
-    V = veri.param(ist)
-    _S.clear(); _S.update(chiave=(cella, r), ist=ist, z=z, uhat=uhat, u=(u1, u2), us=us,
-                          omofilo=(V["tipo"][ist["riga"]] == 1) if "tipo" in V else np.zeros(N, bool),
-                          jpref=V["W"][ist["riga"]].argmax(1), lpref=uhat.argmax(1))
-    return _S
+def _proietta(w):  # come a4.proietta: troncamento a 0 e rinormalizzazione; riga tutta <= 0 -> uniforme
+    w = np.clip(np.asarray(w, float), 0, None); t = w.sum(-1, keepdims=True); return np.where(t > 0, w / np.where(t > 0, t, 1), 1 / w.shape[-1])
 
 
-def lista(cella, r, proposte=None, gamma=0.0, delta=0.0, devia=None):
-    """Liste inviate (N, kmax) di posizioni di lotto, -1 = vuoto. proposte (N,K): i K lotti proposti (B6, B6-placebo, B6-U); None per B1, B4, B5.
-    gamma: spinta di forma A; delta: spinta di forma B. devia = (i, 'tronca3' | 'scambia12') cambia la sola lista del nucleo i."""
-    s = _stato(cella, r); p = s["ist"]["par"]; uh = s["uhat"]; N, L = uh.shape; ii = np.arange(N)[:, None]
-    M = np.zeros((N, L), bool)
-    if proposte is not None: proposte = np.asarray(proposte); M[ii, proposte] = True
-    if p["m1"]: M[ii, np.argsort(-np.where(M, -np.inf, uh), 1, kind="stable")[:, :p["m1"]]] = True  # m' migliori per û non già proposti
-    pm = s["ist"]["perm4"].astype(int); add = ~np.take_along_axis(M, pm, 1); add &= np.cumsum(add, 1) <= p["m"]  # m casuali, flusso [4]
-    np.put_along_axis(M, pm, np.take_along_axis(M, pm, 1) | add, 1)
-    sc = uh
-    if delta and proposte is not None: sc = uh.copy(); sc[ii, proposte] += delta
-    k = min(p["kmax"], L); out = np.argsort(-np.where(M, sc, -np.inf), 1, kind="stable")[:, :k]
-    out[np.arange(k)[None, :] >= M.sum(1)[:, None]] = -1
-    if gamma and proposte is not None:
-        ks = proposte[np.arange(N), uh[ii, proposte].argmax(1)]  # k*: il migliore dei proposti secondo û
-        for i in np.flatnonzero(s["us"] < gamma):
-            row = [x for x in out[i] if x != ks[i] and x >= 0]
-            out[i] = np.r_[[ks[i]] + row, [-1] * k][:k] if ks[i] in out[i] else np.r_[[ks[i]] + row[:k - 1], [-1] * k][:k]
-    if devia:
-        i, d = devia
-        if d == "tronca3": out[i, 3:] = -1
-        elif d == "scambia12": out[i, :2] = out[i, [1, 0]]
-        else: raise ValueError(d)
-    return out
+def _motore():  # verità della sola coppia (cella, r) corrente, chiusa qui dentro (non è un attributo del modulo né della corsa)
+    st = {}
+    def vero(cella, r):
+        if st.get("k") != (cella, r):
+            import veri
+            ist = istanza(cella, r); p = ist["par"]; N, L = ist["tbar"].shape; _, gb, gc = veri.flussi(r)
+            z = _std(veri.utilita(ist)); uh = z + p["sigma"] * gb.standard_normal((N, L))  # §5.3; flusso [3](b)
+            u = (gc.random((N, p["K"])), gc.random((N, p["K"]))); us = gc.random(N)  # flusso [3](c), ordine del §5.5
+            V = veri.param(ist); g = ist["riga"]
+            st.clear(); st.update(k=(cella, r), z=z, uh=uh, u=u, us=us, wp=_proietta(ist["w"]), om=(V["tipo"][g] == 1) if "tipo" in V else np.zeros(N, bool),
+                                  jpref=V["W"][g].argmax(1), lpref=uh.argmax(1))
+        return st
+    return vero
 
 
-def risposte(cella, r, giro, proposte, devia=None):
-    """Accetto (True) / rifiuto per ogni proposta (N,K), giro 1 o 2; P = σ(β(z − mediana dei z sui L lotti)) (§5.1 B6).
-    devia = (i, 'rifiuta'): il nucleo i rifiuta tutto tranne il proprio lotto preferito (massimo di û su tutti i lotti) [H]."""
-    s = _stato(cella, r); p = s["ist"]["par"]; z = s["z"]; proposte = np.asarray(proposte); N = len(z)
-    assert proposte.shape == (N, p["K"]) and giro in (1, 2)
-    pr = 1 / (1 + np.exp(-p["beta"] * (z[np.arange(N)[:, None], proposte] - np.median(z, 1)[:, None])))
-    a = s["u"][giro - 1] < pr
-    if devia:
-        i, d = devia; assert d == "rifiuta"; a[i] = proposte[i] == s["lpref"][i]
-    return a
+_vero = _motore()
 
 
-def veti(cella, r, membri, entrante, segnali=None):
-    """Veto di ciascun membro (array bool, stesso ordine di membri) sull'ingresso di `entrante` (B4, §5.1).
-    Omofilo: vieta se l'entrante è di un'altra categoria e la quota della propria categoria, con l'ingresso, è < 0,5 [H].
-    Altri: vietano se la distanza l1 tra segnali proiettati supera la soglia della cella (percentile par['veto']).
-    segnali: matrice (N,5) che sostituisce quella dell'istanza (deviazione 'raddoppia'); la soglia resta quella dell'istanza [H]."""
-    s = _stato(cella, r); ist = s["ist"]; membri = np.asarray(membri, int)
-    if len(membri) == 0: return np.zeros(0, bool)
-    w = np.asarray(ist["w"] if segnali is None else segnali, float); w = np.clip(w, 0, None); w = w / np.where(w.sum(1, keepdims=True) > 0, w.sum(1, keepdims=True), 1)
-    d = np.abs(w[membri] - w[entrante]).sum(1) > ist["par"]["soglia_veto"][str(ist["par"]["veto"])]
-    cm = ist["cat"][membri]; quota = (cm[:, None] == cm[None, :]).sum(1) / (len(membri) + 1)
-    return np.where(s["omofilo"][membri], (cm != ist["cat"][entrante]) & (quota < 0.5), d)
+def _considerati(p, uh, perm4, proposte):  # maschera (N,L) di C_i (§5.3, DD-7 (a)); con proposte i casuali sono max(0, m − K)
+    N, L = uh.shape; ii = np.arange(N)[:, None]; M = np.zeros((N, L), bool); m = p["m"]
+    if proposte is not None: M[ii, proposte] = True; m = max(0, m - proposte.shape[1])
+    if p["m1"]: M[ii, np.argsort(-np.where(M, -np.inf, uh), 1, kind="stable")[:, :p["m1"]]] = True
+    add = ~np.take_along_axis(M, perm4, 1); add &= np.cumsum(add, 1) <= m
+    np.put_along_axis(M, perm4, np.take_along_axis(M, perm4, 1) | add, 1)
+    return M
 
 
-def segnale_deviato(cella, r, i):
-    """Deviazione 1 (§3.6): segnale proiettato del nucleo i con il peso del criterio preferito (massimo dei pesi veri) raddoppiato e rinormalizzato [H]."""
-    s = _stato(cella, r); w = np.clip(np.asarray(s["ist"]["w"][i], float), 0, None)
-    w = w / w.sum() if w.sum() > 0 else np.full(5, 0.2); w[s["jpref"][i]] *= 2
-    return w / w.sum()
+def _h(d):  # hash degli argomenti di una chiamata
+    h = hashlib.sha256()
+    for k in sorted(d):
+        a = np.ascontiguousarray(np.asarray(d[k])); h.update(f"{k}|{a.dtype.str}|{a.shape}|".encode()); h.update(a.tobytes())
+    return h.hexdigest()
+
+
+class Corsa:
+    """Una esecuzione della `variante` sulla replica r della cella; devia = (i, 'raddoppia'|'tronca3'|'scambia12'|'rifiuta') per le
+    deviazioni del §3.6 (solo celle *G2_base, r < 100, i nell'elenco `dev`, variante ammessa). Ogni nuova Corsa riparte da zero."""
+
+    def __init__(self, cella, r, variante, devia=None):
+        if variante not in VARIANTI: raise ValueError(f"variante sconosciuta {variante}")
+        self.cella, self.r, self.variante, self.devia = cella, r, variante, devia
+        self.ist = istanza(cella, r); self.N, self.L = self.ist["tbar"].shape; self.K = self.ist["par"]["K"]
+        if devia is not None:
+            i, d = devia
+            if not (d in DEVIAZIONI and variante in DEVIAZIONI[d] and cella.endswith("G2_base") and r < 100 and i in set(self.ist["dev"].tolist())):
+                raise PermissionError("deviazione fuori dal contratto (§3.6): nucleo, cella, replica o variante non ammessi")
+        self.vivo = "PREP_VERI" in os.environ
+        reg = os.environ.get("PREP_REGISTRO", os.path.join(QUI, "..", "_cache", "preparatore", "registro"))
+        self._blob = os.path.join(reg, "_blob"); suf = f"_dev{devia[0]}_{devia[1]}" if devia else ""
+        self._file = os.path.join(reg, cella, variante, f"r{r:03d}{suf}.jsonl")
+        self._base = self._leggi(os.path.join(reg, cella, variante, f"r{r:03d}.jsonl")) if devia else None
+        if self.vivo: os.makedirs(os.path.dirname(self._file), exist_ok=True); os.makedirs(self._blob, exist_ok=True); open(self._file, "w").close(); self._reg = {}
+        else: self._reg = self._leggi(self._file)
+        self._fatte = {}; self._membri = {}; self._ok = None; self._P = []
+
+    def _leggi(self, f):
+        if not os.path.exists(f): raise FileNotFoundError(f"registro mancante: {f} (la corsa base va eseguita prima della deviazione)")
+        return {(x["f"], x["in"]): x for x in map(json.loads, open(f))}
+
+    def _salva(self, a):
+        a = np.asarray(a); h = _h({"a": a}); f = os.path.join(self._blob, h + ".npy")
+        if not os.path.exists(f): np.save(f, a)
+        return h
+
+    def _chiama(self, f, args, calc):
+        k = (f, _h(args))
+        if k in self._fatte: return self._fatte[k]
+        if self.vivo:
+            out = calc(); rec = {"f": f, "in": k[1], "out": self._salva(out), "arg": {n: self._salva(v) for n, v in args.items()}}
+            open(self._file, "a").write(json.dumps(rec) + "\n")
+        else:
+            if k not in self._reg: raise PermissionError(f"chiamata non registrata in {self._file}: {f}")
+            out = np.load(os.path.join(self._blob, self._reg[k]["out"] + ".npy"))
+        self._fatte[k] = out; return out
+
+    def _una(self, f):  # al massimo una chiamata distinta per funzione (o per giro)
+        if any(x[0] == f for x in self._fatte): raise PermissionError(f"{self.variante}: una sola chiamata '{f}' per corsa")
+
+    def _proposte(self, f, P, giro):
+        P = np.asarray(P, np.int64)
+        if P.shape != (self.N, self.K) or P.min() < 0 or P.max() >= self.L: raise ValueError("proposte: forma (N, K) di posizioni di lotto")
+        if self.variante == "B6-placebo" and not np.array_equal(P, self.ist["placebo"][giro - 1][:, :self.K]): raise PermissionError("placebo: le proposte sono quelle del flusso [5]")
+        if self.variante == "B6-U" and self._P and not np.array_equal(P, self._P[0]): raise PermissionError("B6-U: stesse proposte in tutti i giri")
+        if self._base is not None:  # deviazione: le proposte possono cambiare solo nella riga del nucleo deviato
+            b = [x for x in self._base.values() if x["f"] == f]
+            if not b: raise PermissionError(f"la corsa base non ha la chiamata {f}")
+            Pb = np.load(os.path.join(self._blob, b[0]["arg"]["proposte"] + ".npy")); diff = np.flatnonzero((Pb != P).any(1))
+            if not set(diff) <= {self.devia[0]}: raise PermissionError("deviazione: proposte diverse dalla corsa base fuori dal nucleo deviato")
+        self._P.append(P); return P
+
+    def lista(self, proposte=None):
+        """Liste inviate (N, kmax) di posizioni di lotto, -1 = vuoto. B1, B4, B5: senza proposte. B6, B6-placebo, B6-U: proposte = K^(3) (N,K).
+        Le spinte γ e δ della cella valgono solo per B6. Nelle deviazioni tronca3 e scambia12 cambia la sola riga del nucleo deviato."""
+        v = self.variante; f = "lista"
+        if v not in SOLO_LISTA | B6F or (proposte is None) != (v in SOLO_LISTA): raise PermissionError(f"{v}: lista non prevista con questi argomenti")
+        self._una(f)
+        if proposte is not None: proposte = self._proposte(f, proposte, 3)
+        args = {} if proposte is None else {"proposte": proposte}
+        return self._chiama(f, args, lambda: self._calc_lista(proposte))
+
+    def _calc_lista(self, proposte):
+        s = _vero(self.cella, self.r); p = self.ist["par"]; uh = s["uh"]; N, L = uh.shape; ii = np.arange(N)[:, None]
+        M = _considerati(p, uh, self.ist["perm4"].astype(int), proposte)
+        sc = uh.copy(); gamma = delta = 0.0
+        if self.variante == "B6": gamma, delta = p["gamma"], p["delta"]
+        if delta: sc[ii, proposte] += delta  # forma B
+        k = min(p["kmax"], L); out = np.argsort(-np.where(M, sc, -np.inf), 1, kind="stable")[:, :k]
+        out[np.arange(k)[None, :] >= M.sum(1)[:, None]] = -1
+        if gamma:  # forma A: k* = migliore dei proposti per û
+            ks = proposte[np.arange(N), uh[ii, proposte].argmax(1)]
+            for i in np.flatnonzero(s["us"] < gamma):
+                row = [x for x in out[i] if x != ks[i] and x >= 0]; out[i] = np.r_[[ks[i]] + row[:k - 1], [-1] * k][:k]
+        if self.devia and self.devia[1] == "tronca3": out[self.devia[0], 3:] = -1
+        if self.devia and self.devia[1] == "scambia12": out[self.devia[0], :2] = out[self.devia[0], [1, 0]]
+        return out.astype(np.int16)
+
+    def risposte(self, giro, proposte):
+        """Accetto (True) / rifiuto (N,K) per il giro 1 o 2 (B6, B6-placebo, B6-U); una chiamata per giro, prima il giro 1.
+        P(accetto) = σ(β(z − mediana dei z sui L lotti)), uniformi del flusso [3](c). Deviazione 'rifiuta': il nucleo deviato accetta solo il
+        proprio lotto preferito (massimo di û) se è proposto."""
+        v = self.variante; f = f"risposte{giro}"
+        if v not in B6F or giro not in (1, 2): raise PermissionError(f"{v}: risposte non previste")
+        if giro == 2 and not any(x[0] == "risposte1" for x in self._fatte): raise PermissionError("prima il giro 1")
+        self._una(f); P = self._proposte(f, proposte, giro); args = {"proposte": P}
+        def calc():
+            s = _vero(self.cella, self.r); z = s["z"]; N = len(z)
+            pr = 1 / (1 + np.exp(-self.ist["par"]["beta"] * (z[np.arange(N)[:, None], P] - np.median(z, 1)[:, None])))
+            a = s["u"][giro - 1] < pr
+            if self.devia and self.devia[1] == "rifiuta": i = self.devia[0]; a[i] = P[i] == s["lpref"][i]
+            return a
+        return self._chiama(f, args, calc)
+
+    def veto(self, lotto, entrante):
+        """B4: veto di ciascun membro presente nel lotto (array bool nell'ordine di ingresso) sull'ingresso di `entrante`.
+        Omofilo: vieta se l'entrante è di un'altra categoria e la quota della propria categoria, con l'ingresso, è < 0,5.
+        Altri: vietano se la distanza l1 tra segnali proiettati supera par['soglia_veto'][str(par['veto'])]. Nella corsa 'raddoppia'
+        il segnale del nucleo deviato è quello deviato; la soglia resta quella dell'istanza."""
+        if self.variante not in ("B4-R", "B4-0"): raise PermissionError("veto: solo B4")
+        mem = np.asarray(self._membri.get(int(lotto), []), np.int64); args = {"lotto": int(lotto), "entrante": int(entrante), "membri": mem}
+        def calc():
+            if len(mem) == 0: return np.zeros(0, bool)
+            s = _vero(self.cella, self.r); ist = self.ist; wp = s["wp"]
+            if self.devia and self.devia[1] == "raddoppia": wp = wp.copy(); wp[self.devia[0]] = self._dev(s)
+            d = np.abs(wp[mem] - wp[entrante]).sum(1) > ist["par"]["soglia_veto"][str(ist["par"]["veto"])]
+            cm = ist["cat"][mem]; quota = (cm[:, None] == cm[None, :]).sum(1) / (len(mem) + 1)
+            return np.where(s["om"][mem], (cm != ist["cat"][entrante]) & (quota < 0.5), d)
+        out = self._chiama("veto", args, calc); self._ok = (int(lotto), int(entrante), not out.any())
+        return out
+
+    def ammetti(self, lotto, nucleo):
+        """B4: registra l'ingresso di `nucleo` nel lotto; ammesso solo subito dopo veto(lotto, nucleo) senza veti."""
+        if self._ok != (int(lotto), int(nucleo), True): raise PermissionError("ammetti: serve prima veto(lotto, nucleo) senza veti")
+        self._membri.setdefault(int(lotto), []).append(int(nucleo)); self._ok = None
+
+    def _dev(self, s):
+        w = s["wp"][self.devia[0]].copy(); w[s["jpref"][self.devia[0]]] *= 2; return w / w.sum()
+
+    def segnale_deviato(self):
+        """Solo nella corsa 'raddoppia': segnale proiettato del nucleo deviato con il peso del criterio preferito (massimo dei pesi veri)
+        raddoppiato e rinormalizzato. Il metodo lo mette nella riga del nucleo e riesegue."""
+        if not self.devia or self.devia[1] != "raddoppia": raise PermissionError("segnale_deviato: solo nella corsa 'raddoppia'")
+        return self._chiama("segnale_deviato", {}, lambda: self._dev(_vero(self.cella, self.r)))

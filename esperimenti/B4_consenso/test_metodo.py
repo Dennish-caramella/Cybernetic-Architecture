@@ -73,11 +73,11 @@ def deviazioni_esatte(cella, r, nuclei):
                 assert m.esegui(cella, r, ist, var, dli, segnali=sg, da=fot[i], ferma=i)[0][i] == pieno, (cella, r, var, i)
 
 
-def riproducibile():  # §4.5 p.3: stesso seme, stessi file e stesso SIGILLO.txt
+def riproducibile():  # §4.5 p.3: stessi file e stesso SIGILLO.txt (tranne tempi.csv)
     with tempfile.TemporaryDirectory() as a, tempfile.TemporaryDirectory() as b:
         m.main(PIC, 0, 3, a); m.main(PIC, 0, 3, b)
-        sa, sb = (open(os.path.join(x, "SIGILLO.txt")).read() for x in (a, b))
-        assert sa == sb and sa.count("replica ") == 6
+        sa, sb = ([x for x in open(os.path.join(d, "SIGILLO.txt")) if not x.endswith("tempi.csv\n")] for d in (a, b))
+        assert sa == sb and sum(x.startswith("replica ") for x in sa) == 6 and len(sa) == 9  # tempi.csv cambia per costruzione
 
 
 if __name__ == "__main__":
