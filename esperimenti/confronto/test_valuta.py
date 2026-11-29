@@ -8,12 +8,13 @@ QUI = os.path.dirname(os.path.abspath(__file__)); ESEMPIO = os.path.join(QUI, ".
 LAV = os.path.abspath(sys.argv[1] if len(sys.argv) > 1 else os.path.join(os.environ.get("TMPDIR", "/tmp"), "test_valuta"))
 shutil.rmtree(LAV, ignore_errors=True); os.makedirs(os.path.join(LAV, "ist"))
 os.symlink(os.path.abspath(os.path.join(ESEMPIO, "_comp")), os.path.join(LAV, "ist", "_comp"))
-os.symlink(os.path.abspath(os.path.join(ESEMPIO, "PROVVISORIO_piccole")), os.path.join(LAV, "ist", "piccole"))
-CELLE = ["G1_base", "G2_base", "G1_S5_conviventi", "G2_S5_conviventi", "G2_ris_senza_C", "G2_spintaA0.1", "G2_spintaA0.3",
-         "G2_spintaB0.5", "G2_spintaB1.0"] + [f"{g}_{s}" for g in ("G1", "G2") for s in ("S9_q05", "S9_q09", "S10_s0", "S10_s1")]
+for p in ("piccole", "piccole_q"): os.symlink(os.path.abspath(os.path.join(ESEMPIO, f"PROVVISORIO_{p}")), os.path.join(LAV, "ist", p))
+RED = ("S9_q05", "S9_q09", "S10_s0", "S10_s1"); V_SPINTE = ("spintaA0.1", "spintaA0.3", "spintaB0.5", "spintaB1.0")
+CELLE = (["G1_base", "G2_base", "G1_S5_conviventi", "G2_S5_conviventi", "G1_ris_senza_C", "G2_ris_senza_C", "G1_S5_ris_senza_C", "G2_S5_ris_senza_C"]
+         + [f"{g}_{s}" for g in ("G1", "G2") for s in RED] + [f"{p}_{z}" for p in ["G2"] + [f"G2_{s}" for s in RED] for z in V_SPINTE])
 for c in CELLE:  # tutte le celle puntano all'istanza G2 d'esempio (3 repliche): solo per collaudare il codice [H-T1]
     os.symlink(os.path.abspath(os.path.join(ESEMPIO, "PROVVISORIO_G2_base")), os.path.join(LAV, "ist", c))
-os.environ.update(PREP_ISTANZE=os.path.join(LAV, "ist"), CONFRONTO_LAVORO=os.path.join(LAV, "lavoro"), CONFRONTO_OUT=os.path.join(LAV, "out"))
+os.environ.update(PREP_REGISTRO=os.path.join(LAV, "registro"), PREP_ISTANZE=os.path.join(LAV, "ist"), CONFRONTO_LAVORO=os.path.join(LAV, "lavoro"), CONFRONTO_OUT=os.path.join(LAV, "out"))
 sys.path.insert(0, QUI)
 import valuta as V, nuclei_sim as ns, veri
 
@@ -86,23 +87,23 @@ def bruto_ott(ist, e, t):
 
 def t02_t03_invidia_ottenibili():
     rng = np.random.default_rng(7); okJ = okO = True
-    for r in range(20):
-        ist = ns.istanza("piccole", r); u = rng.normal(size=ist["tbar"].shape)
+    for cella, r in [(c, r) for c in ("piccole", "piccole_q") for r in range(20)]:
+        ist = ns.istanza(cella, r); u = rng.normal(size=ist["tbar"].shape)
         for _ in range(5):
             chi = rng.permutation(len(u))[:rng.integers(0, len(u))]
             e = casuale(ist, chi, rng); t = valido(ist, e, rng)
             if rng.random() < 0.3: t = np.where(e >= 0, 2, -1)  # metodo senza riserve
             okJ &= abs(V.invidia(ist, u, e, t) - bruto_J(ist, u, e, t)) < 1e-12
             okO &= (V.ottenibili(ist, e, t) == bruto_ott(ist, e, t)).all()
-    esito("t02_invidia = forza bruta (§3.2), 100 esiti su 20 istanze piccole", okJ)
-    esito("t03_ottenibili = forza bruta (§3.9), 100 esiti", okO)
+    esito("t02_invidia = forza bruta (§3.2), 200 esiti su 40 istanze piccole (anche con riserve)", okJ)
+    esito("t03_ottenibili = forza bruta (§3.9), 200 esiti", okO)
 
 
 def t04_considerati_autovalutazione():
-    os.environ["PREP_REGISTRO"] = os.path.join(LAV, "registro")  # il simulatore registra le chiamate: fuori dal repo
     ist = ns.istanza("G2_base", 0); uh = V.autovalutazione(ist); p = ist["par"]
     K = np.random.default_rng(1).permuted(np.tile(np.arange(40), (8000, 1)), axis=1)[:, :5]
-    C = V.considerati(ist, uh, K); li = ns.Corsa("G2_base", 0, "B6").lista(proposte=K).astype(int); ii = np.arange(8000)[:, None]
+    c6 = ns.Corsa("G2_base", 0, "B6"); c6.risposte(1, K); c6.risposte(2, K)
+    C = V.considerati(ist, uh, K); li = c6.lista(K).astype(int); ii = np.arange(8000)[:, None]
     l0 = ns.Corsa("G2_base", 0, "B5").lista().astype(int); C0 = V.considerati(ist, uh, np.zeros((8000, 0), int))
     esito("t04_autovalutazione e insieme considerato coerenti col simulatore (û identico; lista ⊆ C; |C| = 15 con e senza proposte, DD-7 a)",
           np.array_equal(uh, ns._vero("G2_base", 0)["uh"]) and C[ii, np.maximum(li, 0)].all() and (C.sum(1) == 15).all()
@@ -121,6 +122,19 @@ def t05_metriche_a_mano():
     tutti_peggio = np.full(N, L - 1); m3, _ = V.metriche(ist, u, tutti_peggio, np.full(N, 2), X, P, c, np.zeros(N, bool))
     esito("t05_metriche a mano (rbar, T3, V, e, Dcat; 'tutti al peggiore' rbar = 1; capacità violata rilevata)",
           ok and m2["viol_cap"] >= 1 and m3["rbar"] == 1 and m3["T3"] == 0)
+
+
+def t05b_esposizione_fuori_milano():
+    ist = ns.istanza("G2_base", 1); N = 8000; rng = np.random.default_rng(3); e = casuale(ist, rng.permutation(N)[:900], rng)
+    ist["netto_eq"] = veri.param(ist)["netto_eq"][ist["riga"]]; st = ist["origine"] == 2; A = (e >= 0) & ist["in_T"]
+    from scipy.stats import rankdata
+    y = np.full(N, np.nan); y[~st] = rankdata(ist["netto_eq"][~st]); xs, ys = [], []
+    for i in np.flatnonzero(A & ~st):  # forza bruta: media degli altri non studenti del lotto
+        o = np.flatnonzero((e == e[i]) & ~st); o = o[o != i]
+        if len(o): xs.append(y[i]); ys.append(y[o].mean())
+    E = V.esposizione(ist, e, A, ~st); g = {x["gruppo"] for x in V.sottogruppi(ist, np.ones(N), e, ns.criteri(ist)[2])}
+    esito("t05b_esposizione con netto_eq dei veri = forza bruta; sottogruppo fuori_milano presente",
+          not np.isnan(ist["netto_eq"][~st]).any() and abs(E - np.corrcoef(xs, ys)[0, 1]) < 1e-12 and "fuori_milano" in g)
 
 
 def t06_controlli_riserve():
@@ -157,6 +171,7 @@ def t08_fine_a_fine():
     rng = np.random.default_rng(12345); codici = {"q7": "B6", "k2": "B2", "z9": "B1", "m4": "B5", "a1": "B0", "b3": "B3-R", "c8": "B4-R"}
     inv = {v: k for k, v in codici.items()}; es, pr, sp = [], [], []
     for cella in [c for c in CELLE if "spinta" not in c]:
+        senza_c = "senza_C" in cella
         for r in range(3):
             ist = ns.istanza(cella, r); u = veri.utilita(ist); N = len(u); Q = ist["q"].sum()
             ordine = np.argsort(ist["lotteria"]); T = ist["in_T"]
@@ -164,14 +179,15 @@ def t08_fine_a_fine():
             m = {"B6": dittatura(ist, u, primi), "B2": casuale(ist, primi, rng), "B0": casuale(ist, primi, rng), "B3-R": casuale(ist, primi, rng),
                  "B1": dittatura(ist, u, ordine[T[ordine]])}  # B1 solo T*: più T* di B6 -> comparabilità violata
             m["B5"] = m["B6"]; m["B4-R"] = m["B6"]
+            if senza_c: m["B6"] = casuale(ist, primi, rng)  # B6 senza riserva C diverso: la condizione 4 di H-D ha Δ ≠ 0
             for v, e in m.items():
                 es.append(pd.DataFrame(dict(cella=cella, replica=r, variante=inv[v], nucleo=np.arange(N), lotto=e, tipo_posto=valido(ist, e, rng))))
-            if cella == "G2_base":
+            if cella == "G2_base" or cella in [f"G2_{s}" for s in RED]:  # proposte anche nelle G2 di reddito (serve, vedi dubbi)
                 K = rng.permuted(np.tile(np.arange(40), (N, 1)), axis=1)[:, :5]
                 for giro in (1, 3):
                     pr.append(pd.DataFrame(dict(cella=cella, replica=r, variante=inv["B6"], giro=giro, nucleo=np.repeat(np.arange(N), 5),
                                                 posizione=np.tile(np.arange(5), N), lotto=K.ravel(), risposta=giro == 1)))
-                for z in V.SPINTA:  # corse con spinta = stesso esito di B6: gamma-tilde = 0, H-K4a deve fallire
+                for z in [f"{'G2' if cella == 'G2_base' else cella}_{x}" for x in V_SPINTE]:  # corse con spinta = stesso esito di B6: gamma-tilde = 0, H-K4a deve fallire
                     sp.append(pd.DataFrame(dict(cella=z, replica=r, variante=inv["B6"], nucleo=np.arange(N), lotto=m["B6"], tipo_posto=valido(ist, m["B6"], rng))))
     es = pd.concat(es); a = es.variante.isin([inv["B6"]])
     scrivi_sigillo(os.path.join(LAV, "sig", "B6"), {"esito_sigillato.csv.gz": es[a], "proposte.csv.gz": pd.concat(pr), "spinta.csv.gz": pd.concat(sp)})
@@ -206,7 +222,15 @@ def t08_fine_a_fine():
     esito("t08f_H-K1c e H-K3 non passano (B5 = B4-R = B6: Δ = 0)", D["H-K1c"]["esito"] == "non passa" and D["H-K3"]["esito"] == "non passa")
     esito("t08g_H-K4a non passa con spinta senza effetto (gamma-tilde = 0)", D["H-K4a"]["esito"] == "non passa"
           and all(abs(g) < 1e-12 for g in D["H-K4a"]["gamma_tilde"].values()))
-    esito("t08h_etichetta di reddito: celle di reddito identiche -> 'regge al reddito'", D["H-K1a"]["reddito"] == "regge al reddito")
+    esito("t08h_etichetta di reddito: celle di reddito identiche -> 'regge al reddito' (anche H-K4a, con le spinte S9/S10)",
+          D["H-K1a"]["reddito"] == "regge al reddito" and D["H-K4a"]["reddito"] == "regge al reddito" and D["H-K4a"]["reddito_decisioni"] == ["non passa"] * 4)
+    cnd = pd.read_csv(os.path.join(LAV, "out", "condizioni.csv")); x = cnd[cnd.condizione == "quota <=10k con C - senza C"]
+    att = [np.mean(met[(met.cella == z) & (met.variante == "q7")].sort_values("replica").q10_A.values
+                   - met[(met.cella == V.SENZA_C[z]) & (met.variante == "q7")].sort_values("replica").q10_A.values) for z in V.PRINCIPALI]
+    esito("t08j_H-D condizione 4 sulle 4 celle principali appaiate alle celle senza riserva C (registro 29/11 p.1)",
+          len(x) == 4 and np.allclose(x.set_index("cella").loc[V.PRINCIPALI].stima.values, att) and any(abs(a) > 0 for a in att))
+    ctr = D["_controllo_riuso"]
+    esito("t08k_nessun riuso fuori da 'cambia input' = 0", ctr["riuso_non_ammesso"] == [])
     # rovescio: stessi dati, chiave scambiata (B6 <-> B2): la primaria non deve passare
     c2 = dict(codici, q7="B2", k2="B6"); json.dump(c2, open(os.path.join(LAV, "chiave2.json"), "w"))
     D2 = V.fase_decidi(os.path.join(LAV, "chiave2.json"))
@@ -259,9 +283,30 @@ def t11_guadagni():
           np.allclose(G["x"].loc[dv].values, att_x) and np.allclose(G["y"].loc[dv].values, att_y) and (att_x == 0).all() and (att_y <= 0).all())
 
 
+# ------------------------------------------------ t12: controlli del §5.2 p.6 (a) e (b)
+def t12_controlli_5_2():
+    vero = V.SHA_S; V.SHA_S = hashlib.sha256(b"12345").hexdigest()  # S finto solo per il test
+    a, b = V.repliche_pulite(12345), V.repliche_pulite(12345); V.SHA_S = vero
+    try: V.repliche_pulite(12345); rifiuta = False
+    except AssertionError: rifiuta = True
+    sig = os.path.join(LAV, "repo_B", "SIGILLO.txt"); es = os.path.join(LAV, "sig", "altri", "esito_sigillato.csv.gz")
+    d = pd.read_csv(es, dtype={"cella": str, "variante": str}); ok_hash = V.confronta_hash(sig, es) == []
+    d.loc[(d.cella == "G2_base") & (d.variante == "k2") & (d.replica == 1) & (d.nucleo == 0), "lotto"] = 7
+    d.loc[(d.cella == "G2_base") & (d.variante == "k2") & (d.replica == 1) & (d.nucleo == 0), "tipo_posto"] = 2
+    f2 = os.path.join(LAV, "pulito.csv.gz"); d.to_csv(f2, index=False); diverse = V.confronta_hash(sig, f2)
+    m = os.path.join(LAV, "metodo_finto"); os.makedirs(m, exist_ok=True)
+    open(os.path.join(m, "buono.py"), "w").write("import nuclei_sim as ns\nc = ns.Corsa('G2_base', 0, 'B5')\nl = c.lista()\n")
+    open(os.path.join(m, "cattivo.py"), "w").write("import veri\nz = ns._vero('G2_base', 0)\nimport inspect\nx = open('/tmp/qualcosa')\n")
+    cc = V.controllo_codice(m)
+    esito("t12_§5.2 p.6: 20 repliche distinte per cella, riproducibili, S sbagliato rifiutato; hash riprodotti e 1 replica alterata trovata; codice vietato trovato",
+          a == b and all(len(set(v)) == 20 for v in a.values()) and rifiuta and ok_hash and diverse == ["G2_base k2 1"]
+          and len(cc["vietati"]) == 3 and all(x.startswith("cattivo.py") for x in cc["vietati"]) and any("open(" in x for x in cc["da_guardare"]))
+
+
 if __name__ == "__main__":
-    t01_ranghi(); t02_t03_invidia_ottenibili(); t04_considerati_autovalutazione(); t05_metriche_a_mano(); t06_controlli_riserve(); t07_p_holm(); t11_guadagni()
-    tv, td = t08_fine_a_fine(); t09_hk4a_iniettato(); pot = t10_taglia_potenza()
+    t01_ranghi(); t02_t03_invidia_ottenibili(); t04_considerati_autovalutazione(); t05_metriche_a_mano(); t05b_esposizione_fuori_milano()
+    t06_controlli_riserve(); t07_p_holm(); t11_guadagni()
+    tv, td = t08_fine_a_fine(); t12_controlli_5_2(); t09_hk4a_iniettato(); pot = t10_taglia_potenza()
     json.dump(dict(esiti=ESITI, secondi_per_valutazione=tv, secondi_decidi=td, potenza={k: list(v) for k, v in pot.items()}),
               open(os.path.join(LAV, "test_esito.json"), "w"), indent=1)
     print("TUTTI PASSANO" if all(v == "passa" for v in ESITI.values()) else "ALCUNI NON PASSANO")

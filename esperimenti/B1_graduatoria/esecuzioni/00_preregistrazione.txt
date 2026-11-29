@@ -42,3 +42,15 @@ Misura su 3 repliche PROVVISORIO_G2_base (40 × 8.000, veri finti, 1 processo, m
 conto_esecuzioni.csv, agente B1: 13.000 esecuzioni principali + 4.000 deviazioni = 17.000 [V].
 Stima: 13.000 × 0,146 + 4.000 × 0,0359 ≈ 2.037 s ≈ 0,57 h (con il massimo per replica, 0,270 s: ≈ 1,0 h). Budget 72 h:
 nessun ripiego dovuto a B1. Esclusi: avvio di Python per ogni comando (~1 s per parte) e scrittura del sigillo [L, non misurati a parte].
+
+AGGIORNAMENTO 2026-11-29 (interfaccia del preparatore 1-bis, commit 2604c71; prima di ogni istanza vera e di ogni sigillo vero)
+- Simulatore: nuclei_sim.Corsa(cella, r, "B1", devia) con una sola lista() per corsa (INTERFACCIA §2.2); niente nomi ns._*.
+  La lotteria sta nel componente `casuali`, ma resta ist["lotteria"] nel dict piatto [V]. Le letture H-B1-1…9, 11 e 12 non cambiano.
+- H-B1-10 (aggiornata): ogni deviazione è una nuova Corsa con devia = (i, d), d ∈ {tronca3, scambia12}, per le celle che il
+  simulatore ammette (nome che finisce in "G2_base", r < 100, i in `dev`): nel confronto vale solo per G2_base. La graduatoria
+  della corsa base si riusa (non dipende dalle liste).
+- Test aggiunti: istanze PROVVISORIO_piccole_q (q > 1) e rigioco senza PREP_VERI (stesso esito dal solo registro, §5.2 p.6 a).
+- Tempi nuovi [V], 3 repliche PROVVISORIO_G2_base, 1 processo, macchina condivisa:
+  replica principale 0,592 / 0,296 / 0,203 s (mediana 0,296 s); 40 deviazioni 4,886 / 3,911 / 3,911 s (mediana 0,098 s per
+  esecuzione: ogni Corsa ricarica l'istanza e scrive il registro). conto_esecuzioni.csv: 13.000 principali + 4.000 deviazioni.
+  Stima [I]: 13.000 × 0,296 + 4.000 × 0,098 ≈ 4.237 s ≈ 1,18 h (con i massimi ≈ 2,27 h). Budget 72 h: nessun ripiego dovuto a B1.
