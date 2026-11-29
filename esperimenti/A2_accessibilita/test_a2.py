@@ -1,4 +1,4 @@
-"""Invarianti A2 (pre-registrazione §4 A-I) sugli output di run.py. Uso: python -m pytest test_a2.py"""
+"""Invarianti A2 (pre-registrazione §4 A-I) sugli output di run.py. Uso: python test_a2.py"""
 import os, json, numpy as np, pandas as pd
 import run
 
@@ -34,3 +34,10 @@ def test_fuori_milano_e_scuola():  # I3, I4 sui nuclei con un solo tipo di ancor
     for v in run.LIV:
         solo = g.tipo.agg(lambda t: set(t) == {"scuola_" + v}); i = solo[solo].index[:50]
         if len(i): assert np.allclose(tb[i], T[:, D.k[D.tipo == v].unique()].min(1)[None, :], atol=1e-4)
+
+
+if __name__ == "__main__":
+    for n, f in list(globals().items()):
+        if n.startswith("test_"):
+            try: f(); print("PASSA", n)
+            except AssertionError: print("NON PASSA", n)

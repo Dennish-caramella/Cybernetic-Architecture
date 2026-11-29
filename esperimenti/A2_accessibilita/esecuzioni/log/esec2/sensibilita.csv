@@ -1,0 +1,68 @@
+variante,categoria,spearman,delta_mediano_min,robusto
+S3_p10,anziani soli,0.988,-3.0,True
+S3_p10,famiglie con figli minorenni,0.9889,-1.5,True
+S3_p10,giovani coppie,0.99,-2.5,True
+S3_p10,giovani soli e nuovi arrivati,0.9888,-3.0,True
+S3_p10,nessuna categoria,0.9894,-3.0,True
+S3_p10,studenti fuori sede,0.9838,-3.0,True
+S3_p90,anziani soli,0.9925,3.0,True
+S3_p90,famiglie con figli minorenni,0.9959,1.25,True
+S3_p90,giovani coppie,0.9942,2.5,True
+S3_p90,giovani soli e nuovi arrivati,0.994,2.5,True
+S3_p90,nessuna categoria,0.9938,2.5,True
+S3_p90,studenti fuori sede,0.9858,3.0,True
+S1_ora10,anziani soli,0.9938,1.0,True
+S1_ora10,famiglie con figli minorenni,0.9966,0.25,True
+S1_ora10,giovani coppie,0.9957,0.5,True
+S1_ora10,giovani soli e nuovi arrivati,0.9947,0.5,True
+S1_ora10,nessuna categoria,0.9944,0.5,True
+S1_ora10,studenti fuori sede,0.9873,0.0,True
+S2_mercoledi,anziani soli,0.9999,0.0,True
+S2_mercoledi,famiglie con figli minorenni,1.0,0.0,True
+S2_mercoledi,giovani coppie,1.0,0.0,True
+S2_mercoledi,giovani soli e nuovi arrivati,1.0,0.0,True
+S2_mercoledi,nessuna categoria,0.9999,0.0,True
+S2_mercoledi,studenti fuori sede,1.0,0.0,True
+S2_sabato,anziani soli,0.9881,0.0,True
+S2_sabato,famiglie con figli minorenni,0.9952,0.0,True
+S2_sabato,giovani coppie,0.9911,0.0,True
+S2_sabato,giovani soli e nuovi arrivati,0.9898,0.0,True
+S2_sabato,nessuna categoria,0.9901,0.0,True
+S2_sabato,studenti fuori sede,0.9834,0.0,True
+S4_v36,anziani soli,0.9931,4.0,True
+S4_v36,famiglie con figli minorenni,0.9938,2.6667,True
+S4_v36,giovani coppie,0.9941,3.5,True
+S4_v36,giovani soli e nuovi arrivati,0.9931,4.0,True
+S4_v36,nessuna categoria,0.9929,3.5,True
+S4_v36,studenti fuori sede,0.9896,4.0,True
+S5_k20,anziani soli,1.0,0.0,True
+S5_k20,famiglie con figli minorenni,0.9979,-1.1667,True
+S5_k20,giovani coppie,0.999,-1.5,True
+S5_k20,giovani soli e nuovi arrivati,0.9993,0.0,True
+S5_k20,nessuna categoria,0.9978,0.0,True
+S5_k20,studenti fuori sede,1.0,0.0,True
+S5_k45,anziani soli,1.0,0.0,True
+S5_k45,famiglie con figli minorenni,0.9975,1.0833,True
+S5_k45,giovani coppie,0.996,1.5,True
+S5_k45,giovani soli e nuovi arrivati,0.9994,0.0,True
+S5_k45,nessuna categoria,0.9978,0.0,True
+S5_k45,studenti fuori sede,1.0,0.0,True
+S6_stazione_aria,anziani soli,1.0,0.0,True
+S6_stazione_aria,famiglie con figli minorenni,0.999,0.0,True
+S6_stazione_aria,giovani coppie,0.9993,0.0,True
+S6_stazione_aria,giovani soli e nuovi arrivati,1.0,0.0,True
+S6_stazione_aria,nessuna categoria,0.9998,0.0,True
+S6_stazione_aria,studenti fuori sede,1.0,0.0,True
+S7_scuola_aria,anziani soli,1.0,0.0,True
+S7_scuola_aria,famiglie con figli minorenni,0.9879,0.1667,True
+S7_scuola_aria,giovani coppie,1.0,0.0,True
+S7_scuola_aria,giovani soli e nuovi arrivati,1.0,0.0,True
+S7_scuola_aria,nessuna categoria,1.0,0.0,True
+S7_scuola_aria,studenti fuori sede,1.0,0.0,True
+S8_mmg_lotto,anziani soli,0.4944,-35.0,False
+S8_mmg_lotto,famiglie con figli minorenni,0.9998,0.0,True
+S8_mmg_lotto,giovani coppie,1.0,0.0,True
+S8_mmg_lotto,giovani soli e nuovi arrivati,1.0,0.0,True
+S8_mmg_lotto,nessuna categoria,0.9928,-5.5,True
+S8_mmg_lotto,studenti fuori sede,1.0,0.0,True
+S9_servizi_v36,tutte,0.9981,2.0,True

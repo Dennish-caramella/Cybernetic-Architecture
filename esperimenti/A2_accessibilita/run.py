@@ -119,12 +119,12 @@ def ttm(O, Dd, giorno=GIORNO, ora=ORA, vel=VEL, piedi=False, perc=(10, 50, 90)):
     import r5py
     k = dict(transport_modes=[r5py.TransportMode.WALK], max_time_walking=dt.timedelta(minutes=150), percentiles=[50]) if piedi else \
         dict(transport_modes=[r5py.TransportMode.TRANSIT, r5py.TransportMode.WALK], max_time_walking=dt.timedelta(minutes=20), percentiles=list(perc))
-    m = r5py.TravelTimeMatrix(rete(), origins=wgs(O, np.arange(len(O))), destinations=wgs(Dd, np.arange(len(Dd))),
+    m = r5py.TravelTimeMatrix(rete(), origins=wgs(O, np.arange(len(O))), destinations=wgs(Dd, np.arange(len(Dd)) + 10**7),
                               departure=dt.datetime.combine(giorno, dt.time(ora)), departure_time_window=dt.timedelta(hours=2),
                               speed_walking=vel, max_time=dt.timedelta(minutes=150), snap_to_network=True, **k)
     out = {}
     for c in [c for c in m.columns if c.startswith("travel_time")]:
-        M = np.full((len(O), len(Dd)), np.nan, np.float32); M[m.from_id.values, m.to_id.values] = m[c].values; out[c] = M
+        M = np.full((len(O), len(Dd)), np.nan, np.float32); M[m.from_id.values, m.to_id.values - 10**7] = m[c].values; out[c] = M  # id distinti: r5py mette 0 se from_id == to_id
     return out[next(iter(out))] if piedi else [out[f"travel_time_p{p}"] for p in perc]
 
 

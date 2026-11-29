@@ -1,0 +1,434 @@
+colonna,id,classe,in_bacino,x,y
+0,E00168,lotto edificabile,True,504675.7,5031597.7
+1,E00169,lotto edificabile,True,504801.1,5033864.9
+2,E00171,lotto edificabile,True,506016.0,5033699.6
+3,E00172,lotto edificabile,True,506199.2,5037754.5
+4,E00173,lotto edificabile,True,507103.3,5036109.7
+5,E00174,lotto edificabile,True,507496.1,5040838.0
+6,E00175,lotto edificabile,True,507525.1,5039160.1
+7,E00176,lotto edificabile,True,507687.1,5039544.7
+8,E00177,lotto edificabile,True,507805.4,5039689.8
+9,E00178,lotto edificabile,True,507851.2,5040789.6
+10,E00179,lotto edificabile,True,507887.5,5034136.3
+11,E00180,lotto edificabile,True,507975.7,5039561.5
+12,E00181,lotto edificabile,True,508252.8,5039372.4
+13,E00182,lotto edificabile,True,508262.3,5039598.0
+14,E00183,lotto edificabile,True,508318.2,5034300.1
+15,E00184,lotto edificabile,True,508319.8,5039946.1
+16,E00185,lotto edificabile,True,508438.5,5040271.6
+17,E00186,lotto edificabile,True,508454.2,5035495.8
+18,E00187,lotto edificabile,True,508669.2,5040694.9
+19,E00188,lotto edificabile,True,508745.3,5040425.4
+20,E00189,lotto edificabile,True,508777.0,5033137.3
+21,E00190,lotto edificabile,True,509002.5,5039720.8
+22,E00191,lotto edificabile,True,509065.5,5039580.7
+23,E00192,lotto edificabile,True,509213.9,5032887.3
+24,E00193,lotto edificabile,True,509266.9,5036728.2
+25,E00194,lotto edificabile,True,509580.4,5034049.9
+26,E00195,lotto edificabile,True,509631.0,5032002.2
+27,E00196,lotto edificabile,True,509658.6,5036403.1
+28,E00197,lotto edificabile,True,509672.6,5039094.2
+29,E00198,lotto edificabile,True,509781.9,5035948.4
+30,E00199,lotto edificabile,True,509818.4,5037324.5
+31,E00200,lotto edificabile,True,509882.9,5037180.5
+32,E00201,lotto edificabile,True,509959.2,5038967.1
+33,E00202,lotto edificabile,True,510036.1,5036223.3
+34,E00203,lotto edificabile,True,510036.8,5036011.5
+35,E00204,lotto edificabile,True,510282.2,5038834.5
+36,E00205,lotto edificabile,True,510312.1,5031714.4
+37,E00206,lotto edificabile,True,510343.4,5031857.1
+38,E00207,lotto edificabile,True,510359.8,5038619.1
+39,E00208,lotto edificabile,True,510362.2,5032759.1
+40,E00209,lotto edificabile,True,510395.7,5039094.3
+41,E00210,lotto edificabile,True,510589.2,5038153.7
+42,E00211,lotto edificabile,True,510705.7,5038415.8
+43,E00212,lotto edificabile,True,510712.5,5038866.1
+44,E00213,lotto edificabile,True,511067.5,5037492.7
+45,E00214,lotto edificabile,True,511217.9,5037655.4
+46,E00215,lotto edificabile,True,511250.0,5039220.4
+47,E00216,lotto edificabile,True,511441.0,5032205.5
+48,E00217,lotto edificabile,True,511453.6,5032582.8
+49,E00218,lotto edificabile,True,511494.0,5031133.6
+50,E00219,lotto edificabile,True,511646.3,5036477.7
+51,E00220,lotto edificabile,True,511676.9,5032778.0
+52,E00221,lotto edificabile,True,511699.2,5039782.2
+53,E00222,lotto edificabile,True,511715.8,5031130.3
+54,E00223,lotto edificabile,True,511839.4,5041012.2
+55,E00224,lotto edificabile,True,511866.7,5039757.3
+56,E00225,lotto edificabile,True,511918.3,5031093.2
+57,E00226,lotto edificabile,True,511941.7,5032182.2
+58,E00227,lotto edificabile,True,512006.1,5037209.7
+59,E00228,lotto edificabile,True,512018.2,5033984.0
+60,E00229,lotto edificabile,True,512050.0,5032405.9
+61,E00230,lotto edificabile,True,512153.9,5032869.3
+62,E00231,lotto edificabile,True,512158.5,5029402.2
+63,E00232,lotto edificabile,True,512170.9,5032800.2
+64,E00233,lotto edificabile,True,512185.6,5032368.5
+65,E00234,lotto edificabile,True,512295.7,5036234.3
+66,E00235,lotto edificabile,True,512390.2,5039406.0
+67,E00236,lotto edificabile,True,512426.5,5036158.3
+68,E00237,lotto edificabile,True,512525.3,5039296.0
+69,E00238,lotto edificabile,True,512584.4,5032178.9
+70,E00239,lotto edificabile,True,512675.1,5037258.1
+71,E00240,lotto edificabile,True,512695.9,5027886.0
+72,E00241,lotto edificabile,True,512730.7,5039003.6
+73,E00242,lotto edificabile,True,512763.7,5032942.5
+74,E00243,lotto edificabile,True,512810.5,5042189.3
+75,E00244,lotto edificabile,True,512814.1,5038125.0
+76,E00245,lotto edificabile,True,512856.0,5042057.6
+77,E00246,lotto edificabile,True,512867.1,5028858.2
+78,E00247,lotto edificabile,True,512973.9,5032740.3
+79,E00248,lotto edificabile,True,513022.6,5037938.3
+80,E00249,lotto edificabile,True,513068.2,5036983.3
+81,E00250,lotto edificabile,True,513158.0,5042017.4
+82,E00251,lotto edificabile,True,513189.1,5031289.8
+83,E00252,lotto edificabile,True,513245.4,5033286.1
+84,E00253,lotto edificabile,True,513299.4,5037567.0
+85,E00254,lotto edificabile,True,513315.5,5038997.6
+86,E00255,lotto edificabile,True,513316.3,5029726.9
+87,E00256,lotto edificabile,True,513394.0,5042269.0
+88,E00257,lotto edificabile,True,513454.0,5037654.8
+89,E00258,lotto edificabile,True,513474.1,5037384.2
+90,E00259,lotto edificabile,True,513480.5,5037748.1
+91,E00260,lotto edificabile,True,513555.0,5041816.4
+92,E00261,lotto edificabile,True,513655.2,5037597.4
+93,E00262,lotto edificabile,True,513694.6,5032116.4
+94,E00263,lotto edificabile,True,514007.1,5037697.8
+95,E00264,lotto edificabile,True,514035.1,5037518.3
+96,E00265,lotto edificabile,True,514050.9,5031699.8
+97,E00266,lotto edificabile,True,514138.3,5039109.9
+98,E00267,lotto edificabile,True,514186.0,5037318.8
+99,E00268,lotto edificabile,True,514208.4,5036455.1
+100,E00269,lotto edificabile,True,514226.1,5037215.9
+101,E00270,lotto edificabile,True,514314.2,5038863.7
+102,E00271,lotto edificabile,True,514447.6,5036238.5
+103,E00272,lotto edificabile,True,514650.2,5032326.1
+104,E00273,lotto edificabile,True,514830.1,5039837.7
+105,E00274,lotto edificabile,True,514884.3,5032456.2
+106,E00275,lotto edificabile,True,515010.4,5040174.5
+107,E00276,lotto edificabile,True,515172.8,5039964.8
+108,E00277,lotto edificabile,True,515341.8,5036811.5
+109,E00278,lotto edificabile,True,515421.1,5033846.1
+110,E00279,lotto edificabile,True,515431.2,5032488.6
+111,E00280,lotto edificabile,True,515443.0,5040160.2
+112,E00281,lotto edificabile,True,515488.3,5040173.7
+113,E00282,lotto edificabile,True,515592.9,5030608.7
+114,E00283,lotto edificabile,True,515628.1,5040230.3
+115,E00284,lotto edificabile,True,515645.3,5040081.2
+116,E00285,lotto edificabile,True,515698.9,5032343.4
+117,E00286,lotto edificabile,True,515719.8,5040180.4
+118,E00287,lotto edificabile,True,515820.8,5031969.6
+119,E00288,lotto edificabile,True,515890.2,5040211.6
+120,E00289,lotto edificabile,True,515924.1,5032411.5
+121,E00290,lotto edificabile,True,515937.8,5032086.2
+122,E00291,lotto edificabile,True,515945.0,5040758.0
+123,E00292,lotto edificabile,True,515966.2,5040157.9
+124,E00293,lotto edificabile,True,515966.5,5031949.8
+125,E00294,lotto edificabile,True,516030.6,5031678.3
+126,E00295,lotto edificabile,True,516167.9,5032529.7
+127,E00296,lotto edificabile,True,516222.2,5032111.9
+128,E00297,lotto edificabile,True,516347.2,5031257.3
+129,E00298,lotto edificabile,True,516508.9,5032495.0
+130,E00299,lotto edificabile,True,516551.0,5031343.0
+131,E00300,lotto edificabile,True,516601.5,5041777.4
+132,E00301,lotto edificabile,True,516776.8,5038518.6
+133,E00302,lotto edificabile,True,516797.4,5039895.4
+134,E00303,lotto edificabile,True,516802.1,5038534.9
+135,E00304,lotto edificabile,True,516829.4,5041236.5
+136,E00305,lotto edificabile,True,516858.6,5040720.4
+137,E00306,lotto edificabile,True,516859.2,5040493.2
+138,E00307,lotto edificabile,True,516917.0,5039868.9
+139,E00308,lotto edificabile,True,516966.7,5040451.7
+140,E00309,lotto edificabile,True,517072.6,5037237.8
+141,E00310,lotto edificabile,True,517103.1,5040314.6
+142,E00311,lotto edificabile,True,517148.4,5032646.9
+143,E00312,lotto edificabile,True,517387.1,5033984.1
+144,E00313,lotto edificabile,True,517391.3,5039557.8
+145,E00314,lotto edificabile,True,517692.6,5033986.0
+146,E00315,lotto edificabile,True,517725.2,5040566.6
+147,E00316,lotto edificabile,True,517725.7,5033846.8
+148,E00317,lotto edificabile,True,517827.4,5033556.7
+149,E00318,lotto edificabile,True,517867.0,5032606.9
+150,E00319,lotto edificabile,True,517918.6,5033797.3
+151,E00320,lotto edificabile,True,518000.5,5033965.8
+152,E00321,lotto edificabile,True,518004.2,5038984.6
+153,E00322,lotto edificabile,True,518191.0,5032562.9
+154,E00323,lotto edificabile,True,518195.6,5039670.1
+155,E00324,lotto edificabile,True,518344.3,5031764.1
+156,E00325,lotto edificabile,True,518367.2,5033947.1
+157,E00326,lotto edificabile,True,518412.2,5032541.9
+158,E00327,lotto edificabile,True,518480.5,5034723.2
+159,E00328,lotto edificabile,True,518516.8,5031477.8
+160,E00329,lotto edificabile,True,518587.4,5037917.8
+161,E00330,lotto edificabile,True,518595.6,5039631.9
+162,E00331,lotto edificabile,True,518624.5,5031971.0
+163,E00332,lotto edificabile,True,518657.4,5036745.8
+164,E00333,lotto edificabile,True,518659.0,5037799.3
+165,E00334,lotto edificabile,True,518679.8,5039980.8
+166,E00335,lotto edificabile,True,518705.5,5031642.6
+167,E00336,lotto edificabile,True,518709.4,5038079.0
+168,E00337,lotto edificabile,True,518745.1,5040063.5
+169,E00338,lotto edificabile,True,518771.6,5036019.1
+170,E00339,lotto edificabile,True,518797.9,5034520.6
+171,E00340,lotto edificabile,True,518821.9,5033352.0
+172,E00341,lotto edificabile,True,518822.8,5039981.9
+173,E00342,lotto edificabile,True,518828.0,5033271.6
+174,E00343,lotto edificabile,True,518841.7,5036277.3
+175,E00344,lotto edificabile,True,518874.3,5039382.9
+176,E00345,lotto edificabile,True,518882.9,5031039.3
+177,E00346,lotto edificabile,True,518928.8,5032764.6
+178,E00347,lotto edificabile,True,518945.3,5039418.4
+179,E00348,lotto edificabile,True,519023.6,5035475.6
+180,E00349,lotto edificabile,True,519028.9,5035693.8
+181,E00350,lotto edificabile,True,519059.3,5031230.4
+182,E00351,lotto edificabile,True,519059.9,5033379.9
+183,E00352,lotto edificabile,True,519097.3,5036109.4
+184,E00353,lotto edificabile,True,519103.5,5031822.4
+185,E00354,lotto edificabile,True,519135.7,5036630.5
+186,E00355,lotto edificabile,True,519149.3,5031964.9
+187,E00356,lotto edificabile,True,519220.6,5031770.3
+188,E00357,lotto edificabile,True,519238.2,5031681.4
+189,E00358,lotto edificabile,True,519255.7,5040116.0
+190,E00359,lotto edificabile,True,519354.4,5030708.4
+191,E00360,lotto edificabile,True,519380.8,5040052.8
+192,E00361,lotto edificabile,True,519449.8,5032109.4
+193,E00362,lotto edificabile,True,519467.2,5031415.1
+194,E00363,lotto edificabile,True,519476.3,5035996.6
+195,E00364,lotto edificabile,True,519507.0,5030563.6
+196,E00365,lotto edificabile,True,519581.7,5031362.5
+197,E00366,lotto edificabile,True,519600.8,5031684.4
+198,E00367,lotto edificabile,True,519601.6,5038880.8
+199,E00368,lotto edificabile,True,519604.1,5033703.3
+200,E00369,lotto edificabile,True,519634.6,5031856.4
+201,E00370,lotto edificabile,True,519728.0,5032061.2
+202,E00371,lotto edificabile,True,519889.4,5031765.2
+203,E00372,lotto edificabile,True,519912.6,5036024.7
+204,E00373,lotto edificabile,True,519925.6,5032052.4
+205,E00374,lotto edificabile,True,519927.1,5036308.4
+206,E00375,lotto edificabile,True,519973.1,5032177.6
+207,E00376,lotto edificabile,True,520010.3,5036621.5
+208,E00377,lotto edificabile,True,520212.5,5036422.0
+209,E00378,lotto edificabile,True,520309.9,5036090.7
+210,E00379,lotto edificabile,True,520338.3,5036195.1
+211,E00380,lotto edificabile,True,520370.0,5031119.5
+212,E00381,lotto edificabile,True,520510.2,5039763.2
+213,E00382,lotto edificabile,True,520518.8,5036305.4
+214,E00383,lotto edificabile,True,521258.7,5039222.7
+215,R00001,lotto da riusare,True,503675.3,5032888.4
+216,R00002,lotto da riusare,True,508374.3,5033339.1
+217,R00003,lotto da riusare,True,508561.5,5033801.0
+218,R00004,lotto da riusare,True,509145.8,5040643.4
+219,R00005,lotto da riusare,True,510063.0,5031715.6
+220,R00006,lotto da riusare,True,510353.9,5039122.9
+221,R00009,lotto da riusare,True,511825.5,5031145.3
+222,R00010,lotto da riusare,True,511829.2,5040896.2
+223,R00011,lotto da riusare,True,511880.1,5031151.2
+224,R00012,lotto da riusare,True,511923.4,5039857.8
+225,R00013,lotto da riusare,True,512014.4,5031918.7
+226,R00014,lotto da riusare,True,512044.4,5034011.6
+227,R00017,lotto da riusare,True,512201.3,5031791.9
+228,R00018,lotto da riusare,True,512224.7,5032748.7
+229,R00019,lotto da riusare,True,512258.4,5041270.2
+230,R00021,lotto da riusare,True,512446.5,5039858.1
+231,R00022,lotto da riusare,True,512870.9,5039399.2
+232,R00023,lotto da riusare,True,512885.5,5041794.0
+233,R00024,lotto da riusare,True,512952.0,5039426.8
+234,R00025,lotto da riusare,True,512961.4,5038877.9
+235,R00026,lotto da riusare,True,513034.1,5039610.3
+236,R00027,lotto da riusare,True,513077.8,5031774.4
+237,R00029,lotto da riusare,True,513199.8,5039777.5
+238,R00030,lotto da riusare,True,513303.2,5039480.7
+239,R00031,lotto da riusare,True,513360.3,5039501.7
+240,R00032,lotto da riusare,True,513377.2,5035761.1
+241,R00034,lotto da riusare,True,513421.5,5042292.0
+242,R00035,lotto da riusare,True,513448.4,5039801.4
+243,R00036,lotto da riusare,True,513452.9,5039751.5
+244,R00037,lotto da riusare,True,513456.8,5042354.7
+245,R00038,lotto da riusare,True,513470.1,5042383.5
+246,R00039,lotto da riusare,True,513488.5,5032797.3
+247,R00040,lotto da riusare,True,513571.7,5037745.5
+248,R00042,lotto da riusare,True,513595.8,5038574.1
+249,R00043,lotto da riusare,True,513698.4,5037596.6
+250,R00044,lotto da riusare,True,513768.7,5030187.4
+251,R00045,lotto da riusare,True,513793.9,5038217.8
+252,R00046,lotto da riusare,True,513860.5,5039805.8
+253,R00047,lotto da riusare,True,513910.7,5033711.2
+254,R00049,lotto da riusare,True,513998.0,5036263.5
+255,R00050,lotto da riusare,True,514018.6,5040762.5
+256,R00051,lotto da riusare,True,514032.0,5039358.0
+257,R00053,lotto da riusare,True,514069.1,5038749.3
+258,R00054,lotto da riusare,True,514106.2,5039120.9
+259,R00055,lotto da riusare,True,514165.5,5037604.3
+260,R00056,lotto da riusare,True,514174.6,5038610.4
+261,R00058,lotto da riusare,True,514216.6,5038860.9
+262,R00059,lotto da riusare,True,514224.8,5037896.2
+263,R00060,lotto da riusare,True,514242.5,5037968.3
+264,R00061,lotto da riusare,True,514255.1,5040765.8
+265,R00062,lotto da riusare,True,514265.4,5038849.7
+266,R00063,lotto da riusare,True,514351.2,5035867.2
+267,R00064,lotto da riusare,True,514472.1,5034309.4
+268,R00067,lotto da riusare,True,514828.5,5040412.4
+269,R00068,lotto da riusare,True,514859.2,5037736.9
+270,R00072,lotto da riusare,True,515059.5,5040147.8
+271,R00073,lotto da riusare,True,515198.3,5031163.1
+272,R00074,lotto da riusare,True,515220.7,5038663.3
+273,R00075,lotto da riusare,True,515323.9,5040012.6
+274,R00076,lotto da riusare,True,515382.6,5040839.1
+275,R00077,lotto da riusare,True,515468.9,5030984.9
+276,R00078,lotto da riusare,True,515559.9,5040354.3
+277,R00079,lotto da riusare,True,515628.1,5038637.7
+278,R00081,lotto da riusare,True,515772.6,5040119.2
+279,R00082,lotto da riusare,True,515890.8,5040514.1
+280,R00083,lotto da riusare,True,516103.2,5039271.1
+281,R00084,lotto da riusare,True,516106.5,5039254.5
+282,R00087,lotto da riusare,True,516201.7,5039533.7
+283,R00088,lotto da riusare,True,516241.4,5038724.3
+284,R00089,lotto da riusare,True,516283.1,5039183.7
+285,R00090,lotto da riusare,True,516297.6,5038844.9
+286,R00091,lotto da riusare,True,516363.1,5037750.7
+287,R00092,lotto da riusare,True,516466.4,5031290.1
+288,R00096,lotto da riusare,True,516784.0,5031703.0
+289,R00097,lotto da riusare,True,516827.1,5031710.7
+290,R00098,lotto da riusare,True,516845.3,5037295.7
+291,R00099,lotto da riusare,True,516857.1,5040006.1
+292,R00101,lotto da riusare,True,516881.2,5040048.8
+293,R00102,lotto da riusare,True,517059.4,5038015.5
+294,R00103,lotto da riusare,True,517137.0,5038150.8
+295,R00105,lotto da riusare,True,517203.8,5040260.5
+296,R00106,lotto da riusare,True,517214.9,5031237.7
+297,R00107,lotto da riusare,True,517261.7,5039550.1
+298,R00109,lotto da riusare,True,517276.7,5032750.5
+299,R00110,lotto da riusare,True,517301.2,5039980.8
+300,R00111,lotto da riusare,True,517433.3,5032811.8
+301,R00112,lotto da riusare,True,517538.6,5039334.9
+302,R00114,lotto da riusare,True,517612.8,5033766.9
+303,R00115,lotto da riusare,True,517746.7,5033729.3
+304,R00116,lotto da riusare,True,517789.5,5039468.1
+305,R00117,lotto da riusare,True,517795.9,5037386.6
+306,R00118,lotto da riusare,True,517834.4,5033528.7
+307,R00119,lotto da riusare,True,517860.4,5037795.4
+308,R00120,lotto da riusare,True,517911.2,5033818.3
+309,R00121,lotto da riusare,True,517939.7,5033724.0
+310,R00122,lotto da riusare,True,517974.2,5033690.4
+311,R00123,lotto da riusare,True,517981.7,5039122.1
+312,R00124,lotto da riusare,True,518017.6,5039397.5
+313,R00126,lotto da riusare,True,518107.2,5034085.9
+314,R00127,lotto da riusare,True,518159.5,5032443.7
+315,R00128,lotto da riusare,True,518204.4,5038308.2
+316,R00130,lotto da riusare,True,518262.8,5039614.3
+317,R00131,lotto da riusare,True,518284.4,5039676.1
+318,R00132,lotto da riusare,True,518296.5,5031889.1
+319,R00133,lotto da riusare,True,518424.3,5032450.3
+320,R00134,lotto da riusare,True,518443.2,5033707.5
+321,R00136,lotto da riusare,True,518591.4,5031881.0
+322,R00138,lotto da riusare,True,518822.5,5030929.0
+323,R00139,lotto da riusare,True,518848.4,5034535.4
+324,R00140,lotto da riusare,True,518863.2,5039589.7
+325,R00141,lotto da riusare,True,518972.8,5039552.6
+326,R00143,lotto da riusare,True,519075.2,5039094.3
+327,R00144,lotto da riusare,True,519088.9,5039519.5
+328,R00145,lotto da riusare,True,519094.8,5033431.7
+329,R00146,lotto da riusare,True,519119.8,5032768.5
+330,R00147,lotto da riusare,True,519125.1,5035429.9
+331,R00149,lotto da riusare,True,519204.6,5036938.5
+332,R00150,lotto da riusare,True,519205.5,5036651.6
+333,R00151,lotto da riusare,True,519236.5,5036600.2
+334,R00153,lotto da riusare,True,519324.0,5039488.4
+335,R00154,lotto da riusare,True,519325.9,5032426.0
+336,R00156,lotto da riusare,True,519422.5,5035156.6
+337,R00159,lotto da riusare,True,519610.9,5040487.7
+338,R00160,lotto da riusare,True,519774.5,5039966.6
+339,R00161,lotto da riusare,True,519869.6,5036373.8
+340,R00162,lotto da riusare,True,519935.2,5034391.1
+341,R00164,lotto da riusare,True,520143.1,5039826.2
+342,R00165,lotto da riusare,True,520255.9,5030792.9
+343,R00166,lotto da riusare,True,520377.9,5035938.4
+344,R00167,lotto da riusare,True,520683.2,5039843.0
+345,E00170,lotto edificabile,False,504811.5,5031384.2
+346,G00652,"edificabile per destinazione, non verificato",False,509010.5,5034582.6
+347,G00653,"edificabile per destinazione, non verificato",False,509074.9,5034294.7
+348,G00654,"edificabile per destinazione, non verificato",False,509109.9,5034721.4
+349,G00655,"edificabile per destinazione, non verificato",False,509258.8,5034266.6
+350,G00656,"edificabile per destinazione, non verificato",False,509290.5,5034774.8
+351,G00657,"edificabile per destinazione, non verificato",False,509381.4,5034467.8
+352,G00658,"edificabile per destinazione, non verificato",False,509507.4,5034802.7
+353,G00659,"edificabile per destinazione, non verificato",False,509635.7,5034936.4
+354,G00660,"edificabile per destinazione, non verificato",False,509655.4,5034872.8
+355,G00661,"edificabile per destinazione, non verificato",False,509737.7,5034661.3
+356,G00662,"edificabile per destinazione, non verificato",False,509858.0,5034406.9
+357,G00663,"edificabile per destinazione, non verificato",False,510433.6,5031514.0
+358,G00664,"edificabile per destinazione, non verificato",False,510454.3,5031663.9
+359,G00665,"edificabile per destinazione, non verificato",False,511583.8,5039266.4
+360,G00666,"edificabile per destinazione, non verificato",False,511671.5,5039054.8
+361,G00667,"edificabile per destinazione, non verificato",False,511704.6,5038821.2
+362,G00668,"edificabile per destinazione, non verificato",False,511761.8,5039133.4
+363,G00669,"edificabile per destinazione, non verificato",False,511797.4,5038908.7
+364,G00670,"edificabile per destinazione, non verificato",False,511812.8,5039084.1
+365,G00671,"edificabile per destinazione, non verificato",False,511838.9,5038737.0
+366,G00672,"edificabile per destinazione, non verificato",False,511851.8,5038971.4
+367,G00673,"edificabile per destinazione, non verificato",False,511874.8,5039354.2
+368,G00674,"edificabile per destinazione, non verificato",False,511879.9,5038831.2
+369,G00675,"edificabile per destinazione, non verificato",False,511885.7,5039009.2
+370,G00676,"edificabile per destinazione, non verificato",False,511920.6,5038984.4
+371,G00677,"edificabile per destinazione, non verificato",False,511921.4,5038712.7
+372,G00678,"edificabile per destinazione, non verificato",False,512000.3,5038629.7
+373,G00679,"edificabile per destinazione, non verificato",False,512003.0,5038743.9
+374,G00680,"edificabile per destinazione, non verificato",False,512011.0,5039113.6
+375,G00681,"edificabile per destinazione, non verificato",False,512034.5,5039157.9
+376,G00682,"edificabile per destinazione, non verificato",False,512093.3,5038554.9
+377,G00683,"edificabile per destinazione, non verificato",False,512156.2,5039076.9
+378,G00684,"edificabile per destinazione, non verificato",False,512211.5,5038763.2
+379,G00685,"edificabile per destinazione, non verificato",False,512237.7,5039154.4
+380,G00686,"edificabile per destinazione, non verificato",False,512306.3,5038827.7
+381,G00687,"edificabile per destinazione, non verificato",False,512429.5,5039020.3
+382,G00688,"edificabile per destinazione, non verificato",False,512477.6,5038691.0
+383,G00689,"edificabile per destinazione, non verificato",False,512487.2,5038438.6
+384,G00690,"edificabile per destinazione, non verificato",False,512606.4,5038733.2
+385,G00691,"edificabile per destinazione, non verificato",False,512669.3,5038377.4
+386,G00692,"edificabile per destinazione, non verificato",False,517628.5,5031002.5
+387,G00693,"edificabile per destinazione, non verificato",False,517802.4,5030656.7
+388,G00694,"edificabile per destinazione, non verificato",False,517846.2,5031084.1
+389,G00695,"edificabile per destinazione, non verificato",False,517859.6,5030851.2
+390,G00696,"edificabile per destinazione, non verificato",False,517899.6,5031318.7
+391,G00697,"edificabile per destinazione, non verificato",False,517928.4,5030718.4
+392,G00698,"edificabile per destinazione, non verificato",False,517958.4,5031015.6
+393,G00699,"edificabile per destinazione, non verificato",False,518073.6,5030371.3
+394,G00700,"edificabile per destinazione, non verificato",False,518073.7,5030421.4
+395,G00701,"edificabile per destinazione, non verificato",False,518169.6,5030429.5
+396,R00007,lotto da riusare,False,510772.3,5032251.9
+397,R00008,lotto da riusare,False,511707.3,5040539.4
+398,R00015,lotto da riusare,False,512049.1,5031924.1
+399,R00016,lotto da riusare,False,512093.6,5032764.1
+400,R00020,lotto da riusare,False,512378.0,5039818.9
+401,R00028,lotto da riusare,False,513161.5,5039010.5
+402,R00033,lotto da riusare,False,513410.7,5034282.7
+403,R00041,lotto da riusare,False,513585.4,5037848.4
+404,R00048,lotto da riusare,False,513969.0,5034654.3
+405,R00052,lotto da riusare,False,514045.6,5040325.6
+406,R00057,lotto da riusare,False,514196.7,5038494.3
+407,R00065,lotto da riusare,False,514494.9,5036671.7
+408,R00066,lotto da riusare,False,514701.6,5037587.2
+409,R00069,lotto da riusare,False,514872.9,5040797.7
+410,R00070,lotto da riusare,False,514944.0,5040507.0
+411,R00071,lotto da riusare,False,514981.2,5038536.6
+412,R00080,lotto da riusare,False,515697.4,5038821.1
+413,R00085,lotto da riusare,False,516174.1,5039447.7
+414,R00086,lotto da riusare,False,516198.8,5039420.0
+415,R00093,lotto da riusare,False,516535.8,5035551.0
+416,R00094,lotto da riusare,False,516540.0,5038918.6
+417,R00095,lotto da riusare,False,516770.4,5031667.8
+418,R00100,lotto da riusare,False,516877.1,5040017.4
+419,R00104,lotto da riusare,False,517171.6,5037400.9
+420,R00108,lotto da riusare,False,517266.2,5040324.8
+421,R00113,lotto da riusare,False,517563.4,5040065.5
+422,R00125,lotto da riusare,False,518105.4,5031679.0
+423,R00129,lotto da riusare,False,518225.6,5039518.0
+424,R00135,lotto da riusare,False,518482.8,5034431.1
+425,R00137,lotto da riusare,False,518754.8,5035755.8
+426,R00142,lotto da riusare,False,518977.4,5035630.0
+427,R00148,lotto da riusare,False,519189.8,5036861.2
+428,R00152,lotto da riusare,False,519259.2,5035261.2
+429,R00155,lotto da riusare,False,519393.0,5032269.9
+430,R00157,lotto da riusare,False,519515.6,5037150.5
+431,R00158,lotto da riusare,False,519573.2,5039743.7
+432,R00163,lotto da riusare,False,520077.9,5034333.1

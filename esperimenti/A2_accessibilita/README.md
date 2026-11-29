@@ -1,4 +1,4 @@
-A2 accessibilità (#22): `python run.py` rifà tutto da `esperimenti/_cache/A2_accessibilita/raw/` (verifica gli SHA-256 e si ferma se un hash è diverso); `python -m pytest test_a2.py` controlla gli invarianti. Pre-registrazione in `esecuzioni/00_preregistrazione.txt`, incidenti in `esecuzioni/registro.txt`, esito in `REPORT.md`. Requisiti: `requirements.txt` e Java 21.
+A2 accessibilità (#22): `python run.py` rifà tutto da `esperimenti/_cache/A2_accessibilita/raw/` (verifica gli SHA-256 e si ferma se un hash è diverso); `python test_a2.py` controlla gli invarianti. Pre-registrazione in `esecuzioni/00_preregistrazione.txt`, incidenti in `esecuzioni/registro.txt`, esito in `REPORT.md`. Requisiti: `requirements.txt` e Java 21.
 
 ## Consegne per A1 (criteri 0 e 3)
 - **Ordine delle colonne (lotti)**: `tabelle/lotti_ordine.csv`. `colonna` è l'indice 0…432; i 345 lotti del bacino (`in_bacino = True`) sono le colonne 0…344, poi E00170, i 37 lotti da riusare a capacità 0 e i 50 lotti GFU.
