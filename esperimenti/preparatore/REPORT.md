@@ -57,7 +57,17 @@ Le interpretazioni [H] (H-P1…H-P25) sono in `esecuzioni/00_preregistrazione.tx
 - GFU senza canone OMI in A3.
 
 ## 7. Revisione indipendente
-(da scrivere a cura del revisore, prima delle istanze vere)
+Testo completo in `REVISIONE.md` (`revisore-metodologico`; altra istanza dello stesso sistema, non una verifica umana). **Esito proposto: non passa nella versione attuale; fase 1 da ripetere in forma ridotta** (regola di arresto). Nessuna istanza vera era stata costruita.
+- Riproduzione [V]: esempio identico byte per byte con gli stessi ingressi; 12/12 test; conto identico.
+- Conformi [V]: Q e Hamilton, riserve e funzione di scelta, Independent Markets, flussi pubblici e ordine del flusso segreto, ricostruzione kd/xs/thr, utilità vera del §3.0.
+- **D1 (grave):** con le proposte il simulatore aggiunge m = 10 lotti casuali invece di 5: B6, placebo e B6-U considerano 20 lotti contro 15, il vantaggio che DD-7 (a) voleva togliere.
+- **D2 (grave):** il simulatore non restituisce utilità ma le espone nello stesso processo (`_S` con z, û e tipo vero; `veri.utilita` chiamabile); `segnale_deviato`, `veti` e `lista` con δ grande fanno da oracolo sui veri. Correzioni: nuclei limitati a `dev`, registro delle chiamate, contratto d'uso per variante, corse lanciate dal coordinatore; la riesecuzione "senza veri" del §5.2 p.6 (a) va corretta con una deviazione.
+- **D3 (grave):** `veti` costa 0,63 ms per chiamata (rinormalizza ogni volta la matrice dei segnali): le 13,6 h stimate per B4 non sono credibili.
+- **D4:** H-P15 trasforma le riserve "votate" nelle quote del bacino (studenti 0,177 invece di 0,103; famiglie 0,115 invece di 0,157; banda C 0,054 invece di 0,101): decide Dennis.
+- **D5** ingressi senza controllo di hash (A2 li ha già cambiati); **D6** "cambia input" non ricalcolabile dai soli hash dei componenti; **D7** popolazioni di scenario (anche S5) per una strada mai eseguita; **D8** istanze piccole senza riserve.
+- Seme: S non esce dal preparatore [V]; gli stati PCG64 stanno accanto ai veri, quindi il rischio vero è D2.
+- Blocco su t̄ di S9 e S2 confermato [V].
+- Minori: H-P10 e H-P18 come deviazioni dichiarate; H-P24 per giro invece che per istanza; 11 GFU a capacità 0 con un posto; campo `seme_vero` nel MANIFEST.
 
 ## 8. Cosa passa alla prova successiva
 Agli agenti dei metodi e al valutatore: `INTERFACCIA.md`, `nuclei_sim.py`, `istanza_esempio/` (veri finti fuori dal repo, rigenerabili con `PREP_VERI=<cartella> python3 -I prepara.py esempio`) e `conto_esecuzioni.csv`. Al coordinatore: i punti bloccanti del §5 e l'ordine dell'esecuzione vera (§7 di `00_preregistrazione.txt`).

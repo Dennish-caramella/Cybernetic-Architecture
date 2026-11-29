@@ -13,6 +13,9 @@ import a4, nuclei_sim as ns  # noqa: E402
 assert os.path.abspath(a4.__file__) == A4
 
 
+PRINCIPALI = ("G1_base", "G2_base", "G1_S5_conviventi", "G2_S5_conviventi")
+
+
 def criteri(ist, alpha):  # x̃ (N,L,5) e penalità (N,L,2)·α̂ dai soli dati pubblici, con a4.criteri01 (§3.0)
     tb = np.asarray(ist["tbar"], float); N, L = tb.shape
     x0, x1, pen = a4.criteri01(tb, np.asarray(ist["cstar"], float)[None, :] * np.asarray(ist["mq"], float)[:, None] / 12, ist["budget"])
@@ -96,10 +99,11 @@ def main(cella, r0, r1, out):
                 T["spinta"].append(pd.DataFrame(dict(cella=cella, replica=r, nucleo=nodo, lotto=e["lotto"], tipo_posto=e["tipo"])))
                 continue
             T["esito_sigillato"].append(pd.DataFrame(dict(cella=cella, replica=r, variante=nome, nucleo=nodo, lotto=e["lotto"], tipo_posto=e["tipo"])))
-            for g, (Kg, a) in enumerate(e["giri"], 1):
+            for g, (Kg, a) in enumerate(e["giri"], 1):  # proposte solo nelle 4 celle principali (coordinatore 29/11); risposta 1/0, −1 al giro 3
+                if cella.removeprefix("PROVVISORIO_") not in PRINCIPALI: break
                 K = Kg.shape[1]
                 T["proposte"].append(pd.DataFrame(dict(cella=cella, replica=r, variante=nome, giro=g, nucleo=np.repeat(nodo, K),
-                    posizione=np.tile(np.arange(K), N), lotto=Kg.ravel(), risposta=pd.array(a.ravel() if a is not None else [None] * Kg.size, "boolean"))))
+                    posizione=np.tile(np.arange(K), N), lotto=Kg.ravel(), risposta=a.ravel().astype(int) if a is not None else -1)))
             for g, n0, lot in e["parita"]:
                 T["parita"].append(pd.DataFrame(dict(cella=[cella], replica=r, variante=nome, giro=g, parita=n0, lotteria=lot)))
         for _, d in dev[dev.R > r].iterrows():
