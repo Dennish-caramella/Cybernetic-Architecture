@@ -47,12 +47,17 @@ def t_da_riferimento():  # DA == riferimento del preparatore (§4.5 p.4), 20 + 2
 
 
 def t_proprieta():  # capacità, riserve, stabilità sulle liste: tre varianti, due ordini; celle con K, m′, m diversi
+    # Piccole: B6 non gira (difetto del simulatore 1-bis: risposte bool 2-D con N·K ≤ 256 nel registro, ValueError); si provano
+    # la DA e la funzione di scelta sulle liste di riferimento, nei due ordini; il resto su 40 × 8.000.
     for cella in (PIC, PICQ):
+        z = np.load(os.path.join(os.environ["PREP_ISTANZE"], cella, "da_atteso.npz"))
         for r in range(20):
-            for v in VAR:
-                e = M.esegui(cella, r, v); controlla(e, False)
-                lo, ti = M.da(e["liste"], e["ist"], True); controlla(dict(e, lotto=lo, tipo=ti), True)
-    controlla(M.esegui(G2, 0, "B6"), False)
+            ist = ns.istanza(cella, r); li = z[f"r{r:03d}_liste"]
+            for ap in (False, True):
+                lo, ti = M.da(li, ist, ap); controlla(dict(ist=ist, lotto=lo, tipo=ti, liste=li), ap)
+    for v in VAR:
+        e = M.esegui(G2, 0, v); controlla(e, False)
+        lo, ti = M.da(e["liste"], e["ist"], True); controlla(dict(e, lotto=lo, tipo=ti), True)
     for cella in ("PROVVISORIO_G2_K3", "PROVVISORIO_G2_K10", "PROVVISORIO_G2_m1_0", "PROVVISORIO_G2_m0", "PROVVISORIO_G2_mL"):
         e = M.esegui(cella, 0, "B6"); K = e["ist"]["par"]["K"]
         assert all(x[0].shape[1] == K for x in e["giri"]); controlla(e, False)
@@ -118,7 +123,7 @@ def t_rigioco():  # riesecuzione pulita (§5.2 p.6 a): senza veri, dal registro,
 
 
 def t_uscita():  # proposte solo nelle 4 celle principali, risposta intera (1/0, −1 al giro 3); deviazioni escluse per brevità
-    leggi = pd.read_csv; M.pd.read_csv = lambda f, **k: (lambda c: c[c.deviazione.isna()])(leggi(f, **k))
+    P0, R0 = M.PRINCIPALI, M.REDDITO; leggi = pd.read_csv; M.pd.read_csv = lambda f, **k: (lambda c: c[c.deviazione.isna()])(leggi(f, **k))
     try:
         for princ in ((), M.PRINCIPALI):
             M.PRINCIPALI = princ; d = tempfile.mkdtemp(); M.main(G2, 0, 1, d)
@@ -127,10 +132,12 @@ def t_uscita():  # proposte solo nelle 4 celle principali, risposta intera (1/0,
         p = leggi(os.path.join(d, "proposte.csv.gz")); e = leggi(os.path.join(d, "esito_sigillato.csv.gz"))
         assert p.risposta.dtype.kind == "i" and set(p.risposta[p.giro < 3]) <= {0, 1} and (p.risposta[p.giro == 3] == -1).all()
         assert len(p) == 3 * 3 * 8000 * 5 and set(e.variante) == set(VAR)
+        M.PRINCIPALI = (); M.REDDITO = ("G2_base",); d = tempfile.mkdtemp(); M.main(G2, 0, 1, d)  # celle di reddito: proposte solo di B6
+        assert set(leggi(os.path.join(d, "proposte.csv.gz")).variante) == {"B6"}
         d = tempfile.mkdtemp(); M.main("PROVVISORIO_G2_spintaA0.3", 0, 1, d)  # solo B6, solo spinta
         assert sorted(os.listdir(d)) == ["SIGILLO.txt", "spinta.csv.gz", "tempi.csv"] and set(leggi(os.path.join(d, "tempi.csv")).variante) == {"B6"}
     finally:
-        M.pd.read_csv = leggi
+        M.pd.read_csv = leggi; M.PRINCIPALI, M.REDDITO = P0, R0
 
 
 if __name__ == "__main__":

@@ -93,3 +93,13 @@ Testo preparato dal preparatore e scritto nel file dal coordinatore. Revisione: 
 **Non verificato.** Comportamento con il seme vero; S10, S3 e S2 per la strada di `genera()`; tempi del preparatore sull'intera campagna.
 
 **Revisione.** Da fare sul solo diff.
+
+### Revisione della fase 1-bis
+Testo completo in `REVISIONE_1bis.md` (`revisore-metodologico`, revisione del solo diff). **Esito proposto: passa con correzioni** (C1–C3 prima delle istanze vere, 10 minori).
+- Riproduzione [V]: esempio rigenerato identico; 21/21; conto identico (90 celle, 28.800 repliche-cella).
+- D1 risolto (|C_i| uguale fra B5 e B6 tranne G2_m0; la regola max(K, m′ + m) eliminerebbe anche l'eccezione).
+- D2: API pubblica chiusa, il rigioco rileva un uso ingenuo dei veri [V]. **Resta:** un uso deliberato (attributi privati, file depositati nel registro) passa il rigioco con lo stesso hash; più `Corsa` sulla stessa replica azzerano il registro [V]. La separazione resta procedurale (§5.2 p.7) più la lettura del codice.
+- **C1** registro a prova di manomissione (registrare `ammetti`, una riga per Corsa, registro per agente, controllo del registro nel confronto) e correzione della frase su `PREP_VERI`; **C2** `genera_scenario` scrive la popolazione prima di controllare le ancore; **C3** la deviazione (c) della congiunta non riporta l'effetto su S9 (κ da 4,857 a 5,057).
+- Deviazioni (a)–(g): letture fedeli, nessuna cambia un'ipotesi primaria.
+- Tempi: B4 circa 39 h (simulatore 1,4–2,2 s per replica); B2 supera le 72 h solo sopra 15,8 s per esecuzione; **registro di B4 circa 21 GB** se registra anche le deviazioni [I]: troppo per il disco.
+- Minori: ingresso di A1 spostato in `primo_tempo/` (oggi `prepara.py` si ferma), t̄ di S9 e S2 da aggiungere agli ingressi con hash, INTERFACCIA §3 dice ancora parquet, il simulatore non controlla quali veri legge.

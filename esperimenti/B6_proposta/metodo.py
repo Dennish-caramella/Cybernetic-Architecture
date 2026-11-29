@@ -13,7 +13,8 @@ import a4, nuclei_sim as ns  # noqa: E402
 assert os.path.abspath(a4.__file__) == A4
 
 
-PRINCIPALI = ("G1_base", "G2_base", "G1_S5_conviventi", "G2_S5_conviventi")
+PRINCIPALI = ("G1_base", "G2_base", "G1_S5_conviventi", "G2_S5_conviventi")  # proposte di B6, placebo e B6-U (coordinatore 29/11)
+REDDITO = ("G2_S9_q05", "G2_S9_q09", "G2_S10_s0", "G2_S10_s1")  # proposte della sola B6 (etichetta di reddito di H-K4a; coordinatore 29/11)
 
 
 def criteri(ist, alpha):  # x̃ (N,L,5) e penalità (N,L,2)·α̂ dai soli dati pubblici, con a4.criteri01 (§3.0)
@@ -102,7 +103,8 @@ def main(cella, r0, r1, out):
                 continue
             T["esito_sigillato"].append(pd.DataFrame(dict(cella=cella, replica=r, variante=nome, nucleo=nodo, lotto=e["lotto"], tipo_posto=e["tipo"])))
             for g, (Kg, a) in enumerate(e["giri"], 1):  # proposte solo nelle 4 celle principali (coordinatore 29/11); risposta 1/0, −1 al giro 3
-                if cella.removeprefix("PROVVISORIO_") not in PRINCIPALI: break
+                nc = cella.removeprefix("PROVVISORIO_")
+                if not (nc in PRINCIPALI or (nc in REDDITO and v == "B6")): break
                 K = Kg.shape[1]
                 T["proposte"].append(pd.DataFrame(dict(cella=cella, replica=r, variante=nome, giro=g, nucleo=np.repeat(nodo, K),
                     posizione=np.tile(np.arange(K), N), lotto=Kg.ravel(), risposta=a.ravel().astype(int) if a is not None else -1)))
