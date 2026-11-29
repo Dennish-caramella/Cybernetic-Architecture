@@ -155,7 +155,7 @@ class TestDeterminismo(unittest.TestCase):  # §4.5 p.3: due processi, stessi ha
         for k in (1, 2):
             out = os.path.join(base, f"b2_det{k}")
             subprocess.run([sys.executable, "-I", os.path.join(QUI, "metodo.py"), "PROVVISORIO_piccole_q", "0", "20", out], check=True,
-                           env={k: v for k, v in os.environ.items() if k != "PREP_VERI"}, capture_output=True)
+                           env={n: v for n, v in os.environ.items() if n != "PREP_VERI"}, capture_output=True)
             righe.append([x for x in open(os.path.join(out, "SIGILLO.txt")) if not x.rstrip().endswith(("tempi.csv", "b2_registro.csv"))])
         self.assertEqual(righe[0], righe[1])
 
