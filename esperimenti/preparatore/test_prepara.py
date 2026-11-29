@@ -1,47 +1,58 @@
-"""Test del preparatore (§4.5 p.2-5 per la parte del preparatore; INTERFACCIA.md). Uso:
-  PREP_VERI=<veri finti> python3 -I test_prepara.py      (dopo `prepara.py esempio`; pytest non serve)
+"""Test del preparatore (§4.5 p.2-5 per la parte del preparatore; revisione fase 1: D1-D8, M6-M8). Uso:
+  PREP_VERI=<veri finti> PREP_REGISTRO=<scratch> python3 -I test_prepara.py   (dopo `prepara.py esempio`; pytest non serve)
 Scrive tabelle/test_esito.json."""
-import json, os, sys
+import gzip, json, os, subprocess, sys, time
 import numpy as np, pandas as pd
 sys.dont_write_bytecode = True
 QUI = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, QUI)
-os.environ.setdefault("PREP_ISTANZE", os.path.join(QUI, "istanza_esempio"))
+os.environ.setdefault("PREP_ISTANZE", os.path.join(QUI, "istanza_esempio")); os.environ["PREP_PROVVISORIO"] = "1"
 import prepara as pp, nuclei_sim as ns, veri  # noqa: E402
 
-CE, CP = "PROVVISORIO_G2_base", "PROVVISORIO_piccole"
+CE, CP, CQ = "PROVVISORIO_G2_base", "PROVVISORIO_piccole", "PROVVISORIO_piccole_q"
 esito = {}
 
 
 def test(f):
+    t = time.time()
     try: f(); esito[f.__name__] = "passa"
     except Exception as e: esito[f.__name__] = f"NON PASSA: {type(e).__name__}: {e}"
-    print(f.__name__, esito[f.__name__], flush=True)
+    print(f.__name__, esito[f.__name__], f"({time.time() - t:.1f} s)", flush=True)
+
+
+def deve_fallire(fn, tipo=PermissionError):
+    try: fn()
+    except tipo: return
+    raise AssertionError(f"doveva sollevare {tipo.__name__}")
+
+
+def B6(cella, r, v="B6", devia=None): return ns.Corsa(cella, r, v, devia)
 
 
 def t01_hamilton_capacita():
     for r in range(3):
         I = ns.istanza(CE, r); p = I["par"]; q = I["q"]
         assert q.sum() == p["Q"] and q.min() >= 1 and p["Q"] == max(p["L"], int(np.floor(p["T_ist"] / p["kappa"] + 0.5)))
-        assert p["T_ist"] == I["in_T"].sum() and abs(p["kappa"] - 171806 / 35376) < 1e-12  # κ_T base = |T*| / capacità a FAR 1
+        assert p["T_ist"] == I["in_T"].sum() and abs(p["kappa"] - 171806 / 35376) < 1e-12
     assert list(pp.hamilton([1, 1, 1], 4)) == [2, 1, 1] and list(pp.hamilton([5, 3, 2], 7)) == [4, 2, 1]
     rng = np.random.default_rng(0)
-    for _ in range(200):  # resti maggiori: |q - quota| < 1 e somma esatta
+    for _ in range(200):
         w = rng.random(rng.integers(2, 9)); tot = int(rng.integers(0, 50)); h = pp.hamilton(w, tot)
         assert h.sum() == tot and np.all(np.abs(h - tot * w / w.sum()) < 1)
 
 
 def t02_riserve():
-    t = pd.read_csv(pp.RICH, low_memory=False); cat = t.categoria.map({k: i for i, k in enumerate(pp.CAT)}).values
+    t = pd.read_csv(pp.ingresso(pp.RICH), low_memory=False); cat = t.categoria.map({k: i for i, k in enumerate(pp.CAT)}).values
     v = pp.vettore_riserve(cat, pp.banda(t), pp.in_tstar(t, "b"), "proporzionali")
-    assert np.allclose(v, [0.1031, 0.1570, 0.1212, 0.0040, 0.1748, 0.1010, 0.3389], atol=6e-5) and abs(v.sum() - 1) < 1e-12  # §5.7
+    assert np.allclose(v, [0.1031, 0.1570, 0.1212, 0.0040, 0.1748, 0.1010, 0.3389], atol=6e-5) and abs(v.sum() - 1) < 1e-12
     for f in ("senza_C", "fisse10"): assert abs(pp.vettore_riserve(cat, pp.banda(t), pp.in_tstar(t, "b"), f).sum() - 1) < 1e-12
-    for r in range(3):
-        I = ns.istanza(CE, r)
-        assert (I["R"].sum(1) == I["q"]).all() and all((pp.hamilton(I["par"]["vettore_riserve"], q) == R).all() for q, R in zip(I["q"], I["R"]))
-    assert pp.in_tstar(t, "b").sum() == 171806 and pp.in_tstar(t, "a").sum() == 213092 and pp.in_tstar(t, "c").sum() == 154092  # §2.2
+    for nome, rr in ((CE, 3), (CQ, 20)):
+        for r in range(rr):
+            I = ns.istanza(nome, r)
+            assert (I["R"].sum(1) == I["q"]).all() and all((pp.hamilton(I["par"]["vettore_riserve"], q) == R).all() for q, R in zip(I["q"], I["R"]))
+    assert pp.in_tstar(t, "b").sum() == 171806 and pp.in_tstar(t, "a").sum() == 213092 and pp.in_tstar(t, "c").sum() == 154092
 
 
-def t03_independent_markets():  # §5.7 prove 1-3
+def t03_independent_markets():
     a, tt = pp.im([[0, .5, .5, 0, 0], [1 / 3, 2 / 3, 0, 0, 0], [.9, 0, .1, 0, 0]])
     assert np.allclose(a, [1 / 3, 4 / 9, 2 / 9, 0, 0], atol=1e-9) and abs(tt - 2 / 9) < 1e-9
     a, tt = pp.im([[.6, .1, .1, .1, .1], [.2] * 5, [0, 0, 0, 0, 1], [.4, .4, 0, .2, 0], [0, .5, .5, 0, 0]])
@@ -49,36 +60,33 @@ def t03_independent_markets():  # §5.7 prove 1-3
     assert np.allclose(pp.im([[1, 0, 0, 0, 0]] * 3 + [[0, 1, 0, 0, 0]] * 2)[0], [.6, .4, 0, 0, 0], atol=1e-9)
 
 
-def t04_flussi_appaiati():
+def t04_flussi_appaiati():  # flusso [3] = SeedSequence([S, r]).spawn(3) (seme FINTO 12345: sulle istanze vere servirebbe S, M9)
     S = int(os.environ.get("PREP_SEME_TEST", "12345"))
-    for r in (0, 2):  # stati salvati = default_rng(SeedSequence([S, r]).spawn(3)[j])
+    for r in (0, 2):
         for j, g in enumerate(veri.flussi(r)):
             assert np.array_equal(g.random(50), np.random.default_rng(np.random.SeedSequence([S, r]).spawn(3)[j]).random(50))
-    f0, f1 = pp.flussi(1), pp.flussi(1)  # flussi pubblici deterministici e uguali alla scrittura del §5.5
     ref = np.random.SeedSequence(pp.SEME_PUB).spawn(500)[1].spawn(7)
-    assert all(np.array_equal(f0[k].random(9), f1[k].random(9)) for k in range(7))
     assert all(np.array_equal(pp.flussi(1)[k].random(9), np.random.default_rng(ref[k]).random(9)) for k in range(7))
-    I = ns.istanza(CE, 0); N, K = len(I["w"]), I["par"]["K"]
-    rnd = np.argsort(np.random.default_rng(1).random((N, 40)), 1)[:, :K]  # B6 e B6-placebo (o γ diversi) usano gli stessi uniformi
-    a1, a2 = ns.risposte(CE, 0, 1, rnd), ns.risposte(CE, 0, 1, rnd); assert np.array_equal(a1, a2)
-    l0, l3 = ns.lista(CE, 0, rnd), ns.lista(CE, 0, rnd, gamma=0.3); s = ns._S["us"] >= 0.3
-    assert np.array_equal(l0[s], l3[s]) and not np.array_equal(l0, l3)  # la spinta tocca solo chi ha l'uniforme < γ
-    J = ns.istanza(CP, 0)
-    assert np.array_equal(J["lotteria"], ns.istanza(CP, 0)["lotteria"])
+    I = ns.istanza(CE, 0); P = [I["placebo"][g][:, :5].astype(int) for g in range(3)]
+    a6, ap = B6(CE, 0).risposte(1, P[0]), B6(CE, 0, "B6-placebo").risposte(1, P[0])
+    assert np.array_equal(a6, ap)  # stessi uniformi per B6 e B6-placebo
+    l0, lA = B6(CE, 0).lista(P[2]), B6("PROVVISORIO_G2_spintaA0.3", 0).lista(P[2])
+    us = ns._vero("PROVVISORIO_G2_spintaA0.3", 0)["us"]  # uniformi uguali (stessa replica)
+    assert np.array_equal(l0[us >= 0.3], lA[us >= 0.3]) and not np.array_equal(l0, lA)
+    assert np.array_equal(B6("PROVVISORIO_G2_spintaA0.3", 0, "B6-placebo").lista(P[2]), B6(CE, 0, "B6-placebo").lista(P[2]))  # γ solo per B6
 
 
 def t05_parita():
     for r in range(3):
         I = ns.istanza(CE, r); X, P, _ = ns.criteri(I); w = pp.a4.proietta(I["w"])
         g = pp.a4.proponi(w, X, I["par"]["K"], P * I["par"]["alpha_hat"])["gap"]
-        assert (g == 0).sum() == I["par"]["parita_B6"]
-        assert I["par"]["spareggio_B6"] == ("lotteria" if (g == 0).mean() > 0.01 else "indice")
-        sp = I["spareggio"]; assert all(sorted(x) == list(range(40)) for x in sp[:50])  # chiave di lotteria: permutazione per nucleo
+        assert (g == 0).sum() == I["par"]["parita_B6"] and I["par"]["spareggio_B6"] == ("lotteria" if (g == 0).mean() > 0.01 else "indice")
+        assert all(sorted(x) == list(range(40)) for x in I["spareggio"][:50])
 
 
-def t06_ricostruzione_g2():  # kd, xs, thr riproducono W2, dich2, strat2, U2 della Base P (seme pubblico 20261122)
+def t06_ricostruzione_g2():
     sys.path.insert(0, pp.P4); import run
-    t = pd.read_csv(pp.RICH, low_memory=False, usecols=["id", "categoria"]); s = run.SEME
+    t = pd.read_csv(pp.ingresso(pp.RICH), low_memory=False, usecols=["id", "categoria"]); s = run.SEME
     G = run.generatori(t, seme=s); k = pp.g2_ricostruita(t, s)
     for a, b in (("W2", "W2"), ("dich2", "dich2"), ("strat2", "strat2"), ("tipo", "tipo2")): assert np.array_equal(k[a], G[b]), a
     Xl = G["Xl"]; s_own = np.random.default_rng(s + 99).random(50); U = k["W2"] @ Xl.T; U2 = U.copy(); tp = k["tipo"]
@@ -90,78 +98,184 @@ def t06_ricostruzione_g2():  # kd, xs, thr riproducono W2, dich2, strat2, U2 del
     assert np.array_equal(U2, G["U2"])
 
 
-def t07_simulatore_non_espone_utilita():
-    I = ns.istanza(CE, 0); V = veri.param(I)
-    assert not (set(I) & (set(V) - {"id"})), set(I) & set(V)  # nessun campo dei veri nell'istanza pubblica
-    pub = [n for n in dir(ns) if not n.startswith("_") and callable(getattr(ns, n)) and getattr(ns, n).__module__ == "nuclei_sim"]
-    assert sorted(pub) == ["criteri", "istanza", "lista", "risposte", "segnale_deviato", "veti"], pub
-    K = np.tile(np.arange(5), (8000, 1))
-    assert ns.lista(CE, 0).dtype.kind == "i" and ns.lista(CE, 0, K).dtype.kind == "i" and ns.risposte(CE, 0, 2, K).dtype == bool
-    assert ns.veti(CE, 0, [1, 2, 3], 4).dtype == bool and ns.segnale_deviato(CE, 0, 7).shape == (5,)
+def t07_nessuno_stato_esposto():  # D2 (i)
+    pub = sorted(n for n in dir(ns) if not n.startswith("_") and callable(getattr(ns, n)) and getattr(getattr(ns, n), "__module__", "") == "nuclei_sim")
+    assert pub == ["Corsa", "criteri", "istanza"], pub
+    assert sorted(n for n in dir(ns.Corsa) if not n.startswith("_")) == ["ammetti", "lista", "risposte", "segnale_deviato", "veto"]
+    c = B6(CE, 1, "B5"); c.lista()
+    for n, v in vars(ns).items():  # nessun array nel modulo
+        assert not isinstance(v, np.ndarray), n
+    for n, v in vars(c).items():  # nella corsa solo l'istanza pubblica e la contabilità delle chiamate
+        if n == "ist": continue
+        assert not (isinstance(v, np.ndarray) and v.dtype.kind == "f"), n
+    I = ns.istanza(CE, 0); assert not (set(I) & (set(veri.param(I)) - {"id"}))
 
 
-def t08_liste_e_deviazioni():
-    I = ns.istanza(CE, 1); N = len(I["w"]); K = I["spareggio"][:, :5].astype(int)
-    l = ns.lista(CE, 1); assert l.shape == (N, 10) and (l >= 0).all() and all(len(set(x)) == 10 for x in l[:200])
-    lb = ns.lista(CE, 1, K); assert all(len(set(x)) == 10 for x in lb[:200])
-    i = int(I["dev"][0])
-    assert (ns.lista(CE, 1, devia=(i, "tronca3"))[i, 3:] == -1).all()
-    assert (ns.lista(CE, 1, devia=(i, "scambia12"))[i, :2] == l[i, [1, 0]]).all()
-    a = ns.risposte(CE, 1, 1, K, devia=(i, "rifiuta")); assert a[i].sum() <= 1
-    w = ns.segnale_deviato(CE, 1, i); assert abs(w.sum() - 1) < 1e-12
-    lg = ns.lista(CE, 1, K, gamma=1.0); uh = ns._S["uhat"]; ks = K[np.arange(N), uh[np.arange(N)[:, None], K].argmax(1)]
-    assert (lg[:, 0] == ks).all() and (lg >= 0).all()
-    ld = ns.lista(CE, 1, K, delta=50.0); assert all(set(ld[n, :5]) == set(K[n]) for n in range(100))  # δ grande: i proposti in testa
+def t08_deviazioni_solo_dev():  # D2 (i): segnale_deviato e devia solo per i nuclei dell'elenco dev, celle *G2_base, r < 100
+    I = ns.istanza(CE, 1); i = int(I["dev"][0]); fuori = int(next(x for x in range(8000) if x not in set(I["dev"].tolist())))
+    base = B6(CE, 1, "B5").lista()
+    deve_fallire(lambda: B6(CE, 1, "B5", (fuori, "tronca3")))
+    deve_fallire(lambda: B6(CE, 1, "B5", (i, "rifiuta")))  # rifiuta solo B6
+    deve_fallire(lambda: B6("PROVVISORIO_G2_K3", 0, "B5", (i, "tronca3")))  # solo G2_base
+    l3 = B6(CE, 1, "B5", (i, "tronca3")).lista(); assert (l3[i, 3:] == -1).all() and np.array_equal(np.delete(l3, i, 0), np.delete(base, i, 0))
+    ls = B6(CE, 1, "B5", (i, "scambia12")).lista(); assert (ls[i, :2] == base[i, [1, 0]]).all()
+    deve_fallire(lambda: B6(CE, 1, "B5").segnale_deviato())
+    w = B6(CE, 1, "B2", (i, "raddoppia")).segnale_deviato(); assert w.shape == (5,) and abs(w.sum() - 1) < 1e-12
+    P = I["spareggio"][:, :5].astype(int); B6(CE, 1).risposte(1, P)  # corsa base di B6
+    c = B6(CE, 1, "B6", (i, "rifiuta")); a = c.risposte(1, P); assert a[i].sum() <= 1
+    P2 = P.copy(); P2[fuori] = P2[fuori][::-1]
+    deve_fallire(lambda: B6(CE, 1, "B6", (i, "rifiuta")).risposte(1, P2))  # proposte diverse fuori dal nucleo deviato
 
 
-def t09_veto():
-    I = ns.istanza(CE, 0); om = ns._stato(CE, 0)["omofilo"]; cat = I["cat"]; thr = I["par"]["soglia_veto"]["75"]
-    o = int(np.flatnonzero(om)[0]); diversi = np.flatnonzero((cat != cat[o]) & ~om); x, y = int(diversi[0]), int(diversi[1])
-    assert not ns.veti(CE, 0, [o], x)[0]  # quota con l'ingresso 1/2 = 0,5: non sotto 0,5
-    assert ns.veti(CE, 0, [o, x], y)[0]  # quota 1/3 < 0,5: veto dell'omofilo
-    stesso = int(np.flatnonzero((cat == cat[o]) & (np.arange(len(cat)) != o))[0]); assert not ns.veti(CE, 0, [o, x], stesso)[0]
-    w = pp.a4.proietta(I["w"]); a, b = int(np.flatnonzero(~om)[0]), int(np.flatnonzero(~om)[5])
-    assert ns.veti(CE, 0, [a], b)[0] == (np.abs(w[a] - w[b]).sum() > thr)
+def t09_veto_e_ammetti():
+    c = B6(CE, 0, "B4-0"); I = c.ist; s = ns._vero(CE, 0); om, cat = s["om"], I["cat"]; thr = I["par"]["soglia_veto"]["75"]
+    o = int(np.flatnonzero(om)[0]); div = np.flatnonzero((cat != cat[o]) & ~om); x, y = int(div[0]), int(div[1])
+    assert len(c.veto(3, o)) == 0; c.ammetti(3, o)
+    assert not c.veto(3, x)[0]; c.ammetti(3, x)  # quota 1/2: nessun veto dell'omofilo; x vieta? dipende dalla distanza
+    v = c.veto(3, y); assert v[0]  # quota 1/3 < 0,5
+    deve_fallire(lambda: c.ammetti(3, y))  # vietato
+    deve_fallire(lambda: c.ammetti(4, y))  # senza veto prima
+    wp = pp.a4.proietta(I["w"]); a, b = [int(z) for z in np.flatnonzero(~om)[[0, 5]]]
+    c2 = B6(CE, 0, "B4-R"); c2.veto(7, a); c2.ammetti(7, a); assert c2.veto(7, b)[0] == (np.abs(wp[a] - wp[b]).sum() > thr)
+    deve_fallire(lambda: B6(CE, 0, "B5").veto(1, 2))
 
 
-def t10_istanze_piccole_B5():
-    z = np.load(os.path.join(QUI, "istanza_esempio", CP, "da_atteso.npz"))
-    for r in range(20):
-        I = ns.istanza(CP, r); li, lo, tp = z[f"r{r:03d}_liste"], z[f"r{r:03d}_lotto"], z[f"r{r:03d}_tipo"]
-        assert li.shape == (30, 5) and I["par"]["L"] == 5 and I["par"]["N"] == 30
-        assert np.array_equal(li, ns.lista(CP, r)) and np.bincount(lo[lo >= 0], minlength=5).max() <= I["q"].max()
-        assert (np.bincount(lo[lo >= 0], minlength=5) <= I["q"]).all()
-        for n in range(30):  # stabilità sulle liste: nessun lotto preferito sceglierebbe n
-            for l in li[n]:
-                if l < 0 or l == lo[n]: break
-                tenuti = [int(x) for x in np.flatnonzero(lo == l)] + [n]
-                assert n not in pp.scelta(tenuti, I["q"][l], I["R"][l], I["cat"], I["banda"], I["lotteria"]), (r, n, l)
-        for n in np.flatnonzero(tp == 0): assert I["R"][lo[n], I["cat"][n]] > 0  # posti riservati solo a chi ne ha diritto
-        for n in np.flatnonzero(tp == 1): assert I["banda"][n] == 1
-    q = np.array([2]); R = np.array([[1, 0, 0, 0, 0, 0, 1]]); cat = np.array([5, 0, 5]); bnd = np.array([0, -1, 0])
-    assert pp.scelta([0, 1, 2], 2, R[0], cat, bnd, np.array([0, 2, 1])) == {1: 0, 0: 2}  # riserva alla categoria, poi lotteria
-    assert pp.scelta([0, 2], 2, R[0], cat, bnd, np.array([0, 2, 1])) == {0: 2, 2: 2}  # riserva vuota -> posto aperto (morbida)
+def t10_istanze_piccole_B5():  # §4.5 p.4; D8: PROVVISORIO_piccole_q ha q > 1 e riserve non nulle
+    tipi = []
+    for nome in (CP, CQ):
+        z = np.load(os.path.join(QUI, "istanza_esempio", nome, "da_atteso.npz"))
+        for r in range(20):
+            I = ns.istanza(nome, r); li = z[f"r{r:03d}_liste"]; assert np.array_equal(li, B6(nome, r, "B5").lista())
+            for o, ap in (("", False), ("_aperti_prima", True)):
+                lo, tp = z[f"r{r:03d}_lotto{o}"], z[f"r{r:03d}_tipo{o}"]; tipi += list(tp) if nome == CQ else []
+                assert (np.bincount(lo[lo >= 0], minlength=5) <= I["q"]).all()
+                for n in range(len(lo)):
+                    for l in li[n]:
+                        if l < 0 or l == lo[n]: break
+                        ten = [int(x) for x in np.flatnonzero(lo == l)] + [n]
+                        assert n not in pp.scelta(ten, I["q"][l], I["R"][l], I["cat"], I["banda"], I["lotteria"], ap), (nome, r, n, l)
+                for n in np.flatnonzero(tp == 0): assert I["R"][lo[n], I["cat"][n]] > 0
+                for n in np.flatnonzero(tp == 1): assert I["banda"][n] == 1 and I["R"][lo[n], 5] > 0
+    q = ns.istanza(CQ, 0)["q"]; assert q.sum() == 20 and q.max() > 1
+    assert tipi.count(0) > 0 and tipi.count(1) > 0, (tipi.count(0), tipi.count(1))
+    R = np.array([1, 0, 0, 0, 0, 0, 1]); cat = np.array([5, 0, 5]); bnd = np.array([0, -1, 0])
+    assert pp.scelta([0, 1, 2], 2, R, cat, bnd, np.array([0, 2, 1])) == {1: 0, 0: 2}
+    assert pp.scelta([0, 2], 2, R, cat, bnd, np.array([0, 2, 1])) == {0: 2, 2: 2}
 
 
 def t11_determinismo():
-    os.environ["PREP_PROVVISORIO"] = "1"  # criterio 3 provvisorio, come nell'esempio
-    B = pp.Basi(); c = dict(pp.celle()["G2_base"]); h1, _ = pp.costruisci(c, 0, B, os.environ["PREP_VERI"])
+    B = pp.Basi(); h1, par = pp.costruisci(dict(pp.celle()["G2_base"]), 0, B, os.environ["PREP_VERI"])
     m = json.load(open(os.path.join(QUI, "istanza_esempio", CE, "r000.json")))
-    assert {k: pp.sha_arr(v) for k, v in h1.items()} == m["componenti"]
+    h = {k: pp.sha_arr(v) for k, v in h1.items()}; assert h == m["componenti"] and pp.hash_varianti(h, par) == m["hash_variante"]
 
 
 def t12_utilita_omofili_con_esito():
     I = ns.istanza(CE, 0); e = np.full(8000, -1); e[:800] = np.arange(800) % 40
     s = veri.quota(I, e); cat = I["cat"]; i = 5; l = e[i]
-    n_c = ((e == l) & (cat == cat[i])).sum() - 1; n = (e == l).sum() - 1
-    assert abs(s[i, l] - (n_c + 1) / (n + 1)) < 1e-12
-    j = 900; l2 = 3; assert abs(s[j, l2] - (((e == l2) & (cat == cat[j])).sum() + 1) / ((e == l2).sum() + 1)) < 1e-12
-    u0, u1 = veri.utilita(I), veri.utilita(I, e); om = ns._stato(CE, 0)["omofilo"]
+    assert abs(s[i, l] - (((e == l) & (cat == cat[i])).sum() - 1 + 1) / ((e == l).sum() - 1 + 1)) < 1e-12
+    j = 900; assert abs(s[j, 3] - (((e == 3) & (cat == cat[j])).sum() + 1) / ((e == 3).sum() + 1)) < 1e-12
+    u0, u1 = veri.utilita(I), veri.utilita(I, e); om = ns._vero(CE, 0)["om"]
     assert np.array_equal(u0[~om], u1[~om]) and not np.array_equal(u0[om], u1[om])
 
 
+def t13_D1_stessa_dimensione_di_C():  # |C_i| di B6 = |C_i| di B5 (DD-7 (a)); eccezione dichiarata: m = 0
+    for cella, att5, att6 in ((CE, 15, 15), ("PROVVISORIO_G2_K3", 15, 15), ("PROVVISORIO_G2_K10", 15, 15), ("PROVVISORIO_G2_m1_0", 10, 10),
+                              ("PROVVISORIO_G2_mL", 40, 40), ("PROVVISORIO_G2_m0", 5, 10)):
+        I = ns.istanza(cella, 0); p = I["par"]; uh = ns._vero(cella, 0)["uh"]; pm = I["perm4"].astype(int)
+        K = I["placebo"][0][:, :p["K"]].astype(int)
+        n5 = ns._considerati(p, uh, pm, None).sum(1); n6 = ns._considerati(p, uh, pm, K).sum(1)
+        assert (n5 == att5).all() and (n6 == att6).all(), (cella, set(n5), set(n6))
+
+
+def t14_D2_contratto():
+    I = ns.istanza(CE, 2); P = [I["placebo"][g][:, :5].astype(int) for g in range(3)]; A = I["spareggio"][:, :5].astype(int)
+    c = B6(CE, 2, "B5"); c.lista(); c.lista()  # la stessa chiamata ripetuta è ammessa (stessa risposta)
+    deve_fallire(lambda: B6(CE, 2, "B5").lista(A))  # B5 senza proposte
+    deve_fallire(lambda: B6(CE, 2, "B2").lista())
+    c = B6(CE, 2, "B6"); deve_fallire(lambda: c.risposte(2, A)); c.risposte(1, A); deve_fallire(lambda: c.risposte(1, P[0]))
+    c.lista(A); deve_fallire(lambda: c.lista(P[2]))  # una sola lista per corsa
+    deve_fallire(lambda: B6(CE, 2, "B6-placebo").risposte(1, A))  # placebo: solo le proposte del flusso [5]
+    u = B6(CE, 2, "B6-U"); u.risposte(1, A); deve_fallire(lambda: u.risposte(2, P[1]))  # B6-U: proposte uguali nei giri
+    assert "delta" not in ns.Corsa.lista.__code__.co_varnames and "gamma" not in ns.Corsa.lista.__code__.co_varnames
+
+
+def t15_D2_registro_e_rigioco():
+    I = ns.istanza(CE, 0); A = I["spareggio"][:, :5].astype(int); i = int(I["dev"][3])
+    c = B6(CE, 0, "B5"); l = c.lista(); b = B6(CE, 0, "B6"); a1 = b.risposte(1, A); lb = b.lista(A)
+    k = B6(CE, 0, "B4-R"); k.lista(); v1 = k.veto(2, 11); k.ammetti(2, 11) if not v1.any() else None; v2 = k.veto(2, 12)
+    d = B6(CE, 0, "B5", (i, "tronca3")); ld = d.lista()
+    codice = f"""
+import os, sys, numpy as np; sys.path.insert(0, {QUI!r}); sys.dont_write_bytecode = True
+os.environ.pop('PREP_VERI', None); import nuclei_sim as ns
+c = ns.Corsa({CE!r}, 0, 'B5'); np.save(sys.argv[1] + '_l.npy', c.lista())
+b = ns.Corsa({CE!r}, 0, 'B6'); A = c.ist['spareggio'][:, :5].astype(int); np.save(sys.argv[1] + '_a.npy', b.risposte(1, A)); np.save(sys.argv[1] + '_lb.npy', b.lista(A))
+k = ns.Corsa({CE!r}, 0, 'B4-R'); k.lista(); v1 = k.veto(2, 11)
+if not v1.any(): k.ammetti(2, 11)
+np.save(sys.argv[1] + '_v2.npy', k.veto(2, 12))
+np.save(sys.argv[1] + '_ld.npy', ns.Corsa({CE!r}, 0, 'B5', ({i}, 'tronca3')).lista())
+try: ns.Corsa({CE!r}, 0, 'B4-R').veto(5, 99); print('NON REGISTRATA ACCETTATA')
+except PermissionError: print('rifiutata')
+print('veri' in sys.modules)
+"""
+    base = os.path.join(os.environ["PREP_REGISTRO"], "_prova_rigioco"); env = {k: v for k, v in os.environ.items() if k != "PREP_VERI"}
+    out = subprocess.run([sys.executable, "-I", "-c", codice, base], env=env, capture_output=True, text=True)
+    assert out.returncode == 0, out.stderr[-500:]
+    assert out.stdout.split() == ["rifiutata", "False"], out.stdout
+    for n, x in (("_l", l), ("_a", a1), ("_lb", lb), ("_v2", v2), ("_ld", ld)): assert np.array_equal(np.load(base + n + ".npy"), x), n
+
+
+def t16_D3_costo_veto():
+    c = B6(CE, 0, "B4-0"); c.lista(); s = ns._vero(CE, 0); om = s["om"]
+    mem = [int(x) for x in np.flatnonzero(~om)[:200]]; n = 0
+    for x in mem[:20]:  # 20 membri senza veti reciproci non servono: forziamo l'ingresso registrando il veto
+        if not c.veto(9, x).any(): c.ammetti(9, x); n += 1
+    t = time.perf_counter(); k = 0
+    for x in mem[20:200]: c.veto(9, x); k += 1
+    dt = (time.perf_counter() - t) / k; esito["costo_veto_ms"] = round(dt * 1e3, 4); esito["membri_nel_lotto"] = n
+    assert dt < 2e-4, dt
+
+
+def t17_D5_ingressi():
+    rel = "A3_fattibilita/tabelle/A3_ingresso_metodi.csv"; vero = pp.INGRESSI[rel]; pp._OK.discard(rel); pp.INGRESSI[rel] = "0" * 64
+    try: deve_fallire(lambda: pp.ingresso(rel), SystemExit)
+    finally: pp.INGRESSI[rel] = vero
+    assert pp.ingresso(rel)
+    deve_fallire(lambda: pp.ingresso("A3_fattibilita/REPORT.md"), SystemExit)  # non dichiarato
+
+
+def t18_D6_hash_per_variante():
+    b = json.load(open(os.path.join(QUI, "istanza_esempio", CE, "r000.json"))); C = pp.celle()
+    for k in ("G2_K3", "G2_K10", "G2_m1_0", "G2_m0", "G2_mL", "G2_spintaA0.3", "G2_spintaB1.0"):
+        m = json.load(open(os.path.join(QUI, "istanza_esempio", "PROVVISORIO_" + k, "r000.json")))
+        assert m["componenti"] == b["componenti"]  # stessi componenti: senza par il conto direbbe "non cambia"
+        for v in pp.USA_C:
+            per_hash = m["hash_variante"][v] != b["hash_variante"][v]; per_campi = any(C[k][f] != C["G2_base"][f] for f in pp.USA[v])
+            assert per_hash == per_campi, (k, v, per_hash, per_campi)
+    assert m["hash_variante"]["B6"] != b["hash_variante"]["B6"] and m["hash_variante"]["B5"] == b["hash_variante"]["B5"]
+
+
+def t19_D7_popolazioni_scenario():
+    f = os.path.join(pp.POP, "richiedenti_base.csv.gz")
+    if not os.path.exists(f): raise FileNotFoundError("eseguire prima `prepara.py scenario base`")
+    a = gzip.open(f).read(); b = gzip.open(pp.ingresso(pp.RICH)).read(); assert a == b  # genera + arrotondamento = file congelato
+    for p in ("S5_conviventi", "S9_q05"):
+        t = pp.popolazione(p); assert len(t) > 300000 and list(t.columns)[:5] == ["id", "origine", "nil", "categoria", "isee_14_16"]
+
+
+def t20_minori():
+    assert json.load(open(os.path.join(os.environ["PREP_VERI"], "MANIFEST.json")))["seme_vero"] is False  # M8
+    B = pp.Basi(); L = B.lotti; zero = set(L[(L.k == 2) & (L.cap_scen_far1 == 0)].id)
+    x = B.X("F5_con_GFU"); assert len(zero & set(x.index)) > 0  # nel bacino di A1 ci sono, ...
+    for r in range(3):
+        comp, _ = pp.costruisci(dict(pp.celle()["G2_lotti_F5_con_GFU"]), r, B, os.environ["PREP_VERI"])
+        assert not (set(comp["lotti_cap"]["lotto_id"]) & zero)  # ... ma non entrano nelle istanze (M7)
+    w = np.array([[-1.0, -2, 0, 0, 0], [0.2, 0.3, 0.5, 0, 0]]); assert np.allclose(ns._proietta(w), pp.a4.proietta(w))  # M6
+
+
 for f in [t01_hamilton_capacita, t02_riserve, t03_independent_markets, t04_flussi_appaiati, t05_parita, t06_ricostruzione_g2,
-          t07_simulatore_non_espone_utilita, t08_liste_e_deviazioni, t09_veto, t10_istanze_piccole_B5, t11_determinismo, t12_utilita_omofili_con_esito]:
+          t07_nessuno_stato_esposto, t08_deviazioni_solo_dev, t09_veto_e_ammetti, t10_istanze_piccole_B5, t11_determinismo,
+          t12_utilita_omofili_con_esito, t13_D1_stessa_dimensione_di_C, t14_D2_contratto, t15_D2_registro_e_rigioco, t16_D3_costo_veto,
+          t17_D5_ingressi, t18_D6_hash_per_variante, t19_D7_popolazioni_scenario, t20_minori]:
     test(f)
 os.makedirs(os.path.join(QUI, "tabelle"), exist_ok=True); json.dump(esito, open(os.path.join(QUI, "tabelle", "test_esito.json"), "w"), indent=1)
-sys.exit(0 if all(v == "passa" for v in esito.values()) else 1)
+sys.exit(0 if all(v == "passa" for k, v in esito.items() if k.startswith("t")) else 1)
