@@ -272,10 +272,22 @@ def t20_minori():
     w = np.array([[-1.0, -2, 0, 0, 0], [0.2, 0.3, 0.5, 0, 0]]); assert np.allclose(ns._proietta(w), pp.a4.proietta(w))  # M6
 
 
+def t21_aggiunte_coordinatore():  # celle ris_senza_C e spinte nel reddito (R = 500), netto_eq nei veri, fuori_milano nell'istanza
+    C = pp.celle()
+    for k in ("G1_ris_senza_C", "G2_ris_senza_C", "G1_S5_ris_senza_C", "G2_S5_ris_senza_C"): assert C[k]["R"] == 500 and C[k]["riserve"] == "senza_C"
+    for p in ("S9_q05", "S9_q09", "S10_s0", "S10_s1"):
+        for s in ("spintaA0.1", "spintaA0.3", "spintaB0.5", "spintaB1.0"): assert C[f"G2_{p}_{s}"]["R"] == 500 and C[f"G2_{p}_{s}"]["pop"] == p
+    d = pp.conto(); x = d[d.cella.str.contains("spinta") & (d.cambia_input == 1)]; assert set(x.variante) == {"B6"}, set(x.variante)
+    I = ns.istanza(CE, 0); V = veri.param(I); t = pd.read_csv(pp.ingresso(pp.RICH), low_memory=False)
+    st = (t.origine == "studente").values; assert np.isnan(V["netto_eq"][st]).all() and (V["netto_eq"][~st] >= 0).all()
+    o = pd.read_csv(pp.ingresso("_cache/A2_accessibilita/out/nuclei_ordine.csv.gz"))
+    assert np.array_equal(I["fuori_milano"], o.tutte_fuori_milano.astype(str).eq("True").values[I["riga"]]) and I["fuori_milano"].any()
+
+
 for f in [t01_hamilton_capacita, t02_riserve, t03_independent_markets, t04_flussi_appaiati, t05_parita, t06_ricostruzione_g2,
           t07_nessuno_stato_esposto, t08_deviazioni_solo_dev, t09_veto_e_ammetti, t10_istanze_piccole_B5, t11_determinismo,
           t12_utilita_omofili_con_esito, t13_D1_stessa_dimensione_di_C, t14_D2_contratto, t15_D2_registro_e_rigioco, t16_D3_costo_veto,
-          t17_D5_ingressi, t18_D6_hash_per_variante, t19_D7_popolazioni_scenario, t20_minori]:
+          t17_D5_ingressi, t18_D6_hash_per_variante, t19_D7_popolazioni_scenario, t20_minori, t21_aggiunte_coordinatore]:
     test(f)
 os.makedirs(os.path.join(QUI, "tabelle"), exist_ok=True); json.dump(esito, open(os.path.join(QUI, "tabelle", "test_esito.json"), "w"), indent=1)
 sys.exit(0 if all(v == "passa" for k, v in esito.items() if k.startswith("t")) else 1)

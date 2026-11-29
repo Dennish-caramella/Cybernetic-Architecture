@@ -1,183 +1,226 @@
 # A2: accessibilità dei lotti alle ancore dei nuclei (ticket #22). Report di laboratorio
 
-Testo preparato dall'istanza esecutrice (`analista-accessibilita`) e scritto nel file dal coordinatore, perché lo strumento impedisce ai subagenti di scrivere REPORT.md. Il coordinatore ha controllato in `tabelle/esito.json` i numeri di I1, I2a, A-V1, A-V3 e gli SHA-256 [V].
+Testo preparato dall'istanza esecutrice (`analista-accessibilita`) e scritto nel file dal coordinatore (lo strumento impedisce ai subagenti di scrivere REPORT.md). La versione per le esecuzioni 1–3, con la sua revisione, è nella storia di git e in `REVISIONE_esec1-3.md`.
 
-Esecuzione valida: **esecuzione 2**, 2026-11-29, 00:59Z–02:11Z. Il determinismo (I6) è verificato con l'esecuzione 3, 02:12Z–03:26Z. Pre-registrazione: `esecuzioni/00_preregistrazione.txt`, commit 12d848f, SHA-256 23878812…. Incidenti e correzioni: `esecuzioni/registro.txt`. Marche: [V] verificato in sessione; [S] fonte secondaria; [I] inferenza; [H] ipotesi; [L] lacuna. Ogni numero viene da `tabelle/esito.json`, dalle tabelle in `tabelle/` o dalle diagnosi riportate nel registro [V].
+Esecuzioni valide:
+- **esecuzione 4**, 2026-11-29, 09:39Z–10:52Z;
+- **esecuzione 5**, 10:53Z–12:08Z, che serve per I6.
 
-**Esito in breve: NON PASSA.** Falliscono I1, I2a (invarianti) e A-V1 (validazione contro ISTAT 2011). Scatta la regola di arresto (§5).
+Le esecuzioni 4 e 5 seguono la **deviazione 01** (`esecuzioni/01_deviazione.txt`, commit ddba084, SHA-256 d16098b3…), cioè le correzioni decise da Dennis il 29/11 (`tesi/DECISIONI.md`, punti 6–8). Pre-registrazione: `esecuzioni/00_preregistrazione.txt` (12d848f, SHA-256 23878812…). Registro: `esecuzioni/registro.txt`, punti 1–26.
+
+Marche: [V] verificato in sessione; [S] fonte secondaria; [I] inferenza; [H] ipotesi; [L] lacuna. Ogni numero viene da `tabelle/esito.json`, dalle tabelle in `tabelle/` o dal registro [V].
+
+**Esito in breve: NON PASSA.** Falliscono I1 (0,740%) e A-V1 (14,9 p.p.). Dopo la correzione porta a porta passano I2a e I6. Scatta la regola di arresto (§5).
+
+### Storia in breve (esecuzioni 1–3)
+- **Esecuzione 1:** invalidata da un difetto di codice. r5py mette a 0 il tempo quando `from_id == to_id`, e origini e destinazioni avevano entrambe gli id da 0 (registro, punto 13).
+- **Esecuzioni 2 e 3:** NON PASSA, con I1 0,842%, I2a 255 violazioni e A-V1 12,75 p.p.; I6 passava. La revisione indipendente (`REVISIONE_esec1-3.md`) ha confermato il NON PASSA e ha individuato:
+  - D1: la diagnostica dell'accesso era in minuti e contava fermate senza servizio;
+  - D2: i tempi non erano porta a porta;
+  - D3: A-V1 non distingue l'errore del motore dalla composizione per mezzo;
+  - D4: la regola della cura era decisiva;
+  - D5: due destinazioni erano agganciate a frammenti isolati della rete.
+- **Decisione di Dennis:** rieseguire con le sole correzioni legittime. Restano respinti: H5 a 25 min, tolleranza di I2a allargata, H3 = P10, un altro riferimento ISTAT, esclusione di lotti.
 
 ## 1. Ipotesi e soglia (fissate prima)
-I criteri della pre-registrazione §4, che non sono stati cambiati dopo gli esiti:
-- **A-I, invarianti.**
-  - I1: coppie non raggiungibili ≤ 0,5%.
-  - I2a: tempo a piedi ≥ distanza in linea d'aria / 4,5 km/h − 1 min.
-  - I2b: tempo multimodale ≤ tempo a piedi + 1 min.
-  - I3: un'ancora fuori Milano vale esattamente il tempo fino alla stazione di Milano più vicina + 30 min.
-  - I4: una scuola per minore, del livello giusto.
-  - I5: i conteggi tornano e t̄ è finito.
-  - I6: lo stesso hash in due esecuzioni.
-- **A-R, riproducibilità.**
-- **A-V1, validazione.** Distanza ≤ 10 punti percentuali in ognuna delle 4 classi di tempo ISTAT 2011 e stessa classe mediana.
+Soglie della pre-registrazione §4, **invariate** dalla deviazione 01 (§0):
+- I1: coppie non raggiungibili ≤ 0,5%.
+- I2a: tempo a piedi ≥ linea d'aria / 4,5 km/h − 1 min.
+- I2b: tempo multimodale ≤ tempo a piedi + 1 min.
+- I3: ancora fuori Milano = stazione + 30 min.
+- I4: una scuola per minore, del livello giusto.
+- I5: conteggi esatti e t̄ finito.
+- I6: stesso hash in due esecuzioni.
+- A-R: riproducibilità.
+- A-V1: ≤ 10 p.p. in ogni classe di tempo ISTAT 2011 e stessa classe mediana.
 
-A2 passa solo se passano A-I, A-R e A-V1. A-V2 e A-V3 sono informativi. Le sensibilità S1–S9 sono descrittive: "robusto" se lo Spearman è ≥ 0,90 in ogni categoria.
+A2 passa solo se passano A-I, A-R e A-V1. Le sensibilità sono descrittive: "robusto" se lo Spearman è ≥ 0,90.
+
+Per decisione di Dennis (punto 7), A-V1 resta "non passa" anche se il nuovo valore rientrasse nella soglia, perché è stata ricalcolata dopo una deviazione.
+
+**A-V2.** Prima che esistessero dati umani, la deviazione 01 §8 ha fissato la soglia della validazione umana cieca: errore assoluto mediano ≤ 5 min **e** |Δ| ≤ 10 min in almeno 24 coppie su 30. È stato tolto il criterio relativo del 20% della pre-registrazione, che era solo informativo; nessun esito di A-V2 esisteva al momento della modifica.
+
+**Previsioni dichiarate prima dell'esecuzione 4** (deviazione §9):
+- I1 tra 0,5% e 0,85%, quindi non passa;
+- I2a a 0, al massimo qualche decina di violazioni;
+- A-V1 fuori soglia, peggiore di 0–3 p.p.;
+- S8 con il medico vicino alla residenza fragile per gli anziani soli.
 
 ## 2. Dati e fonti
-Dettaglio, URL e SHA-256 nella pre-registrazione §1; `run.py` verifica gli hash a ogni esecuzione [V].
-- **GTFS ATM/AMAT** (Comune di Milano ds929), feed_version 425, valido dal 26/10 al 30/11/2026, licenza CC BY [V]. Il file `calendar.txt` ha solo l'intestazione e R5 lo rifiuta. Per R5 si usa quindi una copia senza quel file; tutto il servizio sta in `calendar_dates.txt` (registro, punto 6) [V].
-- **GTFS Trenord**, Regione Lombardia 3z4k-mxz9, licenza CC BY 4.0. Le 24 stazioni dentro il confine di Milano sono elencate in `esito.json` [V].
-- **OSM**: estratto Lombardia di OpenStreetMap France, stato del 2026-11-27T02:06Z, licenza ODbL [S]. È ritagliato al confine di Milano più 5 km (H7) con pyosmium 4.3.2 [V]. Il ritaglio si è reso necessario perché la memoria è condivisa con altri agenti (registro, punti 8–12).
-- **Servizi**: nidi (filtro sull'anno scolastico 2018/19, [L]), infanzia, primarie, secondarie di I e II grado, MMG attivi. Sono gli stessi file e gli stessi filtri della Base P v4 [V].
-- **Basi**: Base L v7, 433 lotti di cui 345 nel bacino; Base P v4, 343.108 richiedenti e 449.956 ancore [V].
-- **Riferimento indipendente**: ISTAT, matrice del pendolarismo 2011 (record di tipo L) [V]. Licenza non riletta [L].
-- **Motore**: r5py 1.1.7 (hash della ruota verificato su PyPI), jar R5 v7.5.1-r5py, OpenJDK 21 [V].
+Come nella pre-registrazione §1: GTFS ATM ds929 (feed 425) e Trenord; OSM Lombardia (OpenStreetMap France, 27/11/2026) ritagliato al confine di Milano più 5 km; servizi e ancore della Base P v4; ISTAT pendolarismo 2011. Gli hash si verificano a ogni esecuzione [V].
+
+Novità della deviazione:
+- **Hash dei file derivati (M1)** [V]: ritaglio OSM 5e8a8d6d…; contenuto del GTFS ATM ricostruito d1d10843…; grafo pedonale 64012930…; agganci dei lotti 1afcc069…; agganci delle destinazioni 42373f58….
+- **Grafo pedonale** dal ritaglio OSM, con una regola di camminabilità [H] (deviazione §1): 732.783 nodi, 834.858 archi, 1.378 componenti; la componente principale contiene il 98,0% dei nodi [V].
+- **Fermate servite** tra le 07:00 e le 09:00 di martedì 17/11/2026 (ATM più Trenord): 5.159 [V].
+- **Basi:** Base L v7, 433 lotti di cui 345 nel bacino; Base P v4, 343.108 richiedenti e 449.956 ancore.
+- **Popolazioni di scenario:** rigenerate con `P_popolazione_v4/run.py` congelato (`genera`, seme 20261122). La rigenerazione della base riproduce esattamente le ancore versionate [V].
 
 ## 3. Metodo
-- **Tempo multimodale (T1).** Si calcola con R5 per trasporto pubblico più cammino, con i modi TRANSIT e WALK. Partenze ogni minuto tra le 07:00 e le 09:00 di martedì 17/11/2026 [H1, H2]; si prende la mediana sulla finestra, e si salvano anche il 10° e il 90° percentile [H3]. Velocità a piedi 4,5 km/h [H4]. Cammino di accesso o egresso fino a 20 min; tempo massimo 150 min [H5].
-  Il tempo consegnato è
-  $$T_{\ell k}=\min\big(T^{\mathrm{R5}}_{\ell k},\,W_{\ell k}\big),$$
-  dove $W$ è il tempo solo a piedi calcolato a parte. Il minimo esplicito serve perché R5 limita anche il cammino diretto a 20 min: in 12.040 coppie dava un tempo multimodale superiore al solo cammino [V].
-- **Punto del lotto.** È il `representative_point` del poligono [H6]. Origini e destinazioni vengono agganciate alla rete pedonale: per i lotti, distanza di aggancio mediana 33 m, 90° percentile 89 m, massimo 258 m [V].
-- **Tempo medio per nucleo e lotto (criterio 0).**
-  $$\bar t_i(\ell)=\frac{1}{|A_i|}\sum_{a\in A_i}t_{ia}(\ell)$$
-  - Lavoro e università dentro Milano: $T_{\ell k(a)}$.
-  - Scuola: $\min_{k\in\text{scuole del livello}}T_{\ell k}$, cioè la scuola più vicina in tempo (scelta del coordinatore).
-  - Cura: il MMG della Base P, cioè quello vicino alla residenza attuale (lettura letterale).
-  - Ancora fuori Milano: $\min_{s\in 24\ \text{stazioni}}T_{\ell s}+30$.
-  - Una coppia non raggiungibile vale 150 min (registro, punto 7b).
-- **Criterio 3.** Media dei tempi **a piedi** verso nido, infanzia, primaria, secondaria di I grado e MMG più vicini in tempo. Il rango percentile invertito sui 345 lotti è $(\bar r-1)/(n-1)$.
-- **Sintesi per categoria (T4).** Quartili di $\bar t$ per lotto e categoria. Ne restano fuori i 30.067 nuclei con tutte le ancore fuori Milano, che hanno una tabella a parte.
-- **A-V1.** 5.000 coppie residenza→lavoro dentro Milano, estratte con il seme 20261128. Si confrontano con le quote ISTAT 2011 delle classi ≤15, 16–30, 31–60 e >60 min. Il riferimento ISTAT è filtrato così: residenti in famiglia a Milano, motivo lavoro, stesso comune, uscita tra le 7:15 e le 9:14, mezzo treno, tram, metropolitana, autobus urbano o a piedi.
+**Invariato dalla pre-registrazione:**
+- R5 con trasporto pubblico più cammino, partenze ogni minuto tra le 07:00 e le 09:00 di martedì 17/11/2026, mediana sulla finestra (salvati anche il 10° e il 90° percentile);
+- 4,5 km/h; accesso ed egresso ≤ 20 min (H5); tempo massimo 150 min;
+- tempo consegnato $=\min(T,W)$, multimodale contro solo cammino;
+- t̄ = media dei tempi verso le ancore del nucleo; le coppie non raggiungibili valgono 150 min;
+- scuola = la più vicina in tempo; ancora fuori Milano = stazione più vicina in tempo + 30 min.
+
+**Correzioni della deviazione 01:**
+- **D5.** Ogni punto si aggancia prima al punto più vicino della componente principale e poi a R5. Il calcolo usa `snap_to_network=False`.
+- **Punto d'accesso del lotto.** È il punto del bordo più vicino alla componente principale. Se la rete tocca il lotto, è il punto di rete nel lotto più vicino al vecchio punto interno. La regola è la stessa per tutti i 433 lotti.
+- **D2, porta a porta.**
+  $$T=T^{R5}+\frac{a_o+a_d}{v},\qquad W=W^{R5}+\frac{a_o+a_d}{v},$$
+  dove $a$ = aggancio al grafo più residuo di R5, in metri.
+- **D1.** Accesso in secondi alla fermata servita più vicina, con Dijkstra sul grafo pedonale.
+- **Cura (punto 8 di Dennis).** Nella base il medico è quello più vicino al lotto in tempo, comprese le 13 ancore che stavano fuori Milano. La variante obbligatoria `S8_mmg_residenza` usa il medico della Base P.
+- **Minori M2–M4.**
+  - M2: i test ricalcolano gli invarianti dalle matrici, t̄ su 105.230 nuclei e la lista completa di I1.
+  - M3: sensibilità S10 con il valore dei non raggiungibili a 120 min, a 180 min ed "escluso dalla media".
+  - M4: Spearman per nucleo per la variante S8.
+
+**A-V1.** Stesso campione di 5.000 coppie residenza→lavoro (seme 20261128). Le residenze si agganciano come le destinazioni.
 
 ## 4. Risultati
-**Invarianti** [V; `test_a2.py`, lanciato come script perché pytest non è installato]
+**Invarianti** (esecuzione 4; `test_a2.py` ricalcolato dalle matrici) [V]
 
 | Invariante | Valore | Soglia | Esito |
 |---|---|---|---|
-| I1: coppie non raggiungibili (bacino × destinazioni usate) | **0,842%** (20.354 coppie) | ≤ 0,5% | **non passa** |
-| I2a: tempo a piedi sotto la linea d'aria −1 min | **255 coppie** (168 nel bacino); deficit massimo 2,9 min, distanza mediana 468 m | 0 | **non passa** |
-| I2b: multimodale ≤ piedi + 1 | vale per costruzione (min esplicito) | — | passa |
-| I3: fuori Milano = stazione + 30 | uguale su 200 nuclei controllati | esatto | passa |
-| I4: scuola ricalcolata per livello | 65.662 ancore scuola; controllo sui nuclei con un solo livello | esatto | passa |
-| I5: conteggi e t̄ finito | 343.108; 30.067; 345; 24 stazioni; t̄ finito | esatti | passa |
-| I6: determinismo (esecuzione 3 contro esecuzione 2) | stessi SHA-256 di `tbar_base` (4244c10e…), di T1 (a77b8143…) e di tutte le tabelle; CSV identici byte per byte | stesso hash | passa |
+| I1, coppie non raggiungibili | **0,740%** (17.872 coppie; elenco in `tabelle/I1_coppie_non_raggiungibili.csv`) | ≤ 0,5% | **non passa** |
+| I2a, cammino sotto la linea d'aria −1 min | **0** (prima 255) | 0 | passa |
+| I2b, multimodale ≤ piedi + 1 | per costruzione; R5 da solo supera il cammino in 11.846 coppie | — | passa |
+| I3 / I4 / cura | ricalcolo esatto su 2.000 nuclei casuali, 74.324 solo-cura e 30.054 tutti-fuori senza cura | esatto | passa |
+| I5, conteggi | 343.108; 30.067; 345; 24 stazioni; t̄ finito | esatti | passa |
+| I6, esecuzione 5 contro 4 | esito.json identico in tutte le chiavi (`sha_tbar_base` 89f55879…, T1 9eb77f48…); 10 CSV identici byte per byte | stesso hash | passa |
+| A-R | rifatto da zero dalla cache con verifica degli hash | — | passa |
 
-**Diagnosi di I1** [V, registro]:
-- Cinque lotti del bacino pesano quasi tutto:
+**Previsioni contro esiti:**
+- I1 previsto tra 0,5% e 0,85%: risultato 0,740%;
+- I2a previsto 0: risultato 0;
+- A-V1 previsto peggiore di 0–3 p.p.: +2,2 p.p. nella classe 31–60. Il cambio di classe mediana non era previsto.
 
-  | Lotto | NIL | Quota non raggiungibile |
+**Diagnosi di I1** [V]:
+- Quattro lotti pesano quasi tutto: E00187 (69,0%), E00188 (68,8%), E00169 (58,8%), E00366 (31,7%).
+- Senza di loro la quota è 0,079%.
+- Sono esattamente i lotti del bacino con accesso a piedi a una fermata servita oltre 1.200 s:
+
+  | Lotto | Accesso alla fermata servita | Destinazioni in cui il trasporto pubblico non serve |
   |---|---|---|
-  | E00188 | Cascina Merlata | 68,1% |
-  | E00185 | Cascina Merlata | 67,5% |
-  | E00169 | Assiano | 58,9% |
-  | E00366 | Taliedo–Morsenchio–Forlanini | 31,7% |
-  | E00369 | Taliedo–Morsenchio–Forlanini | 31,5% |
+  | E00169 | 1.221 s | 100% |
+  | E00366 | 1.230 s | 100% |
+  | E00188 | 1.268 s | 100% |
+  | E00187 | 1.278 s | 100% |
+  | tutti gli altri lotti (mediana) | — | 3,0% |
 
-- Due destinazioni non sono mai raggiunte: (45,5052; 9,16656) e (45,48753; 9,11402). Sono 245 ancore di 244 nuclei.
-- Senza i cinque lotti la quota scende a 0,097%.
-- Interpretazione [I], **corretta dalla revisione (§7): non sono lotti chiusi, ma il taglio dei 20 min e una fermata senza corse il martedì.** Lettura originale: lotti chiusi, o collegati male nella rete OSM. Da E00185 le fermate a 480 m in linea d'aria distano 89–92 min a piedi (pilota). Va verificato sul posto o su OSM [L]. Non è chiarito perché `t_fermata_piedi` valga esattamente 20 min per E00169, E00185 ed E00188 [L].
+- La mediana dell'accesso sul bacino è 173 s.
+- Rispetto all'esecuzione 2, E00185 ed E00369 scendono sotto il limite grazie al nuovo punto d'accesso; E00187 sale sopra il limite.
+- Nessuna destinazione resta irraggiungibile da tutti i lotti (D5: 0, prima 2).
+- Interpretazione [I]: il fallimento viene dal taglio di H5 (1.200 s) su lotti che stanno a 20–22 min di cammino da una fermata servita. Per E00366 la fermata vicina non ha corse il 17/11. H5 non si cambia (decisione di Dennis).
 
-**Diagnosi di I2a** [I]:
-- Le violazioni sono piccole (al massimo 2,9 min) e su distanze brevi. Sono compatibili con l'aggancio dei punti alla rete (fino a 258 m) e con i minuti interi di R5. La tolleranza di 1 min fissata prima non basta.
-- Nell'esecuzione 1 c'erano 688 violazioni fino a 210 min. Erano un difetto del codice: r5py mette a 0 il tempo quando `from_id == to_id` (r5py `travel_time_matrix.py`, r. 157–159 [V]), e origini e destinazioni erano numerate entrambe da 0. Il difetto è stato corretto e l'esecuzione 1 è invalidata (registro, punto 13).
+**Agganci** [V]:
+- residuo di R5: mediana 0,02 m, 99° percentile 4,86 m; 75 punti oltre 5 m (14 lotti e 61 destinazioni, massimo 181,8 m), elencati in `agganci_lotti.csv` e in `out/agganci_destinazioni.csv`;
+- aggancio dei lotti: mediana 1,1 m, massimo 242,9 m; in 155 lotti la rete tocca il lotto;
+- aggancio delle destinazioni: mediana 20,6 m, massimo 286 m.
 
 **A-V1** [V]
 
-| Classe | ISTAT 2011 (146.780 individui stimati) | Modello (5.000 coppie) | Differenza |
+| Classe | ISTAT 2011 (146.780 individui stimati) | Modello, esecuzione 4 | Differenza |
 |---|---|---|---|
-| ≤ 15 min | 26,0% | 19,0% | −7,0 p.p. |
-| 16–30 | 37,4% | 32,8% | −4,6 p.p. |
-| 31–60 | 33,3% | 46,0% | **+12,8 p.p.** |
-| > 60 | 3,4% | 2,2% | −1,1 p.p. |
+| ≤ 15 min | 26,0% | 17,6% | −8,4 p.p. |
+| 16–30 | 37,4% | 31,9% | −5,5 p.p. |
+| 31–60 | 33,3% | 48,2% | **+14,9 p.p.** |
+| > 60 | 3,4% | 2,4% | −1,0 p.p. |
 
-- La classe mediana è la stessa (16–30); la mediana del modello è 30 min. 8 coppie su 5.000 non sono raggiungibili.
-- **Non passa.** Il modello è più lento del riferimento, al contrario di quanto atteso prima [I, pre-registrazione §4].
-- Possibili cause, nessuna verificata [I]:
-  - il riferimento comprende solo chi ha scelto il trasporto pubblico o il cammino, quindi viaggi selezionati per essere comodi;
-  - tempi dichiarati e arrotondati;
-  - la destinazione è il centroide della sezione di censimento;
-  - l'accesso è limitato a 20 min e l'attesa è la mediana sulla finestra.
+- Mediana del modello 30,3 min, quindi la classe mediana diventa 31–60 contro 16–30 dell'ISTAT. 3 coppie su 5.000 non sono raggiungibili.
+- **Non passa**, e peggiora rispetto all'esecuzione 2 (12,75 p.p.) perché l'aggancio aggiunge tempo a ogni coppia.
+- I limiti di interpretazione (D3) restano: il riferimento è selezionato per mezzo, al 27% "a piedi".
 
-**A-V2**: non eseguita. Il campione di 30 coppie, senza i tempi, è in `tabelle/AV2_campione_senza_tempi.csv`; i tempi del modello sono in cache, separati.
+**A-V2:** non ancora eseguita. Dennis usa solo `tabelle/AV2_campione_cieco.csv` (30 coppie permutate con il seme 20261128). La corrispondenza e i tempi del modello stanno solo in cache, e l'agente non li ha guardati. Le coordinate sono il vecchio punto interno del lotto: è un errore dichiarato a sfavore del modello.
 
-**A-V3** (informativo):
-- Rapporto fra cammino in rete e linea d'aria per i servizi entro 2 km: il 94,997% delle coppie sta tra 1 e 2 (atteso: 95%), mediana 1,285 [V].
-- Il confronto con gli orari della metropolitana non è stato fatto (registro, punto 7d) [L].
+**A-V3** (informativo): il 95,98% delle coppie verso i servizi entro 2 km ha un rapporto fra cammino in rete e linea d'aria tra 1 e 2 (mediana 1,295) [V].
 
 **Criterio 0 per categoria**, mediana sui lotti della mediana di t̄ (minuti; `tabelle/T4_categoria_lotto.csv`) [V]:
 
 | Categoria | Nuclei | Mediana | 10°–90° percentile sui lotti | Lotto migliore | Lotto peggiore |
 |---|---|---|---|---|---|
-| famiglie con figli minorenni | 40.144 | 24,5 | 19,5–31,7 | 14,3 | 98,2 |
-| giovani soli e nuovi arrivati | 49.184 | 39,0 | 31,0–50,0 | 24,0 | 150 |
-| studenti fuori sede | 59.000 | 40,0 | 32,0–51,0 | 24,0 | 150 |
-| giovani coppie | 1.211 | 40,5 | 33,0–51,0 | 26,5 | 148 |
-| nessuna categoria | 121.934 | 41,0 | 33,0–51,0 | 26,0 | 150 |
-| anziani soli | 41.568 | 44,0 | 35,0–54,0 | 28,0 | 150 |
+| anziani soli | 41.568 | 7,2 | 3,1–14,7 | 0,2 | 68,1 |
+| famiglie con figli minorenni | 40.144 | 24,7 | 19,8–31,7 | 14,7 | 99,0 |
+| nessuna categoria | 121.934 | 36,1 | 27,8–45,9 | 20,8 | 148,2 |
+| giovani soli e nuovi arrivati | 49.184 | 40,1 | 31,5–50,0 | 24,4 | 150 |
+| studenti fuori sede | 59.000 | 40,1 | 32,0–51,5 | 24,3 | 150 |
+| giovani coppie | 1.211 | 41,2 | 33,1–51,0 | 27,0 | 148,6 |
 
-- I valori a 150 vengono dai lotti di I1, dove tutto vale 150 per costruzione.
-- t̄ > 90 min nell'1,6% delle coppie nucleo × lotto del bacino [V].
+Con la regola della cura base, t̄ degli anziani soli è un attributo del lotto: il tempo al medico più vicino.
 
-**Nuclei con tutte le ancore fuori Milano** (30.067; `tabelle/T4_tutte_ancore_fuori_milano.csv`): t̄ mediano sui lotti 45 min, intervallo 31–126 min. Per costruzione è uguale per tutte le categorie, perché dipende solo dalla stazione [V].
+**Nuclei con tutte le ancore fuori Milano** (30.067; `tabelle/T4_tutte_ancore_fuori_milano.csv`):
+- t̄ mediano sui lotti 45,3 min (intervallo 31,2–126,1);
+- i 13 nuclei che hanno anche un'ancora di cura usano ora il medico vicino al lotto, quindi gli 8 anziani soli fra loro hanno mediana 7,2 min.
 
-**Criterio 3** (`tabelle/criterio3_servizi_piedi.csv`): sui 345 lotti il tempo medio a piedi ha mediana 7,8 min (quartili 6,0–10,6) e massimo 64,6 min (E00185, E00188) [V].
+**Criterio 3** (`tabelle/criterio3_servizi_piedi.csv`), porta a porta:
+- tempo medio sui 345 lotti: mediana 7,7 min, quartili 6,0–10,6, massimo 65,9 (E00187);
+- sovrapposizione fra la cura (criterio 0) e `t_mmg`: Spearman 0,994, differenza mediana 0,0 min [V]. A1 la deve dichiarare.
 
-**Incertezza** (mediana sui lotti della variazione della mediana di categoria):
+**Incertezza**, come variazione della mediana di categoria sui lotti:
 - finestra (10° e 90° percentile): da −3,0 a +3,0 min;
-- mercoledì contro martedì: 0;
-- sabato: 0 in mediana, Spearman ≥ 0,983;
+- mercoledì: 0;
+- sabato: da 0 a +0,2 min, Spearman ≥ 0,983;
+- ore 10–12: da 0 a +0,4 min;
 - ritardi: lacuna (H8).
 
-**Sensibilità** (`tabelle/sensibilita.csv`): tutte "robuste" (Spearman minimo 0,983) **tranne S8 per gli anziani soli**: Spearman **0,494**, variazione mediana **−35 min**.
-- Con il medico della Base P (vicino alla residenza attuale), t̄ degli anziani misura in gran parte la distanza dal lotto alla casa di oggi.
-- Con il medico più vicino al lotto, la classifica dei lotti per gli anziani cambia in modo sostanziale [V].
-- È l'ambiguità segnalata in fase 1: la scelta letterale non è innocua.
+**Sensibilità** (`tabelle/sensibilita.csv`): Spearman minimo 0,983 in tutte le varianti, **tranne `S8_mmg_residenza` per gli anziani soli**.
+- Anziani soli: Spearman 0,498, +35,8 min. Per nessuna categoria: Spearman 0,994, +5,4 min.
+- Per nucleo (M4), Spearman fra 10° e 90° percentile:
+  - anziani soli: 0,245–0,441, mediana 0,384;
+  - solo-cura: 0,238–0,443, mediana 0,380;
+  - nessuna categoria: 10° percentile 0,333;
+  - le altre categorie: 1,0.
+- S10 (valore dei non raggiungibili 120, 180 o escluso): Spearman 1,000, variazione ≤ 0,001 min.
+- S4 (3,6 km/h): da +2,0 a +4,0 min. S9 (criterio 3 a 3,6 km/h): Spearman 0,998.
+
+**Popolazioni di scenario** (aggiunta a registro, punti 24–26; `tabelle/esito_scenari.json`):
+
+| Scenario | Richiedenti | Ancore | Tutte fuori Milano |
+|---|---|---|---|
+| S9_q05 | 343.108 | 442.101 | 30.657 |
+| S9_q09 | 343.108 | 457.830 | 29.824 |
+| S2_stud50k | 323.108 | 429.956 | 30.067 |
+| S2_stud90k | 363.108 | 469.956 | 30.067 |
+
+- t̄ è finito in tutti gli scenari.
+- 163 punti ancora nuovi, instradati con le stesse regole: verso di loro dal bacino lo 0,94% delle coppie non è raggiungibile.
+- S5_conviventi, S10_s0, S10_s1 e S3_annunci hanno ancore identiche alla base, quindi si usa `tbar_base.npy`.
 
 ## 5. Esito rispetto alla soglia
-**NON PASSA.** I1 (0,842% contro 0,5%), I2a (255 contro 0) e A-V1 (12,8 p.p. contro 10) falliscono; I3–I6 e A-R passano.
-- Per la regola di arresto (PROTOCOLLO; congiunta §8 punto 2) ci si ferma: va aperto un ticket di revisione e decide Dennis.
-- Le consegne per A1 esistono, ma **non sono accettate**. Non vanno usate nel confronto B0–B6 finché Dennis non decide.
-- Strade possibili da valutare, senza raccomandazione e ciascuna da registrare come deviazione:
-  - I1: correggere o verificare l'accesso dei cinque lotti, per esempio con un punto d'accesso del lotto, oppure dichiararli esclusi;
-  - I2a: rivedere la tolleranza alla luce dell'aggancio;
-  - A-V1: rivedere il riferimento o i parametri H5 e H3.
+**NON PASSA.** I1 (0,740% contro 0,5%) e A-V1 (14,9 p.p. contro 10; classe mediana diversa) falliscono. I2a, I2b, I3–I6 e A-R passano.
+- Regola di arresto (PROTOCOLLO; congiunta §8 punto 2): ci si ferma, si aggiorna il ticket di revisione e decide Dennis.
+- Le consegne per A1 esistono ma restano **non accettate** finché Dennis non decide:
+  - per il criterio 0 se procedere con il limite dichiarato di I1, cioè quattro lotti oltre 20 min di cammino da una fermata servita;
+  - per A-V1 se procedere sulla base di A-V2, la validazione umana cieca, con la soglia fissata prima.
 
 ## 6. Limiti
-- Orari programmati: nessun ritardo [L]. Il feed ATM scade il 30/11/2026: la copia in cache è l'unico riferimento.
-- Rete OSM ritagliata (Milano + 5 km): un percorso a piedi che esce dal riquadro non è rappresentato [I].
-- Lotti chiusi o mal collegati in OSM (I1): per loro i tempi sono artefatti probabili [I].
-- Il punto del lotto è uno solo, anche per i lotti fino a circa 10 ha (H6).
-- Il riferimento ISTAT è del 2011, dichiarato dai pendolari e selezionato per mezzo. Non è un riferimento a livello di coppia.
-- Medico vicino alla residenza (lettura letterale): risultato fragile per gli anziani soli (S8).
+- Orari programmati, nessun ritardo [L]. Il feed ATM scade il 30/11/2026: la copia in cache è l'unico riferimento.
+- La regola di camminabilità del grafo è dell'esecutore [H] e può differire da quella di R5: 75 punti hanno un residuo d'aggancio oltre 5 m.
+- Il ritaglio OSM scarta le relazioni, comprese le aree pedonali multipoligono [L, M6].
+- Il punto d'accesso sta sul bordo del lotto: il tragitto interno non è contato.
+- Le barriere OSM vicino ai lotti di I1 non sono verificate sul posto [L].
+- Il riferimento ISTAT è del 2011, dichiarato e selezionato per mezzo (D3). Il campione A-V1 comprende il 13,3% di nuovi arrivati (M5).
+- Regola della cura: nella base il criterio 0 degli anziani coincide quasi con `t_mmg`; con il medico vicino alla residenza misura il radicamento (D4). La variante è obbligatoria a valle.
 - Nidi 2018/19 [L]. Nessuna capacità dei servizi, nessun 2SFCA; nessun indice di esposizione (lo calcola il valutatore, congiunta §3.5).
-- Esecuzione 1 invalidata per un difetto di codice (registro, punto 13).
-- Incidenti di memoria condivisa (registro, punti 8–12): il limite di memoria di R5 era impostato dopo il primo import di r5py; corretto.
-- Interruzioni per limite d'uso (registro, punti 11 e 16).
+- Incidenti: memoria condivisa, interruzioni per limite d'uso e riavvii della macchina (registro, punti 8–12, 16, 23, 26). Nessuno ha toccato le esecuzioni valide.
 
 ## 7. Revisione indipendente
-Testo completo in `REVISIONE.md` (`revisore-metodologico`; altra istanza dello stesso sistema, non una verifica umana). **Esito proposto: NON PASSA, confermato**; regola di arresto: ticket di revisione, decide Dennis, consegne non usabili in A1 né in B0–B6.
-- **Integrità [V].** SHA-256 della pre-registrazione coincidente con il commit 12d848f, che precede pilota ed esecuzione 2; run.py invariato dalle 00:59:10Z; nessuna soglia spostata.
-- **Riprodotti [V]:** hash di `tbar_base` e T1; I1 0,842% (20.354 coppie); I2a 255 (168 nel bacino); riferimento ISTAT; ritaglio OSM byte per byte. A-V1 rifatta su 1.000 coppie: 19,2 / 34,4 / 44,9 / 1,5%.
-- **La diagnosi di I1 del §4 va corretta.** Non sono "lotti chiusi" [V]:
-  - E00169, E00185 ed E00188 arrivano alla prima fermata in poco più di 20 min (20:19 e 20:11), oltre il limite di 1.200 s di H5. R5 tronca: per pochi secondi non hanno accesso al trasporto pubblico. Questo spiega il "20 esatto".
-  - E00366 ed E00369: la fermata vicina (linea 170, "arena santa giulia") non ha corse martedì 17/11.
-- **D1.** La diagnostica `lotti_bacino_senza_fermata_20min` è vuota per errore (minuti interi, test `> 20`, fermate senza servizio): va rifatta in secondi, sulle sole fermate servite.
-- **D2, grave per i dati.** `snap_to_network=True` toglie il tratto dal punto alla rete, quindi i tempi non sono porta a porta come prescrive T1. Spiega 255 violazioni I2a su 255 [V].
-- **D3, grave per l'interpretazione.** Il riferimento di A-V1 è selezionato per mezzo (27% a piedi; il 44% degli occupati usa altri mezzi). A-V1 non distingue l'errore del motore dalla composizione per mezzo; la direzione attesa nella pre-registrazione era argomentata male.
-- **D4, grave per l'uso a valle.** 74.324 nuclei hanno solo l'ancora di cura. Per gli anziani soli t̄ misura la vicinanza alla casa di oggi (Spearman per nucleo 0,79); con S8 diventa uguale per tutti e si sovrappone a `t_mmg` del criterio 3.
-- **D5.** Due destinazioni (245 ancore) sono agganciate a frammenti isolati della rete e valgono 150 su tutti i lotti.
-- **Strade legittime**, da registrare come deviazione prima di rieseguire, con regole generali su tutti i 433 lotti: aggiungere il tempo di aggancio; punto d'accesso del lotto; verifica OSM con un criterio che non dipenda da I1; diagnostica in secondi; aggancio alla componente principale della rete.
-- **Adattamento ex post, da respingere:** tolleranza di I2a a 3 min; H5 a 25 min; H3 = P10; un riferimento ISTAT diverso; esclusione dei cinque lotti dentro A2.
-- **A-V1 resta "non passa".** L'unica via è una validazione nuova a livello di coppia (A-V2 cieca e umana), pre-registrata prima: decide Dennis.
-- **Regola della cura (S8):** va decisa da Dennis prima di A1, senza guardare gli esiti; rischio di circolarità se il valutatore misura il benessere con lo stesso t̄ [L].
-- Minori M1–M4: hash dei file derivati non a registro; test deboli e lista di I1 non consegnata; il 150 senza sensibilità; S8 misurata solo sulle mediane di categoria.
-- Non verificati dal revisore: A-V1 completa, S1–S7 e S9 rifatte da zero, barriere OSM sul posto, licenza ISTAT.
+*(da riscrivere a cura del `revisore-metodologico` per le esecuzioni 4–5; la revisione delle esecuzioni 1–3 è in `REVISIONE_esec1-3.md`)*
 
 ## 8. Cosa passa alla prova successiva
-Niente, finché Dennis non decide sul ticket di revisione. Se le consegne vengono accettate così o con deviazioni, A1 legge:
-- per il criterio 3: `tabelle/criterio3_servizi_piedi.csv`, colonna `t_medio`;
-- per il criterio 0: `_cache/A2_accessibilita/out/tbar_base.npy` (343.108 × 433, float32), con l'ordine delle righe e delle colonne descritto in `README.md` e lo SHA-256 in `esito.json`.
+Niente, finché Dennis non decide. Se le consegne vengono accettate, A1 e il preparatore leggono:
+- **criterio 3:** `tabelle/criterio3_servizi_piedi.csv`, colonna `t_medio`;
+- **criterio 0:**
+  - base: `_cache/A2_accessibilita/out/tbar_base.npy` (343.108 × 433);
+  - variante obbligatoria: `tbar_S8_residenza.npy`;
+  - scenari: `tbar_<scenario>.npy`;
+  - ordine delle righe e delle colonne in `README.md`, hash in `esito.json` ed `esito_scenari.json`.
 
 Da portare avanti in ogni caso:
 - i 30.067 nuclei con tutte le ancore fuori Milano vanno riportati a parte;
-- i cinque lotti di I1 vanno segnalati;
-- S8 va tenuta come cella di robustezza per gli anziani soli.
+- i quattro lotti di I1 vanno segnalati (`tabelle/accesso_fermate.csv`);
+- `S8_mmg_residenza` va tenuta come cella di robustezza per gli anziani soli e per i nuclei solo-cura;
+- la sovrapposizione fra cura e `t_mmg` va dichiarata in A1;
+- A-V2 resta da fare, da parte di Dennis, sul file cieco.

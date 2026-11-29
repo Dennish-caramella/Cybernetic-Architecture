@@ -1,0 +1,77 @@
+PREPARATORE — FASE 1-BIS: correzioni dopo la revisione (REVISIONE.md, "non passa") e aggiunte del coordinatore del 29/11
+Scritta il 2026-11-29, PRIMA di qualunque istanza vera. Solo seme FINTO 12345 e ingressi PROVVISORI; S non usato.
+Marche: [V] verificato in sessione; [I] inferenza; [H] scelta da approvare; [L] lacuna.
+
+1. CORREZIONI DELLA REVISIONE
+D1  Con le proposte i casuali di C_i sono max(0, m − K): |C_i| di B6, B6-placebo e B6-U = |C_i| di B5 (15 nella base; anche K = 3,
+    K = 10, m′ = 0, m = L). Eccezione inevitabile, dichiarata: cella G2_m0 (B5 5 lotti, B6 K + m′ = 10). Test t13 [V].
+D2  (i) Simulatore come classe Corsa(cella, r, variante, devia) con contratto d'uso per variante (INTERFACCIA §2.2); niente stato
+    nel modulo (verità chiusa in una funzione interna); γ e δ presi dalla cella, solo per B6; segnale_deviato e devia solo per i
+    nuclei di `dev`, G2_base, r < 100, varianti ammesse; i veti solo sui membri che il simulatore stesso ha registrato con ammetti
+    (non si possono più comporre gruppi di prova); placebo e B6-U controllati; nelle corse deviate le proposte possono cambiare
+    solo nella riga del nucleo deviato. Test t07, t08, t09, t14 [V].
+    (ii) Registro e rigioco: con PREP_VERI ogni chiamata e risposta va in $PREP_REGISTRO; senza PREP_VERI il simulatore risponde
+    solo dal registro e si ferma su una chiamata non registrata; veri.py non viene importato. Test t15 (sottoprocesso senza
+    PREP_VERI: stesse liste, risposte, veti e deviazioni; chiamata non registrata rifiutata) [V]. Registro obbligatorio nelle 4 celle
+    principali (PREP_REGISTRA=tutte per estenderlo): ≈ 1,3 MB per corsa di B4, quindi ≈ 5 GB per B4 sulle principali [I].
+D3  Proiezione dei segnali una volta per replica. veto ≈ 0,04 ms per chiamata con registro (prima 0,63 ms senza registro, misura
+    della revisione) [V]. Un passaggio di tipo B4 (script di misura in scratchpad, non è B4) fa 17.656 / 24.085 / 27.173 chiamate
+    sulle 3 repliche di esempio, ≈ 0,6–1,2 s [V, veri finti]. Stima B4 rifatta: pilota + 1,25 s di simulatore per replica.
+D5  INGRESSI = {percorso: SHA-256} in testa a prepara.py; ogni lettura controlla e si ferma (test t17). Assert: lotti_ordine con
+    433 colonne e 345 nel bacino; t̄ di forma (richiedenti, 433); ordine degli id di nuclei_ordine. I file A2 sono PROVVISORI:
+    l'elenco si riscrive come deviazione datata prima dell'esecuzione vera.
+D6  hash_variante nel manifest = SHA-256 di (componenti usati, campi di par usati); conto per hash quando i manifest esistono,
+    altrimenti per campi; la tabella dei campi deriva dalla stessa dichiarazione dei componenti. Test t18: su 7 celle che cambiano
+    solo par, hash e campi danno la stessa decisione per tutte le 11 varianti [V]. La lotteria è passata al componente `casuali`,
+    così B0 non dipende più da `nuclei` (celle superficie).
+D7  Popolazioni di scenario rigenerate con run.py congelato (genera + stesse colonne + float_format %.2f, come esegui/completa) [V]:
+    - "base" per la stessa strada: file identico byte per byte a richiedenti_base.csv.gz;
+    - S5_conviventi: ancore identiche alla base (t̄ della base valido);
+    - S9_q05: stesse 343.108 righe e id, ma ancore diverse (449.956 → 442.101; lavoro 249.359 → 241.504): t̄ di A2 necessario [V].
+    Tempo ≈ 180–184 s per popolazione, picco ≈ 1,47 GB [V]. Cache in esperimenti/_cache/preparatore/popolazioni/.
+D8  PROVVISORIO_piccole_q: 20 repliche L = 5, N = 60, Q = 20 (q > 1, riserve di categoria e C occupate), con l'atteso della DA di
+    riferimento per riservati_prima e aperti_prima. Test t10 [V].
+M6  Proiezione del veto = a4.proietta (righe tutte ≤ 0 uniformi). M7 GFU a capacità 0 escluse dalle istanze (t20). M8 MANIFEST con
+    seme_vero; `istanze` si ferma su veri finti senza PREP_FINTO=1. M9 t04 usa il seme finto: sulle istanze vere si salta (S non va
+    nell'ambiente dei test).
+
+2. AGGIUNTE DEL COORDINATORE (29/11)
+- celle G1_ris_senza_C, G2_ris_senza_C, G1_S5_ris_senza_C, G2_S5_ris_senza_C a R = 500;
+- spinte A (γ 0,1; 0,3) e B (δ 0,5; 1) in G2 sulle popolazioni S9_q05, S9_q09, S10_s0, S10_s1, solo B6, R = 500;
+- netto_eq nei file dei veri: netto / scala ISEE della Base P (1; 1,57; 2,04; 2,46; 2,85) [H: la congiunta §3.5 non fissa la scala;
+  alternativa: scala OCSE modificata 1 + 0,5·adulti in più + 0,3·minori, usata da run.py nello scenario S8]; NaN per gli studenti;
+- fuori_milano nell'istanza pubblica (A2 nuclei_ordine.tutte_fuori_milano); per S9 e S2 serve anche nuclei_ordine_<pop> da A2 [L];
+- tempi per esecuzione aggiornati (B0 0,04; B1 0,15; B2 9; B3 1,86 per variante; B5 0,24; B6 0,64 per corsa) [S, misure degli agenti
+  comunicate dal coordinatore]; B4: pilota + 1,25 s di simulatore [I].
+
+3. LETTURE DA DICHIARARE COME DEVIAZIONI (testo proposto per la sezione "Deviazioni" della congiunta)
+"2026-11-29, preparatore, prima di ogni esito (coordinatore, non di Dennis):
+ (a) §5.2 p.6 (a), riesecuzione pulita. Il simulatore registra ogni chiamata e risposta quando ha i veri; le corse vere le lancia il
+     coordinatore con PREP_VERI impostato solo nel suo comando, e gli agenti dei metodi consegnano codice. La riesecuzione pulita usa
+     il simulatore in modalità rigioco, senza PREP_VERI, senza file dei veri e senza S: risponde solo dal registro e si ferma su una
+     chiamata non registrata. Il registro è obbligatorio nelle 4 celle principali. Ogni variante ha un contratto d'uso
+     (INTERFACCIA §2.2) e il confronto controlla che il registro lo rispetti.
+ (b) §5.3 e DD-7 (a): con le proposte le parti casuali di C_i sono max(0, m − K), così B6, B6-placebo e B6-U considerano tanti lotti
+     quanti B5 in ogni cella, tranne G2_m0 (B5 5, B6 10).
+ (c) §2.4 e §5.4, κ_T: κ_T = |T*_cella| / capacità del bacino principale al FAR della cella, calcolato (base 4,8566 invece di 4,86;
+     ≈ 1 posto su Q ≈ 825); nelle celle di popolazione e DD-1 la capacità resta quella dei lotti e κ_T segue T*; nelle celle κ il
+     valore letterale; nelle celle "lotti" il κ della base.
+ (d) §3.0, simulatore: per gli omofili l'autovalutazione è la standardizzazione di 0,3U + 0,7 s_bacino − penalità, cioè di
+     0,3U − penalità: le penalità pesano 1/0,3 volte rispetto a U, non "si riduce a U" alla lettera.
+ (e) Decisione 29/11 p.3, parità: lo spareggio si decide per istanza con il conteggio del giro 1 (pubblico, fatto dal preparatore) e
+     vale per tutti e tre i giri; B6 registra le parità dei giri 2–3 solo come descrittive. È la lettura letterale di 'lo spareggio
+     per quell'istanza' e l'unica decidibile prima della corsa.
+ (f) §5.4, conto: 'cambia input' = hash dei componenti usati più i campi di par usati dalla variante (hash_variante nel manifest).
+ (g) §2.4 e D5: lotti GFU a capacità di scenario 0 esclusi dalle istanze della cella 'con le GFU'."
+
+4. D4 — RISERVE "VOTATE": ALTERNATIVE PER DENNIS (H-P15 invariata)
+(a) Com'è ora (voto a una voce dei nuclei dell'istanza + IM + minimo 50% di T*): coincide con le quote del bacino (studenti 0,177,
+    famiglie 0,115, C 0,054…), il minimo non vincola mai e IM non conta. Effetto: sposta posti dalle famiglie e dalla banda C agli studenti.
+(b) Rinominare in "riserve proporzionali al bacino" e togliere IM: stesso vettore, nome onesto.
+(c) Voto vero sulle 7 voci, con un formato di scheda da definire (per esempio dal simulatore, con preferenze sulle voci): vettore oggi
+    non prevedibile; richiede una regola di comportamento nuova [L].
+(d) Votanti = solo i nuclei di T* dell'istanza: vettore ≈ proporzionale a T* (≈ cella base), quindi IM di nuovo decorativo.
+(e) Togliere la cella: nessuna sensibilità sul modo di fissare le riserve oltre a fisse10 e senza_C.
+
+5. RESTA BLOCCANTE (invariato) [L]: t̄ e nuclei_ordine di A2 per S9_q05, S9_q09, S2_stud50k, S2_stud90k (per S9: stesse righe e id
+della base, ancore diverse [V]); A1 secondo tempo e A2 accettati; formato parquet del sigillo; G3_veri_astratti.csv ancora nel repo.

@@ -7,3 +7,7 @@ Registro del preparatore (fase 1, 2026-11-29). Solo seme FINTO 12345 e ingressi 
 6. Tempi misurati [V]: generatori() su 343.108 richiedenti + scrittura veri ≈ 10 s; replica nuova 40 × 8.000 ≈ 1,7 s (di cui ≈ 1,6 s soglie del veto); stessa replica in altra cella ≈ 0,2 s; stato del simulatore ≈ 0,2 s, lista ≈ 0,02 s.
 7. test_prepara.py: 12 test su 12 passano (tabelle/test_esito.json).
 2026-11-29T10:53:15Z coordinatore (scelte provvisorie del coordinatore, non di Dennis, prima di ogni istanza vera): accettate H-P1…H-P25 come scritte in 00_preregistrazione.txt, in particolare H-P10 (κ calcolato 4,8566), H-P15 (riserve votate: ogni nucleo vota la propria voce della partizione; IM; minimo di livello 0 al 50%), H-P16, H-P22…H-P25. Sigillo: deviazione dal §5.2 p.4, formato .csv.gz al posto di .parquet (pyarrow non installato; si evita una dipendenza nuova); stessi nomi di file e colonne. A2 consegnerà t̄ per S9_q05, S9_q09, S2_stud50k, S2_stud90k.
+8. Fase 1-bis (29/11, dopo REVISIONE.md "non passa"): D1-D8, M6-M8 e aggiunte del coordinatore in esecuzioni/01_fase1bis.txt. Riavvio della macchina a metà: rifatti esempio e test da zero.
+9. D7: genera() per base (identica byte per byte al file congelato), S5 (ancore = base) e S9_q05 (ancore diverse); 180-184 s e ≈ 1,47 GB ciascuna.
+10. Misura del simulatore per B4 (script in scratchpad/misure, non è B4): 17.656-27.173 chiamate a veto per replica, 0,03-0,04 ms ciascuna con registro, ≈ 1,3 MB di registro.
+11. test_prepara.py: 21 test su 21 passano (tabelle/test_esito.json).

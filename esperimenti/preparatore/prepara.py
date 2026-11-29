@@ -375,12 +375,14 @@ def hash_varianti(h, par):
 
 def conto():
     """Regola "cambia input" (§5.4): dagli hash per variante dei manifest r000 se esistono in $PREP_ISTANZE (fonte = hash), altrimenti dai campi."""
-    C = celle(); princ = {(C[k]["pop"], C[k]["gen"]): k for k in ("G1_base", "G2_base", "G1_S5_conviventi", "G2_S5_conviventi")}; righe = []
+    C = celle(); righe = []  # riferimento: la cella principale, o la cella di reddito, con la stessa popolazione e lo stesso generatore
+    princ = {(C[k]["pop"], C[k]["gen"]): k for k in ["G1_base", "G2_base", "G1_S5_conviventi", "G2_S5_conviventi"] +
+             [f"{g}_{p}" for g in ("G1", "G2") for p in ("S9_q05", "S9_q09", "S10_s0", "S10_s1")]}
     D = os.environ.get("PREP_ISTANZE", ""); man = lambda k: os.path.join(D, k, "r000.json")
     for nome, c in C.items():
         p = princ.get((c["pop"], c["gen"]))
         for v in AGENTE:
-            if v == "B6-U" and nome not in princ.values(): continue  # B6-U solo nelle 4 celle principali [H]
+            if v == "B6-U" and nome not in ("G1_base", "G2_base", "G1_S5_conviventi", "G2_S5_conviventi"): continue  # B6-U solo nelle principali [H]
             if p is None or nome == p: cambia, fonte = 1, "principale o senza principale"
             elif D and os.path.exists(man(nome)) and os.path.exists(man(p)):
                 cambia, fonte = int(json.load(open(man(nome)))["hash_variante"][v] != json.load(open(man(p)))["hash_variante"][v]), "hash"

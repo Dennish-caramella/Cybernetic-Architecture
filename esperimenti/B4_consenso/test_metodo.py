@@ -1,4 +1,4 @@
-"""Test di B4 (congiunta §4.5 p.2 e p.3, più invarianti del §5.1). Uso: PREP_VERI=... PREP_ISTANZE=... python3 -I test_metodo.py
+"""Test di B4 (congiunta §4.5 p.2 e p.3, più invarianti del §5.1). Uso: PREP_VERI=... PREP_ISTANZE=... PREP_REGISTRO=... python3 -I test_metodo.py
 Istanze: PROVVISORIO_piccole (20 repliche, L=5, N=30) e PROVVISORIO_G2_base r=0 (40 x 8.000). Veri finti, seme 12345."""
 import os, sys, tempfile
 import numpy as np
@@ -8,16 +8,10 @@ ns = m.ns
 PIC, G2 = "PROVVISORIO_piccole", "PROVVISORIO_G2_base"
 
 
-def corsa(cella, r, var, registro=False):
-    """Esegue B4 registrando ogni chiamata al simulatore dei veti: (tuple(membri), entrante, vietato).
-    Senza registro le chiamate sono solo quelle dei giri; con registro si aggiungono quelle delle deviazioni stabili."""
-    ist, li, chiamate, orig = ns.istanza(cella, r), ns.lista(cella, r), [], ns.veti
-    def spia(c, rr, membri, entrante, segnali=None):
-        v = orig(c, rr, membri, entrante, segnali); chiamate.append((tuple(membri), entrante, bool(v.any()))); return v
-    ns.veti = spia
-    try: lotto, tipo, reg, _ = m.esegui(cella, r, ist, var, li, registro=registro)
-    finally: ns.veti = orig
-    return ist, li, lotto, tipo, reg, chiamate
+class Spia(ns.Corsa):  # registra le chiamate al simulatore: ("veto", lotto, entrante, vietato) e ("ammetti", lotto, nucleo)
+    def __init__(self, *a, **k): super().__init__(*a, **k); self.log = []
+    def veto(self, l, i): v = super().veto(l, i); self.log.append(("veto", int(l), int(i), bool(v.any()))); return v
+    def ammetti(self, l, i): super().ammetti(l, i); self.log.append(("ammetti", int(l), int(i)))
 
 
 def capacita_riserve(ist, li, lotto, tipo, var):  # §4.5 p.2
@@ -27,25 +21,24 @@ def capacita_riserve(ist, li, lotto, tipo, var):  # §4.5 p.2
     assert all(lotto[i] in li[i] for i in np.flatnonzero(a)), "lotto fuori dalla lista"
     if var == "B4-0": assert set(np.unique(tipo)) <= {-1, 2}; return
     for l in range(len(q)):
-        s = (lotto == l)
+        s = lotto == l
         assert (cat[s & (tipo == 0)] < 5).all() and (np.bincount(cat[s & (tipo == 0)], minlength=6)[:5] <= R[l, :5]).all()
         assert (banda[s & (tipo == 1)] == 1).all() and (s & (tipo == 1)).sum() <= R[l, 5]
 
 
-def veti_rispettati(lotto, chiamate, reg):
-    """Ogni assegnato è entrato con una sola chiamata non vietata; per ogni lotto gli ingressi formano una catena
-    (membri presenti = ingressi precedenti); le righe 'veto' del registro sono le chiamate vietate."""
-    ok = [(set(mb), e) for mb, e, v in chiamate if not v]
-    ent = [e for _, e in ok]
-    assert sorted(ent) == sorted(np.flatnonzero(lotto >= 0).tolist()), "ingressi e assegnati non coincidono"
-    for l in np.unique(lotto[lotto >= 0]):
-        catena = [(mb, e) for mb, e in ok if lotto[e] == l]; presenti = set()
-        for mb, e in catena: assert mb == presenti, "ingresso con membri diversi da quelli presenti"; presenti.add(e)
-        assert presenti == set(np.flatnonzero(lotto == l).tolist())
-    assert sum(v for *_, v in chiamate) == sum(1 for x in reg if x[2] == "veto")
+def veti_rispettati(lotto, log, reg):
+    """Ogni ingresso segue subito un veto() senza veti sullo stesso (lotto, nucleo); gli ingressi sono gli assegnati;
+    le righe 'veto' del registro sono le chiamate vietate dei giri, con un membro che sta in quel lotto."""
+    amm = [(x[1], x[2]) for x in log if x[0] == "ammetti"]
+    assert sorted(amm) == sorted((int(lotto[i]), i) for i in np.flatnonzero(lotto >= 0)) and len({i for _, i in amm}) == len(amm)
+    for k, x in enumerate(log):
+        if x[0] == "ammetti": assert log[k - 1] == ("veto", x[1], x[2], False)
+    vet = [x for x in reg if x[2] == "veto"]
+    assert sum(x[0] == "veto" and x[3] for x in log) == len(vet)
+    assert all(lotto[mb] == l and mb != i for i, l, _, mb in vet)
 
 
-def dev_stabili(cella, r, li, lotto, reg):
+def dev_stabili(li, lotto, reg):
     for i, l, ev, mb in reg:
         if ev != "dev_stabile": continue
         k = list(li[i]); assert l in k and (lotto[i] < 0 or k.index(l) < k.index(lotto[i])) and mb == -1
@@ -61,23 +54,20 @@ def b4_0_completo(ist, li, lotto, reg):
             assert pieni[l] or (i, l) in vet, (i, l)
 
 
-def deviazioni_esatte(cella, r, nuclei):
-    """La ripartenza dalla fotografia (H-B4-7) dà lo stesso lotto dell'esecuzione completa con l'input deviato."""
-    ist, li = ns.istanza(cella, r), ns.lista(cella, r)
-    for var in ("B4-R", "B4-0"):
-        fot = m.esegui(cella, r, ist, var, li, foto=set(nuclei))[3]
-        for i in nuclei:
-            w = np.array(ist["w"], float); w[i] = ns.segnale_deviato(cella, r, i)
-            for dli, sg in ((li, w), (ns.lista(cella, r, devia=(i, "tronca3")), None), (ns.lista(cella, r, devia=(i, "scambia12")), None)):
-                pieno = m.esegui(cella, r, ist, var, dli, segnali=sg)[0][i]
-                assert m.esegui(cella, r, ist, var, dli, segnali=sg, da=fot[i], ferma=i)[0][i] == pieno, (cella, r, var, i)
+def deviazioni(r=0):  # D12 f: 20 nuclei × 3 deviazioni per variante; lotti coerenti con la lista deviata
+    _, _, dv, _, _ = m.replica(G2, r, ["B4-0"]); li = ns.Corsa(G2, r, "B4-0").lista()
+    assert len(dv) == 60
+    for _, _, _, i, d, l in dv:
+        if d == "tronca3": assert l == -1 or l in li[i][:3]
+        else: assert l == -1 or l in li[i]
+    assert dv == m.replica(G2, r, ["B4-0"])[2], "deviazioni non riproducibili"
 
 
-def riproducibile():  # §4.5 p.3: stessi file e stesso SIGILLO.txt (tranne tempi.csv)
+def riproducibile():  # §4.5 p.3: stessi file e stesso SIGILLO.txt (tranne tempi.csv, che cambia per costruzione)
     with tempfile.TemporaryDirectory() as a, tempfile.TemporaryDirectory() as b:
         m.main(PIC, 0, 3, a); m.main(PIC, 0, 3, b)
         sa, sb = ([x for x in open(os.path.join(d, "SIGILLO.txt")) if not x.endswith("tempi.csv\n")] for d in (a, b))
-        assert sa == sb and sum(x.startswith("replica ") for x in sa) == 6 and len(sa) == 9  # tempi.csv cambia per costruzione
+        assert sa == sb and sum(x.startswith("replica ") for x in sa) == 6 and len(sa) == 9
 
 
 if __name__ == "__main__":
@@ -85,14 +75,13 @@ if __name__ == "__main__":
     for cella, rr in ((PIC, range(20)), (G2, [0])):
         for r in rr:
             for var in ("B4-R", "B4-0"):
-                ist, li, lotto, tipo, _, ch = corsa(cella, r, var)
-                lotto2, tipo2, reg = corsa(cella, r, var, registro=True)[2:5]
+                c = Spia(cella, r, var); lotto, tipo, _ = m.esegui(c, var)
+                lotto2, tipo2, reg = m.esegui(ns.Corsa(cella, r, var), var, registro=True)
                 assert (lotto == lotto2).all() and (tipo == tipo2).all()
-                capacita_riserve(ist, li, lotto, tipo, var); veti_rispettati(lotto, ch, reg); dev_stabili(cella, r, li, lotto, reg)
-                if var == "B4-0": b4_0_completo(ist, li, lotto, reg)
+                li = ns.Corsa(cella, r, var).lista()
+                capacita_riserve(c.ist, li, lotto, tipo, var); veti_rispettati(lotto, c.log, reg); dev_stabili(li, lotto, reg)
+                if var == "B4-0": b4_0_completo(c.ist, li, lotto, reg)
                 n += 1
     print(f"capacità, riserve, veti, registro: {n} esecuzioni OK")
-    for r in range(20): deviazioni_esatte(PIC, r, ns.istanza(PIC, r)["dev"].astype(int).tolist())
-    deviazioni_esatte(G2, 0, ns.istanza(G2, 0)["dev"].astype(int)[:3].tolist())
-    print("deviazioni (ripartenza = esecuzione completa): OK")
+    deviazioni(); print("deviazioni: OK")
     riproducibile(); print("riproducibilità: OK")

@@ -1,10 +1,10 @@
-# Interfaccia del preparatore — istanze pubbliche, simulatore, sigillo, file dei veri
+# Interfaccia del preparatore — istanze pubbliche, simulatore, sigillo, file dei veri (versione 1-bis)
 
-Documento per gli agenti dei metodi B0–B6 (§1–§3, §5–§6) e per il valutatore (anche §4). Basta da solo. Regole vincolanti: `esperimenti/prereg/00_preregistrazione_congiunta.md` (la "congiunta"), §5.1–§5.7 e "Deviazioni"; interpretazioni del preparatore: `esecuzioni/00_preregistrazione.txt` (scelte [H] H-P1…). Termini: `CONTEXT.md`.
+Documento per gli agenti dei metodi B0–B6 (§1–§3, §5–§6) e per il valutatore (anche §4). Basta da solo. Regole vincolanti: `esperimenti/prereg/00_preregistrazione_congiunta.md` (la "congiunta"), §5.1–§5.7 e "Deviazioni"; interpretazioni del preparatore: `esecuzioni/00_preregistrazione.txt` (H-P1…) e `esecuzioni/01_fase1bis.txt`. Termini: `CONTEXT.md`.
 
-**Gli agenti dei metodi** leggono solo: le basi congelate, `esperimenti/prereg/`, questo file, le istanze pubbliche e `nuclei_sim.py`. **Non** importano `veri.py`, `prepara.py` né `P_popolazione_v4/run.py`; non leggono `$PREP_VERI` né `esperimenti/prereg_pilota/` (§5.2 p.9). Il confronto lo controlla (§5.2 p.6 b).
+**Gli agenti dei metodi** leggono solo: le basi congelate, `esperimenti/prereg/`, questo file, le istanze pubbliche e `nuclei_sim.py`. **Non** importano `veri.py`, `prepara.py` né `P_popolazione_v4/run.py`; non accedono a nomi che iniziano con `_` di `nuclei_sim` (né a `__closure__`, `gc`, `inspect` sul simulatore); non leggono `$PREP_VERI` né `esperimenti/prereg_pilota/` (§5.2 p.9). **Le corse vere le lancia il coordinatore**, con `PREP_VERI` impostato solo nel suo comando: gli agenti consegnano codice. La riesecuzione pulita del confronto (§5.2 p.6 a) gira **senza** `PREP_VERI`, in modalità rigioco (§2.4): un metodo che usasse la verità per vie diverse dall'API qui sotto non si riprodurrebbe.
 
-Convenzioni: indici **0-based**. Un lotto è indicato dalla sua **posizione** `l ∈ {0…L−1}` nell'istanza; un nucleo dalla sua posizione `i ∈ {0…N−1}`. `-1` = nessun lotto (escluso, posto vuoto in lista).
+Convenzioni: indici **0-based**. Un lotto è la sua **posizione** `l ∈ {0…L−1}` nell'istanza; un nucleo la sua posizione `i ∈ {0…N−1}`. `-1` = nessun lotto.
 
 ---
 
@@ -13,128 +13,148 @@ Convenzioni: indici **0-based**. Un lotto è indicato dalla sua **posizione** `l
 ### 1.1 File
 ```
 $PREP_ISTANZE/<cella>/r<rrr>.json      manifest della replica r (000…499)
-$PREP_ISTANZE/_comp/<sha256>.npz       componenti (numpy .npz), nominati con l'hash di contenuto
+$PREP_ISTANZE/_comp/<sha256>.npz       componenti, nominati con l'hash di contenuto
 ```
-Si carica con `nuclei_sim.istanza(cella, r)`, che restituisce un dict piatto con tutti gli array dei componenti più `par` (parametri) e `hash` (SHA-256 per componente). L'hash di contenuto è lo SHA-256 su, per ogni chiave in ordine alfabetico, `"<chiave>|<dtype.str>|<shape>|"` + byte dell'array. **Regola del §5.4**: un metodo rifà una cella solo se almeno uno dei componenti che usa ha hash diverso da quello della cella principale con la stessa popolazione e lo stesso generatore (`conto_esecuzioni.csv`).
+`nuclei_sim.istanza(cella, r)` restituisce un dict piatto con gli array dei componenti più `par`, `hash` (SHA-256 per componente) e `hash_variante` (§1.5). Hash di contenuto: SHA-256 su, per chiave in ordine alfabetico, `"<chiave>|<dtype.str>|<shape>|"` + byte dell'array.
 
 ### 1.2 Componenti e campi
 
 | Componente | Campo | dtype, forma | Significato |
 |---|---|---|---|
 | `lotti_cap` | `lotto_id` | U8 (L) | id della Base L v7 |
-| | `classe` | int8 (L) | 0 lotto edificabile, 1 lotto da riusare, 2 lotto GFU (solo cella `G2_lotti_F5_con_GFU`) |
-| | `q` | int32 (L) | capacità in alloggi (§5.4: 1 a lotto, poi Hamilton); somma = `par['Q']` |
-| `lotti_ris` | `R` | int32 (L,7) | posti per voce: colonne 0–4 = riserve delle categorie 0–4 (codici §1.3), 5 = riserva C, 6 = posti aperti; `R.sum(1) == q` |
-| `lotti_x` | `x2`, `x3`, `x4` | float64 (L) | criteri 2 (verde), 3 (servizi), 4 (densità) in [0,1], percentile di A1 sul bacino dei lotti della cella |
-| | `cstar` | float64 (L) | c\* della cella (€/m²/anno; nuovo per edificabili e GFU, recupero R1 per i lotti da riusare) |
-| | `canone_omi` | float64 (L) | canone OMI della zona (€/m²/mese, A3 `canone_omi_P`; NaN per le GFU) — serve al valutatore per $S_{dev}$ |
-| `nuclei` | `riga` | int32 (N) | riga del nucleo nei richiedenti della popolazione della cella |
+| | `classe` | int8 (L) | 0 lotto edificabile, 1 lotto da riusare, 2 lotto GFU (solo `G2_lotti_F5_con_GFU`; le GFU a capacità 0 sono escluse) |
+| | `q` | int32 (L) | capacità (§5.4: 1 a lotto, poi Hamilton); somma = `par['Q']` |
+| `lotti_ris` | `R` | int32 (L,7) | posti per voce: 0–4 riserve delle categorie 0–4 (§1.3), 5 riserva C, 6 aperti; `R.sum(1) == q` |
+| `lotti_x` | `x2`, `x3`, `x4` | float64 (L) | criteri 2 (verde), 3 (servizi), 4 (densità), percentile di A1 sul bacino della cella |
+| | `cstar` | float64 (L) | c\* della cella (€/m²/anno; nuovo per edificabili e GFU, R1 per i lotti da riusare) |
+| | `canone_omi` | float64 (L) | canone OMI della zona (€/m²/mese, A3 `canone_omi_P`; NaN per le GFU) |
+| `nuclei` | `riga` | int32 (N) | riga nei richiedenti della popolazione della cella |
 | | `nucleo_id` | int64 (N) | `id` della Base P |
 | | `cat` | int8 (N) | categoria (§1.3) |
 | | `origine` | int8 (N) | 0 residente, 1 nuovo arrivo, 2 studente |
-| | `eta` | int8 (N) | classe del capofamiglia della Base P: 0 <35, 1 35–64, 2 65–79, 3 ≥80 (studenti: 0 segnaposto) |
-| | `tip`, `dim`, `minori` | int8 (N) | tipologia (Base P `TIP`, 0–7; monogenitore = 3, 4), componenti, minori |
+| | `eta` | int8 (N) | capofamiglia: 0 <35, 1 35–64, 2 65–79, 3 ≥80 (studenti 0, segnaposto) |
+| | `tip`, `dim`, `minori` | int8 (N) | tipologia Base P (0–7; monogenitore = 3, 4), componenti, minori |
 | | `isee` | float64 (N) | ISEE proxy (NaN per gli studenti) |
 | | `budget` | float64 (N) | $B_i$ €/mese |
-| | `mq` | float64 (N) | superficie usata nel costo, già moltiplicata per il fattore della cella (0,85 / 1 / 1,18); studenti 45 m² × fattore |
+| | `mq` | float64 (N) | superficie del costo, già × fattore della cella (0,85 / 1 / 1,18); studenti 45 m² × fattore |
 | | `dsu` | int8 (N) | studenti: 1 idoneo DSU, 0 no; −1 non studente |
-| | `in_T` | bool (N) | nel target T\* della cella (DD-1 della cella) |
+| | `in_T` | bool (N) | nel target T\* della cella |
 | | `banda` | int8 (N) | −1 studente; 0 ISEE ≤ 10.000; 1 banda C (10.000; 16.000]; 2 (16.000; 40.000]; 3 > 40.000 |
-| | `fg_omi`, `fg_annunci` | bool (N) | fascia grigia OMI e con gli annunci (Base P) |
-| | `lotteria` | int32 (N) | numero di lotteria pubblico (flusso [2]): 0 = priorità più alta |
-| `segnali` | `w` | float64 (N,5) | segnale visto dai metodi: G1 = $W1$; G2 = `dich2`; G3 = `S01` o `S03` **grezzi** (possono essere negativi: A4 e B6 li proiettano con `a4.proietta`) |
-| `tbar` | `tbar` | float32 (N,L) | $\bar t_i(\ell)$ in minuti da A2 (regola della cura della cella) |
-| `casuali` | `perm4` | int16 (N,L) | flusso [4]: per nucleo, permutazione dei lotti; le parti casuali di $C_i$ sono i primi lotti di questo ordine non già inclusi (usata dal simulatore) |
-| | `placebo` | int16 (3,N,L) | flusso [5]: per giro g = 1,2,3 (`placebo[g-1]`), permutazione; $K^{(g)}$ del placebo = primi `par['K']` |
-| | `spareggio` | int16 (N,L) | chiave di lotteria per le parità di A4 (seme pubblico `SeedSequence([20261128, r, 10])`): a parità vince il rango più basso |
-| | `dev` | int32 (20) | flusso [6]: posizioni dei 20 nuclei delle deviazioni (§3.6) |
+| | `fg_omi`, `fg_annunci` | bool (N) | fascia grigia OMI e con gli annunci |
+| | `fuori_milano` | bool (N) | tutte le ancore fuori Milano (A2) |
+| `segnali` | `w` | float64 (N,5) | segnale: G1 = $W1$; G2 = `dich2`; G3 = `S01`/`S03` **grezzi** (proiettare con `a4.proietta`) |
+| `tbar` | `tbar` | float32 (N,L) | $\bar t_i(\ell)$ in minuti (A2; regola della cura della cella) |
+| `casuali` | `lotteria` | int32 (N) | numero di lotteria pubblico (flusso [2]), 0 = priorità più alta |
+| | `perm4` | int16 (N,L) | flusso [4] (lo usa il simulatore per le parti casuali di $C_i$) |
+| | `placebo` | int16 (3,N,L) | flusso [5]: $K^{(g)}$ del placebo = `placebo[g-1][:, :K]` |
+| | `spareggio` | int16 (N,L) | chiave di lotteria per le parità di A4 (`SeedSequence([20261128, r, 10])`), vince il rango più basso |
+| | `dev` | int32 (20) | flusso [6]: i 20 nuclei delle deviazioni (§3.6) |
 
 ### 1.3 Codici delle categorie (`cat`)
-0 studenti fuori sede · 1 famiglie con figli minorenni · 2 anziani soli · 3 giovani coppie · 4 giovani soli e nuovi arrivati · 5 nessuna categoria. Riserva C: nuclei con `banda == 1` (solo non studenti).
+0 studenti fuori sede · 1 famiglie con figli minorenni · 2 anziani soli · 3 giovani coppie · 4 giovani soli e nuovi arrivati · 5 nessuna categoria. Riserva C: `banda == 1`.
 
-### 1.4 Parametri `par` (nel manifest)
-- Della cella: `pop` (scenario della Base P), `gen` (`G1`, `G2`, `G3_S01`, `G3_S03`), `R`, `tstar` (DD-1: a, b, c), `kappa` (κ_T usato), `far`, `regione`, `q` (quantile di c\*), `pool` (bacino dei lotti di A1), `cura` (`lotto` base, `residenza` variante), `sup` (fattore superficie), `riserve`, `ordine` (`riservati_prima` | `aperti_prima`), `pesi` (`IM` | `media` | `mediana`, solo B2), `sigma` (σ_self), `m1` (m′), `m`, `kmax`, `K`, `beta`, `passo`, `veto` (percentile), `alpha_hat` (α̂ = λ̂ di A4/B6), `gamma`, `delta`, `L`, `N`.
-- Della replica: `r`, `Q`, `T_ist`, `vettore_riserve` (7 quote), `soglia_veto` (`{"75","90","95"}`: percentili delle distanze ℓ1 tra segnali proiettati delle coppie dell'istanza), `parita_B6`, `parita_B6U` (nuclei con gap = 0 alla K-esima posizione nel giro 1, con segnali e con la media dei segnali proiettati), `spareggio_B6`, `spareggio_B6U` (`indice` | `lotteria`).
+### 1.4 Parametri `par`
+- Della cella: `pop`, `gen` (`G1`, `G2`, `G3_S01`, `G3_S03`), `R`, `tstar`, `kappa`, `far`, `regione`, `q`, `pool`, `cura`, `sup`, `riserve`, `ordine` (`riservati_prima` | `aperti_prima`), `pesi` (solo B2), `sigma`, `m1`, `m`, `kmax`, `K`, `beta`, `passo`, `veto`, `alpha_hat`, `gamma`, `delta`, `L`, `N`, `Q_fisso` (solo istanze piccole di prova).
+- Della replica: `r`, `Q`, `T_ist`, `vettore_riserve`, `soglia_veto` (`{"75","90","95"}`), `parita_B6`, `parita_B6U` (gap = 0 alla K-esima posizione nel giro 1), `spareggio_B6`, `spareggio_B6U` (`indice` | `lotteria`).
 
-**Parità (deviazione 29/11 p.3).** B6 e B6-U, in ogni giro, contano i nuclei con gap esatto 0 alla K-esima posizione (`a4.proponi(...)["gap"] == 0`). Se sono più dell'1% di N, in **quel giro** lo spareggio è la lotteria: ordinare per (−u, `spareggio[i, l]`) invece che per (−u, l). Il preparatore pubblica il conteggio del giro 1.
+**Parità (29/11 p.3; lettura 1-bis).** Lo spareggio si decide **per istanza** con il conteggio del giro 1 fatto dal preparatore: se `spareggio_B6 == "lotteria"`, B6 ordina per (−u, `spareggio[i, l]`) **in tutti e tre i giri**, altrimenti per (−u, l). Idem B6-U con `spareggio_B6U`. B6 conta e registra le parità dei giri 2–3 solo come descrittive.
 
-### 1.5 Celle e repliche
-Elenco completo in `conto_esecuzioni.csv` (colonna `cella`). Le 4 principali: `G1_base`, `G2_base`, `G1_S5_conviventi`, `G2_S5_conviventi` (R = 500). Le repliche di una cella con R = 200 sono le prime 200. Le corse di H-K4a sono le celle `G2_spintaA0.1`, `G2_spintaA0.3`, `G2_spintaB0.5`, `G2_spintaB1.0` (stessa istanza di `G2_base`, R = 500, solo B6).
+### 1.5 Celle, repliche, hash per variante
+- Elenco in `conto_esecuzioni.csv`. Principali (R = 500): `G1_base`, `G2_base`, `G1_S5_conviventi`, `G2_S5_conviventi`. Le celle con R = 200 usano le prime 200 repliche.
+- Corse di H-K4a (solo B6, R = 500): `G2_spintaA0.1`, `G2_spintaA0.3`, `G2_spintaB0.5`, `G2_spintaB1.0`, e le stesse nelle popolazioni di reddito `G2_<S9_q05|S9_q09|S10_s0|S10_s1>_spinta…`.
+- Riserve senza C (R = 500): `G1_ris_senza_C`, `G2_ris_senza_C`, `G1_S5_ris_senza_C`, `G2_S5_ris_senza_C`.
+- `hash_variante[v]` = SHA-256 dei componenti usati dalla variante v e dei campi di `par` che v usa (comprese le risposte del simulatore: `pop`, `gen`, `sigma`, `m1`, `m`, `kmax`, e per B6 `K`, `beta`, `passo`, `alpha_hat`, `gamma`, `delta`). Una variante rifà una cella solo se il suo `hash_variante` è diverso da quello della cella principale con la stessa popolazione e lo stesso generatore (§5.4).
 
-### 1.6 Funzioni pubbliche per i criteri
-`nuclei_sim.criteri(ist)` → `X` (N,L,5) criteri $\tilde x$ in [0,1] (0 vicinanza, 1 sostenibilità, 2 verde, 3 servizi, 4 densità), `P` (N,L,2) penalità (tempo $\max(0,\bar t-45)/45$, costo $\max(0,c-B)/B$, con α = λ = 1), `c` (N,L) costo €/mese $c^*\,m^2/12$. Coincide con `a4.criteri01` per $x_0$, $x_1$ e `P`.
+### 1.6 Criteri
+`nuclei_sim.criteri(ist)` → `X` (N,L,5) criteri $\tilde x$ (0 vicinanza, 1 sostenibilità, 2 verde, 3 servizi, 4 densità), `P` (N,L,2) penalità (tempo, costo) con α = λ = 1, `c` (N,L) costo €/mese. Coincide con `a4.criteri01`.
 
 ---
 
-## 2. API del simulatore `nuclei_sim.py`
+## 2. Simulatore: `nuclei_sim.Corsa`
 
-Variabili d'ambiente: `PREP_ISTANZE` (istanze; default `istanza_esempio/`), `PREP_VERI` (verità; impostata dal coordinatore, percorso non comunicato). Ogni funzione prende `cella` (stringa) e `r` (int). Nessuna restituisce utilità.
+### 2.1 Uso
+```python
+import nuclei_sim as ns
+c = ns.Corsa(cella, r, variante, devia=None)   # una esecuzione di una variante su una replica
+c.ist                                          # l'istanza pubblica (come ns.istanza)
+```
+`variante` ∈ {B0, B1, B2, B3-R, B3-0, B4-R, B4-0, B5, B6, B6-placebo, B6-U}. Ogni nuova `Corsa` riparte da zero (registro azzerato). Le funzioni non restituiscono mai utilità.
 
-| Funzione | Ritorna | Uso |
-|---|---|---|
-| `istanza(cella, r)` | dict | §1 |
-| `criteri(ist)` | X, P, c | §1.6 |
-| `lista(cella, r, proposte=None, gamma=0.0, delta=0.0, devia=None)` | int (N, kmax), −1 = vuoto | lista inviata (§5.3) |
-| `risposte(cella, r, giro, proposte, devia=None)` | bool (N, K) | feedback di B6, B6-placebo, B6-U, giro 1 o 2 |
-| `veti(cella, r, membri, entrante, segnali=None)` | bool (len(membri)) | veto di ogni membro presente sull'ingresso (B4) |
-| `segnale_deviato(cella, r, i)` | float (5) | segnale del nucleo i per la deviazione 1 |
+### 2.2 Contratto d'uso per variante (controllato: una chiamata fuori contratto solleva `PermissionError`)
 
-**`lista`.** Insieme considerato $C_i$:
-- `proposte=None` (B1, B4, B5): i `m1` migliori per autovalutazione $\hat u$ più `m` casuali (primi di `perm4[i]` non già inclusi);
-- `proposte` (N,K) (B6 con $K^{(3)}$, B6-placebo con `placebo[2][:, :K]`, B6-U): i K proposti, più i `m1` migliori per $\hat u$ non proposti, più `m` casuali non già inclusi.
-- Lista = primi `kmax` di $C_i$ per $\hat u$ (con forma B: +`delta` ai proposti). Forma A: con l'uniforme del nucleo < `gamma`, $k^\star_i$ (migliore dei proposti per $\hat u$) va in testa; se non era in lista si toglie l'ultimo.
-- `devia=(i, "tronca3")`: lista di i troncata a 3 (resto −1); `devia=(i, "scambia12")`: primi due scambiati. Solo la riga i cambia.
-- Autovalutazione $\hat u = z+\sigma\varepsilon$ ($z$ = utilità vera prima dell'esito standardizzata sugli L lotti; ε dal flusso segreto [3](b)). Uguale in tutti i metodi per (cella, r).
+| Variante | Chiamate ammesse |
+|---|---|
+| B0, B2, B3-R, B3-0 | nessuna (solo `ist` e `criteri`); `segnale_deviato()` nella corsa `raddoppia` (B2, B3) |
+| B1, B5 | `lista()` senza proposte, una volta |
+| B4-R, B4-0 | `lista()` una volta; `veto(lotto, i)` e `ammetti(lotto, i)` senza limite |
+| B6 | `risposte(1, K1)`, poi `risposte(2, K2)`, poi `lista(K3)`, una volta ciascuna |
+| B6-placebo | come B6, con `Kg == ist['placebo'][g-1][:, :K]` (controllato) |
+| B6-U | come B6, con `K1 == K2 == K3` (controllato) |
 
-**`risposte`.** Accetta con probabilità $\sigma(\beta(z_{i\ell}-\mathrm{med}_{\ell'}z_{i\ell'}))$; uniformi dal flusso [3](c), giro 1 poi giro 2 (N×K ciascuno), uguali per B6, B6-placebo, B6-U e per ogni γ, δ. `proposte` deve avere forma (N, `par['K']`). `devia=(i, "rifiuta")`: i accetta solo il proprio lotto preferito ($\arg\max\hat u$ su tutti i lotti) se è proposto.
+Ripetere una chiamata **identica** è ammesso (stessa risposta). γ e δ non sono argomenti: valgono quelli della cella, e solo per B6.
 
-**`veti`.** `membri`: posizioni dei nuclei già nel lotto; `entrante`: posizione. Un membro omofilo vieta se l'entrante è di un'altra categoria e la quota della categoria del membro, con l'ingresso, è < 0,5. Gli altri vietano se $\lVert\mathrm{proj}(w_a)-\mathrm{proj}(w_b)\rVert_1$ > `par['soglia_veto'][str(par['veto'])]`. `segnali` (N,5) sostituisce i segnali dell'istanza (deviazione "raddoppia" in B4); la soglia resta quella dell'istanza. In B4 si entra se nessun membro vieta: `not veti(...).any()`.
+### 2.3 Funzioni
+- **`c.lista(proposte=None)`** → int16 (N, kmax), −1 = vuoto. $C_i$:
+  - senza proposte (B1, B4, B5): i `m1` migliori per $\hat u$ più `m` casuali (primi di `perm4[i]` non già inclusi);
+  - con proposte (N,K) (B6 con $K^{(3)}$, placebo, B6-U): i K proposti, più i `m1` migliori per $\hat u$ non proposti, più **max(0, m − K)** casuali non già inclusi. Così $|C_i|$ è uguale a B5 (15 nella base; anche con K = 3, K = 10, m′ = 0, m = L). Unica eccezione: cella `G2_m0`, dove B5 considera 5 lotti e B6 K + m′ = 10.
+  - Lista = primi `kmax` per $\hat u$ (in `*spintaB*`: +δ ai proposti). In `*spintaA*`: con l'uniforme del nucleo < γ, $k^\star_i$ (migliore dei proposti per $\hat u$) va in testa; se non era in lista si toglie l'ultimo.
+- **`c.risposte(giro, proposte)`** → bool (N,K). P(accetto) = $\sigma(\beta(z_{i\ell}-\mathrm{med}_{\ell'}z_{i\ell'}))$; uniformi del flusso [3](c), uguali per B6, placebo, B6-U e per ogni γ, δ.
+- **`c.veto(lotto, i)`** → bool, uno per membro presente nel lotto (ordine d'ingresso). Il simulatore conosce i membri dalle `ammetti` della corsa. Omofilo: vieta se i è di un'altra categoria e la quota della propria categoria con l'ingresso è < 0,5; altri: distanza ℓ1 tra segnali proiettati > `par['soglia_veto'][str(par['veto'])]`. Lotto vuoto: array vuoto.
+- **`c.ammetti(lotto, i)`** registra l'ingresso; ammesso solo subito dopo `veto(lotto, i)` senza veti. La capacità e le riserve le gestisce il metodo.
+- **`c.segnale_deviato()`** → float (5): solo nella corsa `raddoppia`.
 
-**`segnale_deviato`.** Segnale proiettato di i con il peso del criterio preferito (massimo dei pesi veri) raddoppiato e rinormalizzato. Il metodo lo sostituisce alla riga i di `w` e riesegue.
+### 2.4 Deviazioni (§3.6)
+`devia = (i, d)` ammessa solo se: cella `G2_base`, `r < 100`, `i in ist['dev']`, e la variante ammette d:
+- `raddoppia` → B2, B3-R, B3-0, B4-R, B4-0, B6: `segnale_deviato()` dà il segnale proiettato di i con il peso del criterio preferito (massimo dei pesi veri) raddoppiato; in B4 i veti usano già quel segnale per i;
+- `tronca3`, `scambia12` → B1, B4-R, B4-0, B5, B6, B6-placebo: cambia la sola riga i della lista;
+- `rifiuta` → B6: i accetta solo il proprio lotto preferito (massimo di $\hat u$) se proposto.
+Nelle corse deviate di B6 e placebo le proposte possono differire dalla corsa base **solo nella riga i** (controllato contro il registro della corsa base, che va eseguita prima). Le altre combinazioni sono "non applicabile" ($G_i = 0$).
 
-**Deviazioni per variante** (§3.6; le altre combinazioni sono "non applicabile", $G_i=0$): raddoppia → B2, B3-R, B3-0, B4-R, B4-0, B6; tronca3 e scambia12 → B1, B4-R, B4-0, B5, B6, B6-placebo; rifiuta → B6. Cella `G2_base`, repliche 0–99, nuclei `dev`.
-
-Costo indicativo: il primo accesso a (cella, r) prepara lo stato (~0,2 s a 40 × 8.000), le chiamate successive ~0,02 s. Lo stato in memoria è uno solo: lavorare una replica per volta.
+### 2.5 Registro e rigioco
+- **Con `PREP_VERI`** (corse del coordinatore): risponde dai veri e scrive ogni chiamata in `$PREP_REGISTRO/<cella>/<variante>/r<rrr>[_dev<i>_<d>].jsonl` (una riga: funzione, hash degli argomenti, risposta; liste e proposte come blob compressi in `_blob/`). Per default registra solo le 4 celle principali (dove si fa la riesecuzione pulita) e le celle `PROVVISORIO_*`; `PREP_REGISTRA=tutte` per tutte.
+- **Senza `PREP_VERI`** (sviluppo con un registro, riesecuzione pulita): risponde solo dal registro; una chiamata non registrata solleva `PermissionError`. `veri.py` non viene importato.
+- Costi misurati (40 × 8.000): stato della replica ≈ 0,2–0,4 s; `veto` ≈ 0,04 ms per chiamata con registro; un passaggio di tipo B4 fa 17.000–27.000 chiamate (≈ 1 s) e scrive ≈ 1,3 MB di registro.
 
 ---
 
 ## 3. Sigillo atteso (§5.2 p.4)
 
-Cartella `esperimenti/B<n>_<nome>/sigillo/`. Tabelle con le colonne indicate; posizioni come nell'istanza.
+Cartella `esperimenti/B<n>_<nome>/sigillo/`; posizioni come nell'istanza.
 
 | File | Colonne |
 |---|---|
-| `esito_sigillato.parquet` | `cella` str, `replica` int, `variante` str (B0, B1, B2, B3-R, B3-0, B4-R, B4-0, B5, B6, B6-placebo, B6-U, oppure B6 con suffisso `_alpha0.0` ecc. nelle celle α), `nucleo` int, `lotto` int (−1 escluso), `tipo_posto` int (0 riserva categoria, 1 riserva C, 2 aperto, −1 escluso) |
-| `proposte.parquet` (B6) | `cella`, `replica`, `variante`, `giro` (1, 2, 3), `nucleo`, `posizione` (0…K−1), `lotto`, `risposta` (bool; vuota al giro 3) |
-| `deviazioni.parquet` | `cella`, `replica`, `variante`, `nucleo`, `deviazione` (raddoppia, tronca3, scambia12, rifiuta), `lotto` |
-| `spinta.parquet` (B6) | `cella` (`G2_spintaA0.1` …), `replica`, `nucleo`, `lotto`, `tipo_posto` |
+| `esito_sigillato.parquet` | `cella`, `replica`, `variante` (B0 … B6-U; nelle celle α la variante resta `B6`, la cella dice α), `nucleo`, `lotto` (−1 escluso), `tipo_posto` (0 riserva categoria, 1 riserva C, 2 aperto, −1 escluso) |
+| `proposte.parquet` (B6) | `cella`, `replica`, `variante`, `giro` (1, 2, 3), `nucleo`, `posizione` (0…K−1), `lotto`, `risposta` (vuota al giro 3) |
+| `deviazioni.parquet` | `cella`, `replica`, `variante`, `nucleo`, `deviazione`, `lotto` |
+| `spinta.parquet` (B6) | `cella`, `replica`, `nucleo`, `lotto`, `tipo_posto` |
 | `b4_registro.parquet` (B4) | `cella`, `replica`, `variante`, `nucleo`, `lotto`, `evento` (`veto` | `dev_stabile`), `membro` (−1 se non pertinente) |
 | `tempi.csv` | `cella`, `replica`, `variante`, `secondi` |
-| `SIGILLO.txt` | righe `<sha256>  <file>` per ogni file; poi righe `replica <cella> <variante> <r> <sha256>` |
+| `SIGILLO.txt` | `<sha256>  <file>` per ogni file; poi `replica <cella> <variante> <r> <sha256>` |
 
-SHA-256 per replica: `sha256(np.asarray(lotto, "<i4").tobytes() + np.asarray(tipo_posto, "<i1").tobytes())` sui N nuclei in ordine di posizione. **[L]** `pyarrow` non è installato su questa macchina: per il formato parquet serve l'installazione o una deviazione del coordinatore (ripiego proposto: stessi campi in `.csv.gz`).
+SHA-256 per replica: `sha256(np.asarray(lotto, "<i4").tobytes() + np.asarray(tipo_posto, "<i1").tobytes())` sui N nuclei in ordine di posizione. **[L]** `pyarrow` non è installato: serve l'installazione o una deviazione del coordinatore (ripiego: `.csv.gz` con le stesse colonne).
 
 ---
 
 ## 4. File dei veri — SOLO per il valutatore (e per il simulatore)
 
-Cartella `$PREP_VERI`, fuori dal repo, scritta dal preparatore con `prepara.py veri` prima di ogni istanza; SHA-256 in `MANIFEST.json` (controllato da `veri.py` a ogni apertura). Non contiene $S$.
+Cartella `$PREP_VERI`, fuori dal repo; SHA-256 in `MANIFEST.json`, controllato da `veri.py` a ogni apertura. Non contiene S.
 
 | File | Contenuto |
 |---|---|
-| `MANIFEST.json` | `{file: sha256}` |
-| `stati.json` | `{"r": [stato_a, stato_b, stato_c]}`, r = 0…499: stati PCG64 di `default_rng(SeedSequence([S, r]).spawn(3)[j])` |
-| `param_<pop>_<gen>.npz` | sui richiedenti della popolazione `pop`, in ordine di file (indice = `riga`): `id`; `W` (n,5) pesi veri; G1 e G3: `A`, `Lam` (α, λ veri); G2: `tipo` (0 lessicografico, 1 omofilo, 2 polarizzato, 3 soglia, 4 rumore), `kd`, `xs`, `thr` (NaN dove non servono); `segnale` (n,5) |
+| `MANIFEST.json` | `{file: sha256}` e `seme_vero` (bool: false = veri finti) |
+| `stati.json` | `{"r": [stato_a, stato_b, stato_c]}`: stati PCG64 di `default_rng(SeedSequence([S, r]).spawn(3)[j])` |
+| `param_<pop>_<gen>.npz` | per i richiedenti della popolazione (indice = `riga`): `id`; `W` (n,5); G1 e G3: `A`, `Lam`; G2: `tipo` (0 lessicografico, 1 omofilo, 2 polarizzato, 3 soglia, 4 rumore), `kd`, `xs`, `thr`; `segnale`; `netto_eq` (netto / scala ISEE della Base P per numero di componenti; NaN per gli studenti) [H] |
 
-Ordine delle estrazioni nel flusso [3]: (a) `standard_normal((N, L))` rumore di G2 (usato dai soli "rumore"); (b) `standard_normal((N, L))` autovalutazione; (c) `random((N, K))` giro 1, `random((N, K))` giro 2, `random(N)` spinta.
+Ordine delle estrazioni nel flusso [3]: (a) `standard_normal((N,L))` rumore di G2; (b) `standard_normal((N,L))` autovalutazione; (c) `random((N,K))` giro 1, `random((N,K))` giro 2, `random(N)` spinta.
 
-**Utilità vera.** `veri.utilita(ist, esito=None)` → (N,L), formula del §3.0 con i criteri di `criteri(ist)`. Con `esito` (N,) di posizioni di lotto, gli omofili usano $s_{c(i)}(\ell;\mu,i)=(n^{-i}_{c(i)\ell}+1)/(n^{-i}_\ell+1)$ su tutti i lotti (D8); senza esito, la quota della categoria nel bacino dell'istanza (forma del simulatore). `veri.quota`, `veri.flussi`, `veri.param` sono di supporto. I campi T\*, bande, fascia grigia, `canone_omi`, `q`, `R` per le metriche sono nell'istanza pubblica.
+`veri.utilita(ist, esito=None)` → (N,L), formula del §3.0. Con `esito` (N,) gli omofili usano $s=(n^{-i}_{c(i)\ell}+1)/(n^{-i}_\ell+1)$ (D8); senza esito la quota della categoria nel bacino dell'istanza (forma del simulatore). `veri.quota`, `veri.flussi`, `veri.param` sono di supporto.
 
 ---
 
-## 5. Istanze di prova
-- `istanza_esempio/PROVVISORIO_G2_base/` (3 repliche, 40 × 8.000) e `istanza_esempio/PROVVISORIO_piccole/` (20 repliche, L = 5, N = 30) con **seme finto 12345** e ingressi **PROVVISORI** (LEGGIMI). I veri **finti** (seme 12345, senza valore di verità) li genera il coordinatore fuori dal repo con `PREP_VERI=<cartella> python3 -I prepara.py esempio` e comunica la cartella agli agenti: è l'unico caso in cui un agente dei metodi imposta `PREP_VERI`. Gli agenti non eseguono `prepara.py`.
-- **Test di B5 (§4.5 p.4):** su `PROVVISORIO_piccole`, con `lista(cella, r)`, B5 deve dare esattamente `lotto` e `tipo` di `PROVVISORIO_piccole/da_atteso.npz` (chiavi `r<rrr>_liste`, `r<rrr>_lotto`, `r<rrr>_tipo`).
+## 5. Istanze di prova (seme FINTO 12345, ingressi PROVVISORI: `istanza_esempio/LEGGIMI.md`)
+- `PROVVISORIO_G2_base/` r = 0, 1, 2 (40 × 8.000); `PROVVISORIO_G2_K3`, `_K10`, `_m1_0`, `_m0`, `_mL`, `_spintaA0.3`, `_spintaB1.0` r = 0 (stessi componenti, altro `par`).
+- `PROVVISORIO_piccole/` (20 repliche, L = 5, N = 30, q = 1) e **`PROVVISORIO_piccole_q/`** (20 repliche, L = 5, N = 60, Q = 20, q > 1 e riserve non nulle). In ciascuna `da_atteso.npz`: `r<rrr>_liste` (= `Corsa(cella, r, "B5").lista()`), `r<rrr>_lotto`, `r<rrr>_tipo` (ordine `riservati_prima`) e `r<rrr>_lotto_aperti_prima`, `r<rrr>_tipo_aperti_prima`. Test del §4.5 p.4: la DA di B5 (e quella finale di B6, sulle stesse liste) deve dare esattamente `lotto` e `tipo`.
+- I veri finti li genera il coordinatore fuori dal repo (`PREP_VERI=<cartella> python3 -I prepara.py esempio`) e comunica la cartella; è l'unico caso in cui un agente dei metodi imposta `PREP_VERI`.
 
-## 6. Funzione di scelta con riserve
-`da_atteso.npz` è calcolato dal preparatore con la funzione di scelta del §5.1 della congiunta letta così: (1) per ogni categoria c, i `R[l, c]` posti vanno ai candidati di c in ordine di lotteria; (2) i `R[l, 5]` posti della riserva C ai candidati con `banda == 1` non ancora ammessi; (3) i posti rimasti (`q[l]` meno gli ammessi, compresi i riservati vuoti) a tutti gli altri in ordine di lotteria. Variante `aperti_prima`: prima `R[l, 6]` posti aperti a tutti, poi (1), (2), (3). Accettazione differita a turni simultanei, proponenti i nuclei. Ogni metodo scrive la propria; non importa `prepara.py`.
+## 6. Funzione di scelta con riserve (lettura usata per `da_atteso`)
+(1) per ogni categoria c, i `R[l, c]` posti ai candidati di c in ordine di lotteria; (2) i `R[l, 5]` posti della riserva C ai candidati con `banda == 1` non ancora ammessi; (3) i posti rimasti (`q[l]` meno gli ammessi, compresi i riservati vuoti) a tutti gli altri in ordine di lotteria. Variante `aperti_prima`: prima `R[l, 6]` posti aperti a tutti, poi (1), (2), (3). DA a turni simultanei, proponenti i nuclei.
