@@ -1,0 +1,44 @@
+B1 graduatoria — letture del §5.1 al livello del codice e previsione dei tempi
+Data: 2026-11-29. Agente: market-design-matching (metodo B1). Scritta prima di ogni istanza vera e di ogni sigillo vero.
+Fonti lette: esperimenti/prereg/00_preregistrazione_congiunta.md (§0 DD-4, §3.6, §4.5, §5.1–§5.7, §9.1, Deviazioni),
+esperimenti/preparatore/INTERFACCIA.md, nuclei_sim.py (interfaccia), istanza_esempio/ (LEGGIMI), conto_esecuzioni.csv.
+Marche: [V] verificato in sessione, [S] fonte secondaria, [I] inferenza, [H] scelta, [L] lacuna.
+
+REGOLA (congiunta §5.1, B1) [V nel file]
+Punteggio = (16.000 − ISEE)/16.000 × 4 + 2 (ISBAR, nota 05 §0: citata dalla congiunta, non riletta qui [S]), esteso senza
+troncamento sopra 16k; +10 per ciascuna condizione: anziano solo ≥ 65; nucleo con minori; monogenitore (tip ∈ {3, 4}).
+Studenti: DD-4 (a), componente economica come a ISEE 16.000 (2 punti). In ordine di punteggio, spareggio con la lotteria,
+ogni nucleo prende il primo lotto della propria lista con un posto libero. Nessuna riserva. Liste: nuclei_sim.lista(cella, r).
+
+LETTURE [H] DA APPROVARE
+H-B1-1  "Anziano solo ≥ 65" = cat == 2 (categoria "anziani soli" dell'istanza). Alternativa letterale: dim == 1 e eta ∈ {2, 3}.
+        Sull'istanza PROVVISORIA r000 le due differiscono per 26 nuclei su 8.000 [V]: persone sole ≥ 65 con tip = 6, che la
+        Base P non mette nella categoria 2 (significato di tip 6 non verificato: run.py non si legge) [L]. Tutti i cat == 2
+        hanno dim == 1, eta ∈ {2, 3}, tip = 0 [V, r000]. I nuovi arrivi hanno eta = 0 (segnaposto) e non possono risultare anziani [V, r000].
+H-B1-2  "Nucleo con minori" = minori > 0. Su r000 coincide con cat == 1 (923 = 923) [V].
+H-B1-3  Le condizioni si sommano ("10 punti per ciascuna"). Il monogenitore prende +10 anche senza minori (tip 3/4 con figli
+        maggiorenni: 422 su 818 in r000 [V]); con minori prende +20.
+H-B1-4  ISEE mancante (NaN) -> 16.000. Su r000 i NaN sono solo gli studenti (1.419 su 1.419) [V]; se un non studente avesse NaN
+        riceverebbe lo stesso trattamento (non osservato).
+H-B1-5  Nella graduatoria entrano tutti gli N nuclei dell'istanza, non solo T* ("ogni nucleo", decisione 2: tutti i richiedenti) [I].
+H-B1-6  Ordine: punteggio float64 decrescente, a parità esatta la lotteria crescente (0 = priorità più alta). Nessuna tolleranza.
+H-B1-7  Lista esaurita senza posti liberi -> escluso (lotto −1, tipo_posto −1). Nessun lotto fuori lista.
+H-B1-8  tipo_posto = 2 (aperto) per ogni assegnato: B1 non ha riserve. Nelle celle con riserve diverse (cambia_input = 0 nel
+        conto) B1 non si riesegue.
+H-B1-9  Nessuna casualità interna: SeedSequence([20261128, r, 1]) non è usato (lo spareggio è la lotteria pubblica).
+H-B1-10 Deviazioni (D12 f): solo tronca3 e scambia12 (INTERFACCIA §2), cella G2_base, r = 0…99, i 20 nuclei di `dev`.
+        Si riesegue con la sola lista del nucleo cambiata; la graduatoria non cambia (non dipende dalle liste). raddoppia e
+        rifiuta non si scrivono (non applicabili, G_i = 0 per il valutatore). In sviluppo vale anche PROVVISORIO_G2_base.
+H-B1-11 tempi.csv: oltre alla riga variante "B1" per replica, una riga variante "B1_dev" con il tempo delle 40 riesecuzioni
+        della replica. Non è una variante dell'esito; se il formato non la ammette, la tolgo.
+H-B1-12 Esecuzione a parti: `metodo.py <cella> <r0> <r1> <parti>` (r1 escluso), poi `metodo.py sigilla <parti>` scrive i csv.gz
+        e SIGILLO.txt in esperimenti/_cache/sigilli/B1_graduatoria/ (fuori da git) e copia SIGILLO.txt e tempi.csv in
+        esperimenti/B1_graduatoria/sigillo/ (nota del coordinatore 29/11). gzip con mtime = 0: file identici a ogni riesecuzione.
+
+PREVISIONE DEI TEMPI [I]
+Misura su 3 repliche PROVVISORIO_G2_base (40 × 8.000, veri finti, 1 processo, macchina a 4 CPU condivisa) [V]:
+  replica principale (istanza + stato del simulatore + lista + assegnazione): 0,270 / 0,146 / 0,142 s, mediana 0,146 s;
+  40 deviazioni per replica: 1,442 / 1,319 / 1,437 s, mediana 0,0359 s per esecuzione.
+conto_esecuzioni.csv, agente B1: 13.000 esecuzioni principali + 4.000 deviazioni = 17.000 [V].
+Stima: 13.000 × 0,146 + 4.000 × 0,0359 ≈ 2.037 s ≈ 0,57 h (con il massimo per replica, 0,270 s: ≈ 1,0 h). Budget 72 h:
+nessun ripiego dovuto a B1. Esclusi: avvio di Python per ogni comando (~1 s per parte) e scrittura del sigillo [L, non misurati a parte].

@@ -54,7 +54,7 @@ def test_file_deterministici():
     """Stessi byte e stesso SIGILLO.txt rieseguendo (gzip senza data)."""
     out = []
     for _ in range(2):
-        d = tempfile.mkdtemp(); m.esegui("PROVVISORIO_piccole", 0, 20, d); m.sigilla(d)
+        d = tempfile.mkdtemp(); m.esegui("PROVVISORIO_piccole", 0, 20, d); m.sigilla(d, d, os.path.join(d, "repo"))
         out.append([open(os.path.join(d, n), "rb").read() for n in ("esito_sigillato.csv.gz", "deviazioni.csv.gz")]
                    + [[x for x in open(os.path.join(d, "SIGILLO.txt")) if "tempi.csv" not in x]])
     assert out[0] == out[1]

@@ -1,0 +1,1 @@
+2026-11-29T14:37:05Z coordinatore (scelte del coordinatore, non di Dennis): accettate H-B1-1…12; H-B1-1 'anziano solo' = cat == 2, coerente con le categorie usate per le riserve in tutti i metodi; riga B1_dev in tempi.csv ammessa.

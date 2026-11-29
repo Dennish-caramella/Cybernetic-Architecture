@@ -1,4 +1,4 @@
-"""Test di B2 (congiunta §4.5 p.2, p.3, p.5; ottimalità con controllo indipendente). python3 -I -m unittest test_metodo  (dalla cartella)
+"""Test di B2 (congiunta §4.5 p.2, p.3, p.5; ottimalità con controllo indipendente). python3 -I test_metodo.py
 Servono PREP_ISTANZE (istanza_esempio) e PREP_VERI (veri finti) solo per il test di determinismo dello script con le deviazioni."""
 import itertools, os, subprocess, sys, tempfile, unittest
 import numpy as np
@@ -71,6 +71,15 @@ class TestOttimo(unittest.TestCase):
                 controlla(self, lot, B2.tipi(lot, R, cat, banda, rng.permutation(N)), q, R, cat, banda)
             frazionari += reg["rilassamento_intero"] is False
         print(f"\n[enumerazione] 60 istanze; rilassamenti frazionari: {frazionari}")
+
+    def test_rilassamento_frazionario(self):
+        """Istanza trovata per ricerca (riserva C sovrapposta alla categoria): rilassamento frazionario -> milp -> ottimo della forza bruta."""
+        U = np.array([[.94, .75, .74], [.38, .94, .02], [.39, .89, .94], [.68, 1, .94], [.67, .04, .01], [.84, .93, .78]])
+        q = np.array([2, 1, 2]); cat = np.array([0, 0, 1, 1, 1, 5]); banda = np.array([0, 1, 1, 0, 0, 0])
+        R = np.zeros((3, 7), int); R[:, [0, 1, 5]] = [[1, 0, 1], [1, 0, 0], [1, 1, 0]]
+        lot, reg = B2.risolvi(U, q, R, cat, banda)
+        self.assertIs(reg["rilassamento_intero"], False); self.assertTrue(reg["stato_milp"].startswith("0"))
+        self.assertAlmostEqual(valore(U, lot, R, cat, banda), forza_bruta(U, q, R, cat, banda), places=9)
 
     def test_piccole_assegnazione(self):
         """PROVVISORIO_piccole (20): controllo indipendente con linear_sum_assignment sui posti (qui R ha solo posti aperti)."""

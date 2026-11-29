@@ -1,0 +1,69 @@
+B6 PROPOSTA DELLA TESI (con B6-placebo, B6-U, corse con spinta, varianti α̂ = λ̂) — pre-registrazione delle letture a livello di codice
+Scritta il 2026-11-29 dall'agente del metodo B6 (market-design-matching), in fase di sviluppo: PRIMA di qualunque istanza vera, sulle sole
+istanze di esempio (seme finto 12345, ingressi PROVVISORI) e sui veri finti. Da committare a cura del coordinatore prima delle istanze vere.
+Vincolanti: esperimenti/prereg/00_preregistrazione_congiunta.md (§5.1 B6 e B6-placebo, §5.3, §5.5, §3.9, §5.7, §4.5; "Deviazioni" del 28/11
+e del 29/11); esperimenti/preparatore/INTERFACCIA.md e esecuzioni/00_preregistrazione.txt (H-P20…H-P24).
+Non letti: veri.py, prepara.py, P_popolazione_v4/run.py, esperimenti/prereg_pilota/, cartelle degli altri metodi, _cache/P_popolazione_v4/out,
+file dentro $PREP_VERI. Marche: [V] verificato in sessione; [I] inferenza; [H] scelta da approvare; [L] lacuna.
+Dichiarazione: le scelte sotto sono state scritte insieme al codice e ai test, dopo aver eseguito B6 sulle istanze di esempio (seme finto);
+nessuna metrica di qualità è stata guardata (solo controlli di capacità, riserve, stabilità sulle liste, determinismo, tempi).
+
+0. INGRESSI [V]
+- a4.py SHA-256 8059aaf1eb48366ba3fa9337e60b1e479c7b261701811e06b72e25837b7ea433: importato, non copiato; metodo.py si ferma se l'hash
+  cambia o se il modulo importato non è quel file. Funzioni usate: proietta, criteri01, proponi, aggiorna (teach_back: vedi H-B11).
+- Simulatore: nuclei_sim.py solo tramite istanza, risposte, lista, segnale_deviato (INTERFACCIA §2). veti non serve a B6.
+
+1. GIRI (§5.1 D12 c)
+H-B1 Giro g = 1, 2: K^(g) = a4.proponi(w, X, K, P)["lotti"] con i pesi del momento; risposte = nuclei_sim.risposte(cella, r, g, K^(g));
+     w <- a4.aggiorna(w, X, K^(g), risposte, passo) (in blocco, segnali proiettati; passo = par["passo"]). Giro 3: K^(3) = proponi con i
+     pesi dopo il giro 2, nessuna risposta. K^(2), K^(3) possono ripetere lotti (ambiguità 15). Lista = nuclei_sim.lista(cella, r, K^(3),
+     γ, δ); poi accettazione differita con riserve (H-B13).
+H-B2 Standardizzazione: B6 non standardizza nulla. Usa l'utilità di A4 così com'è (Σ w x̃ − penalità); la standardizzazione di z sugli
+     L lotti (§5.1, risposta accetto/rifiuto) è del simulatore. Segnali: a4.proietta (troncamento a 0 e rinormalizzazione).
+H-B3 Criteri 0–1 per nucleo dall'istanza pubblica: c = cstar·mq/12 (mq già moltiplicato per il fattore della cella), poi
+     a4.criteri01(t̄ in float64, c, budget) -> x0, x1 e penalità (tempo, costo); x2–x4 = lotti_x; P = α̂ · penalità, α̂ = par["alpha_hat"].
+     Coincide esattamente con nuclei_sim.criteri (test t_criteri) [V, esempio].
+
+2. PARITÀ (Deviazioni 29/11 p.3; INTERFACCIA §1.4; H-P24)
+H-B4 In ogni giro di B6 e B6-U: n0 = #{gap == 0} da a4.proponi (spareggio all'indice). Se n0 > 0,01·N (stretto), in quel giro si
+     ripete proponi sui lotti permutati per nucleo secondo argsort(spareggio[i]) e si riportano gli indici: a parità di u vince la
+     chiave più bassa. Il conteggio non dipende dallo spareggio. Il conteggio del giro 1 coincide con par["parita_B6"] e par["parita_B6U"]
+     sulle 3 repliche di esempio [V]. Conteggi e uso della lotteria per giro vanno in parita.csv.gz (H-B12).
+
+3. VARIANTI
+H-B5 B6-U (Deviazioni 29/11 p.1; H-P22): w = media sugli N nuclei dei segnali proiettati, uguale per tutti; nessun aggiornamento, quindi
+     K^(1) = K^(2) = K^(3); le risposte dei giri 1 e 2 si chiedono comunque e si registrano (stesse uniformi); parità come H-B4 con
+     parita_B6U; nessuna deviazione. Celle: quelle di conto_esecuzioni.csv (le 4 principali, R = 500).
+H-B6 B6-placebo: K^(g) = placebo[g−1][:, :K] (flusso [5]); risposte dei giri 1 e 2 chieste e registrate; aggiorna NON chiamata, perché
+     i pesi non entrano né nelle proposte né nelle liste [I: nessun effetto sull'esito]; nessun conteggio di parità (non c'è proponi).
+H-B7 Varianti α̂ = λ̂ ∈ {0; 0,5; 2} (H-P23): solo le penalità di proponi cambiano (P = α̂·penalità); aggiorna è la regola del §5.1 sui soli
+     x̃ e non cambia. Nome della variante "B6_alpha0.0", "B6_alpha0.5", "B6_alpha2.0" (INTERFACCIA §3).
+H-B8 Spinta (H-K4a): γ e δ dai parametri della cella (G2_spintaA0.1, A0.3, B0.5, B1.0); passati a nuclei_sim.lista; l'esito va solo in
+     spinta.csv.gz. Proposte e risposte non si riscrivono: sono identiche a quelle di G2_base (stessa istanza, stesse uniformi);
+     metodo.py si ferma se gli hash dei componenti della cella con spinta differiscono da quelli di G2_base. La corsa γ = δ = 0 è G2_base.
+H-B9 Deviazioni (§3.6; INTERFACCIA §2; H-P20): righe di conto_esecuzioni.csv (B6: raddoppia, tronca3, scambia12, rifiuta; placebo: tronca3,
+     scambia12; G2_base, r < 100, i 20 nuclei di `dev`). Per ogni (nucleo, deviazione) si riesegue tutta la variante: raddoppia sostituisce
+     la riga i dei segnali con segnale_deviato prima della proiezione; rifiuta vale nei giri 1 e 2; tronca3 e scambia12 solo nella lista.
+     Si registra il lotto ottenuto dal nucleo deviante.
+H-B10 Nessuna casualità interna: placebo dal flusso [5], spareggi dalla chiave pubblica `spareggio` (seme 20261128, k = 10), il resto dal
+     simulatore. SeedSequence([20261128, r, 6]) e ([20261128, r, 7]) sono riservati ma non consumati.
+H-B11 teach_back non si chiama nelle corse: nessuna colonna del sigillo la contiene e il simulatore non vede la spiegazione (revisione
+     di governance di A4, D7). Se il coordinatore la vuole registrata, si aggiunge come file descrittivo.
+
+4. ACCETTAZIONE DIFFERITA E SIGILLO
+H-B13 Accettazione differita a turni simultanei, propongono i nuclei lungo la lista; −1 = fine lista. Ogni lotto applica, a chi tiene più i
+     nuovi, la funzione di scelta del §5.1 (INTERFACCIA §6): ordine di lotteria; riservati_prima: categorie 0–4 (R[:,0:5]), riserva C
+     (banda == 1, R[:,5]), poi q − ammessi a tutti; aperti_prima: prima R[:,6] a tutti. Tipo di posto 0/1/2, −1 escluso. Coincide con
+     la DA di riferimento del preparatore sulle 20 istanze piccole [V].
+H-B12 Uscita per blocco (cella, r0, r1): esito_sigillato, proposte (risposta vuota al giro 3), deviazioni, spinta in .csv.gz con gzip
+     mtime = 0 (deviazione 29/11; file in esperimenti/_cache/sigilli/B6_proposta/, nota del coordinatore); tempi.csv (le corse delle
+     deviazioni con variante "B6/<deviazione>"); parita.csv.gz (cella, replica, variante, giro, parita, lotteria: file in più rispetto
+     a INTERFACCIA §3); SIGILLO.txt con SHA-256 dei file e righe "replica <cella> <variante> <r> <sha256>". L'unione dei blocchi in un
+     unico sigillo è un passo del coordinatore [H].
+H-B14 Varianti e deviazioni da eseguire per cella: righe di conto_esecuzioni.csv con agente B6 ed esecuzioni > 0 (il prefisso
+     "PROVVISORIO_" si toglie solo per le istanze di esempio). Se il conto si ricalcola dagli hash veri, si usa il file ricalcolato.
+
+5. PREVISIONE DEI TEMPI (scritta prima della misura su 3 repliche, dopo una sola corsa di prova su r = 0)
+- Corsa di prova [V]: B6 0,67 s (compresa la preparazione dello stato del simulatore, ~0,2 s), B6-placebo 0,20 s, B6-U 0,44 s.
+- Previsione [I]: 0,3–0,7 s per corsa e per deviazione; il §9.1 (0,10 s) non contava simulatore, caricamento e scrittura.
+  Con 46.800 esecuzioni (conto_per_agente.csv, deviazioni comprese) la stima è 4–9 h, sotto le 72 h.

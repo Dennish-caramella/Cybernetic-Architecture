@@ -92,6 +92,7 @@ def main(cella, r0, r1, out):
             T["tempi"].append(pd.DataFrame(dict(cella=[cella], replica=r, variante=nome, secondi=s)))
             righe.append(f"replica {cella} {nome} {r} {sha_replica(e['lotto'], e['tipo'])}")
             if p["gamma"] or p["delta"]:  # corse di H-K4a: proposte identiche a G2_base (stessa istanza, stesse risposte) [H]
+                assert e["ist"]["hash"] == ns.istanza("G2_base", r)["hash"], "spinta su un'istanza diversa da G2_base"
                 T["spinta"].append(pd.DataFrame(dict(cella=cella, replica=r, nucleo=nodo, lotto=e["lotto"], tipo_posto=e["tipo"])))
                 continue
             T["esito_sigillato"].append(pd.DataFrame(dict(cella=cella, replica=r, variante=nome, nucleo=nodo, lotto=e["lotto"], tipo_posto=e["tipo"])))

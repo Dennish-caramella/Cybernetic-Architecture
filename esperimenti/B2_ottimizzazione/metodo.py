@@ -1,5 +1,6 @@
 """B2, ottimizzazione dall'alto (congiunta §5.1 B2, D12 e; DD-8 (a); §5.4 ripiego; §5.7 Independent Markets).
 Uso: python3 -I metodo.py <cella> <r0> <r1> <cartella_uscita>   (repliche r0 ... r1-1)
+Cartella d'uscita della campagna: esperimenti/_cache/sigilli/B2_ottimizzazione/<cella>/ (fuori da git); nel repo SIGILLO.txt e tempi.csv.
 Scrive esito_sigillato.csv.gz, deviazioni.csv.gz, tempi.csv, b2_registro.csv, SIGILLO.txt (formato: INTERFACCIA.md §3,
 .csv.gz per la deviazione del 29/11). Se una replica non dà una soluzione ammissibile entro 60 s: scrive il registro ed esce con 3.
 Scelte di lettura [H]: esecuzioni/00_preregistrazione.txt. Nessuna casualità interna: SeedSequence([20261128, r, 2]) non serve."""
@@ -62,7 +63,7 @@ def risolvi(U, q, R, cat, banda, limite=LIMITE, solo_intero=False):
                    shape=(N + L + ns_, nx + ns_)).tocsr()
     lb = np.r_[np.concatenate(lb), [R[l, g] for g, l in gl]]; ub = np.r_[np.concatenate(ub), np.full(ns_, np.inf)]
     c = np.r_[-U.ravel(), np.full(ns_, M)]
-    bnd = [(0, 1)] * nx + [(0, None)] * ns_
+    bnd = [(0, 1)] * nx + [(0, np.inf)] * ns_
     reg = dict(rilassamento_intero=None, stato_lp="", stato_milp="", gap=np.nan, obiettivo=np.nan, M=M, n_slack=ns_)
     t0 = time.perf_counter(); x = None
     if not solo_intero:

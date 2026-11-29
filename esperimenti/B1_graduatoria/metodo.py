@@ -1,14 +1,18 @@
 """B1, graduatoria (congiunta §5.1 B1, DD-4 (a); scelte [H] in esecuzioni/00_preregistrazione.txt).
 
 Uso:  python3 -I metodo.py <cella> <r0> <r1> <cartella_uscita>   repliche r0..r1-1, file in <cartella_uscita>/<cella>_r<r0>-<r1>/
-      python3 -I metodo.py sigilla <cartella_uscita> <sigillo>      riunisce le parti nei file del sigillo in <sigillo>/ e scrive SIGILLO.txt
+      python3 -I metodo.py sigilla <cartella_uscita> [<dest> <repo>] riunisce le parti: csv.gz e SIGILLO.txt in <dest>/
+                                                                    (default esperimenti/_cache/sigilli/B1_graduatoria, fuori da git),
+                                                                    copia di SIGILLO.txt e tempi.csv in <repo>/ (default sigillo/ accanto a questo file)
 Variabili d'ambiente: PREP_ISTANZE, PREP_VERI (lette solo dal simulatore). Nessuna casualità interna:
 lo spareggio è la lotteria pubblica, quindi SeedSequence([20261128, r, 1]) non viene usato."""
-import glob, gzip, hashlib, io, os, sys, time
+import glob, gzip, hashlib, os, shutil, sys, time
 import numpy as np
 import pandas as pd
 
-sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "preparatore"))
+QUI = os.path.dirname(os.path.abspath(__file__))
+DEST = os.path.join(QUI, "..", "_cache", "sigilli", "B1_graduatoria"); REPO = os.path.join(QUI, "sigillo")
+sys.path.insert(0, os.path.join(QUI, "..", "preparatore"))
 import nuclei_sim as sim
 
 CELLE_DEV = {"G2_base", "PROVVISORIO_G2_base"}  # deviazioni (§3.6): G2 base, repliche 0-99; la PROVVISORIA solo per sviluppo
@@ -72,9 +76,9 @@ def esegui(cella, r0, r1, out):
     pd.DataFrame(T, columns=["cella", "replica", "variante", "secondi"]).to_csv(os.path.join(d, "tempi.csv"), index=False)
 
 
-def sigilla(out, dest=None):
+def sigilla(out, dest=DEST, repo=REPO):
     """Riunisce le parti (ordinate per cella, replica, nucleo) e scrive SIGILLO.txt (INTERFACCIA §3)."""
-    parti = sorted(glob.glob(os.path.join(out, "*_r*-*"))); out = dest or out; os.makedirs(out, exist_ok=True)
+    parti = sorted(glob.glob(os.path.join(out, "*_r*-*"))); out = dest; os.makedirs(out, exist_ok=True); os.makedirs(repo, exist_ok=True)
     leggi = lambda n: pd.concat([pd.read_csv(os.path.join(p, n)) for p in parti], ignore_index=True)
     E = leggi("esito_sigillato.csv.gz").sort_values(["cella", "replica", "nucleo"], kind="stable")
     D = leggi("deviazioni.csv.gz").sort_values(["cella", "replica", "nucleo", "deviazione"], kind="stable")
@@ -87,9 +91,10 @@ def sigilla(out, dest=None):
     for (c, v, r), g in E.groupby(["cella", "variante", "replica"], sort=True):
         righe.append(f"replica {c} {v} {r} {hash_replica(g['lotto'].to_numpy(), g['tipo_posto'].to_numpy())}")
     open(os.path.join(out, "SIGILLO.txt"), "w").write("\n".join(righe) + "\n")
+    for n in ("SIGILLO.txt", "tempi.csv"): shutil.copy(os.path.join(out, n), os.path.join(repo, n))
 
 
 if __name__ == "__main__":
     a = sys.argv[1:]
-    if a[0] == "sigilla": sigilla(*a[1:3])
+    if a[0] == "sigilla": sigilla(*a[1:4])
     else: esegui(a[0], int(a[1]), int(a[2]), a[3])

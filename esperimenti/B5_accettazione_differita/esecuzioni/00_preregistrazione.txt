@@ -1,0 +1,70 @@
+B5 - accettazione differita con riserve. Pre-registrazione delle letture di implementazione (fase di sviluppo, 2026-11-29)
+Scritta dall'agente del metodo B5 prima di ogni esecuzione su istanze vere. Da committare a cura del coordinatore prima dell'avvio.
+
+Fonti lette [V, in sessione]: esperimenti/prereg/00_preregistrazione_congiunta.md (§3.0 priorità, §3.2, §3.6, §4.5, §5.1, §5.2, §5.4-§5.7,
+"## Deviazioni"); esperimenti/preparatore/INTERFACCIA.md; esperimenti/preparatore/nuclei_sim.py (solo interfaccia);
+istanza_esempio/LEGGIMI.md; conto_esecuzioni.csv. Non letti: veri.py, prepara.py, P_popolazione_v4/run.py, prereg_pilota/,
+cartelle degli altri metodi, _cache/P_popolazione_v4/out, contenuto di $PREP_VERI.
+
+REGOLA (dal testo, [V])
+- §5.1 B5: propongono i nuclei seguendo le liste del simulatore (§5.3, `nuclei_sim.lista(cella, r)`); ogni lotto usa la funzione
+  di scelta comune con le priorità del §3.0 (lotteria pubblica, flusso [2]; precedenza dei membri sulle proprie riserve).
+- Funzione di scelta (§5.1; INTERFACCIA §6): (1) R[l,c] posti ai candidati di c in ordine di lotteria, c = 0..4; (2) R[l,5] posti
+  della riserva C ai candidati con banda == 1 non ancora ammessi; (3) i posti rimasti (q[l] meno gli ammessi, compresi i riservati
+  vuoti) a tutti gli altri in ordine di lotteria. Variante `aperti_prima`: prima R[l,6] posti aperti a tutti, poi (1), (2), (3).
+
+LETTURE AL LIVELLO DEL CODICE [H]
+H-B5-1  Accettazione differita a turni simultanei (Gale-Shapley): a ogni turno i nuclei senza lotto propongono al lotto successivo
+        della lista; ogni lotto applica la funzione di scelta a (tenuti + nuove proposte) e rifiuta il resto; fine quando nessun
+        nucleo senza lotto ha ancora lotti in lista. -1 nella lista = fine lista. Partecipano tutti gli N nuclei dell'istanza
+        (non solo T*): la congiunta non restringe B5 a T*.
+H-B5-2  Priorità: numero di lotteria pubblico (0 = più alta) dentro ogni voce; nessuna altra priorità (B5 non usa segnali, ISEE
+        o punteggi). Lotteria senza parità (controllato nei test sulle istanze di esempio).
+H-B5-3  Banda C = `banda == 1` (solo non studenti, INTERFACCIA §1.3). Al passo (2) concorrono anche i membri di una categoria
+        della banda C non ammessi al passo (1); chi è ammesso al passo (1) non consuma la riserva C (§5.1: "una categoria che usa
+        prima il proprio posto lascia libera la riserva C").
+H-B5-4  tipo_posto = voce da cui il nucleo è ammesso nella scelta finale del suo lotto: 0 riserva di categoria, 1 riserva C,
+        2 aperto (anche quando il posto aperto è un riservato rimasto vuoto), -1 escluso.
+H-B5-5  Variante `aperti_prima` letta dal parametro della cella `par['ordine']`; i primi R[l,6] in lotteria fra tutti i candidati
+        prendono i posti aperti (tipo 2) anche se membri di una categoria.
+H-B5-6  Nessuna casualità interna: la lotteria è pubblica e le liste vengono dal simulatore. Il flusso SeedSequence([20261128, r, 5])
+        del §5.5 è riservato ma non consumato.
+H-B5-7  Deviazioni (§3.6, INTERFACCIA §2): per B5 solo `tronca3` e `scambia12` (raddoppia e rifiuta "non applicabile":
+        le liste non dipendono dai segnali e B5 non ha feedback), cella G2_base, repliche 0-99, i 20 nuclei di `dev`.
+        Per ogni (nucleo, deviazione): lista dal simulatore con `devia=(i, d)`, stessa accettazione differita, si registra il lotto
+        ottenuto dal nucleo deviante. Nel codice è abilitata anche la cella di sviluppo PROVVISORIO_G2_base (solo per i test).
+H-B5-8  Comando: `python3 -I metodo.py <cella> <r0> <r1> <cartella_uscita>`, repliche r0 <= r < r1 (intervallo semiaperto).
+        `nuclei_sim.py` si trova da $PREP_SIM (default ../preparatore rispetto a metodo.py).
+H-B5-9  Uscita (deviazione 29/11: .csv.gz): esito_sigillato.csv.gz (tutti gli N nuclei, colonne di INTERFACCIA §3),
+        deviazioni.csv.gz (solo se ci sono deviazioni), tempi.csv, SIGILLO.txt (sha256 dei file, poi le righe per replica con
+        l'hash di INTERFACCIA §3). Il gzip si scrive con mtime = 0 e senza nome di file, così l'hash del file dipende solo dal
+        contenuto. tempi.csv cambia a ogni esecuzione per costruzione: il suo hash non va usato per il controllo di riesecuzione
+        (valgono gli hash per replica e quelli dei .csv.gz). tempi.csv ha due righe per replica nelle repliche con deviazioni:
+        variante "B5" (istanza + lista + accettazione differita) e "B5/deviazioni" (le 40 riesecuzioni insieme).
+        Collocazione (nota del coordinatore): i .csv.gz in esperimenti/_cache/sigilli/B5_accettazione_differita/, nel repo
+        SIGILLO.txt e tempi.csv in esperimenti/B5_accettazione_differita/sigillo/.
+H-B5-10 Celle: quelle di conto_esecuzioni.csv con variante B5 e cambia_input = 1 (53 righe, 17.800 esecuzioni = 13.800 repliche
+        + 4.000 deviazioni [V, calcolo sul file]); nelle righe con cambia_input = 0 si riusa l'esito della cella principale.
+
+PROPRIETÀ ATTESE (teoria [L]: Roth-Sotomayor 1990; Hatfield-Milgrom 2005; Kominers-Sönmez 2016 non riletti in sessione)
+- Funzione di scelta sostituibile e monotona nella dimensione -> l'accettazione differita dà un esito stabile rispetto alle liste,
+  indipendente dall'ordine delle proposte, a prova di manipolazione per i nuclei sulle liste dichiarate. Nel codice queste proprietà
+  non si presuppongono: si controllano empiricamente nei test (stabilità con la funzione di scelta, confronto con un'accettazione
+  differita sequenziale in altro ordine, deviazioni che non migliorano sulla lista dichiarata) [I].
+
+TEST (§4.5 p.1-4; test_metodo.py)
+1. funzione di scelta su casi costruiti a mano (riserve di categoria, riserva C, riserve vuote che diventano aperte, aperti_prima);
+2. 20 istanze piccole: liste del simulatore = `*_liste` e (lotto, tipo) = `*_lotto`, `*_tipo` di da_atteso.npz (§4.5 p.4);
+3. 20 piccole + 3 G2 base, in entrambi gli ordini (riservati_prima, aperti_prima): capacità, idoneità e limiti per voce, riserve
+   liberate solo se senza candidati idonei, punto fisso della scelta, razionalità individuale, nessuna coppia bloccante
+   (J = 0 sulle preferenze dichiarate, §4.5 p.1), indipendenza dall'ordine delle proposte;
+4. deviazioni tronca3 e scambia12 sulle 3 repliche G2 base: il lotto ottenuto non è mai più in alto nella lista dichiarata;
+5. determinismo: due esecuzioni danno SIGILLO identico (salvo tempi.csv) (§4.5 p.3).
+Se un test fallisce sulle istanze vere: arresto (§4.5).
+
+PREVISIONE DEI TEMPI [V misura su PROVVISORIO_G2_base r = 0, 1, 2, veri finti seme 12345, 1 processo, 4 CPU condivise]
+- replica (istanza + lista + accettazione differita): 0,388 / 0,237 / 0,171 s, mediana 0,237 s;
+- 40 deviazioni di una replica: 3,898 / 3,487 / 2,926 s, mediana 3,487 s (0,087 s per esecuzione).
+- Campagna [I]: 13.800 x 0,237 s = 0,91 h; 4.000 x 0,087 s = 0,10 h; totale circa 1,0 h (con il massimo osservato circa 1,6 h),
+  contro un budget di 72 h. Il ripiego del §5.4 non scatta per B5. Esclusi: avvio dei processi, scrittura dei sigilli su
+  500 repliche, celle con N diverso (S2, kappa, FAR), hardware diverso.
