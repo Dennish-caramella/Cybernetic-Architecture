@@ -1,0 +1,115 @@
+CONFRONTO CIECO B0–B6 — pre-registrazione delle letture del valutatore (D12 h; congiunta §5.2 p.5)
+Scritta il 2026-11-29 dall'agente del confronto (revisore-metodologico in quel ruolo), PRIMA di qualunque sigillo e di qualunque
+esito vero. Vincolante: esperimenti/prereg/00_preregistrazione_congiunta.md (parte congelata e "Deviazioni" del 28/11 e del 29/11),
+esperimenti/preparatore/INTERFACCIA.md, esecuzioni/00_preregistrazione.txt del preparatore (H-P1…H-P25).
+Non letti: esperimenti/prereg_pilota/ (valori del §9 presi dalla congiunta), le cartelle dei metodi esperimenti/B*_*/, il seme S.
+Marche: [V] verificato in sessione; [I] inferenza; [H] lettura del valutatore da approvare; [L] lacuna.
+Ogni [H] è una lettura a livello di codice di un punto che la congiunta non fissa. Se Dennis o il coordinatore ne cambiano una,
+cambia valuta.py PRIMA del congelamento con hash; dopo, solo come deviazione datata e prima della chiave.
+
+0. CODICE E INGRESSI
+- valuta.py (fase "metriche" senza chiave; fase "decidi" con la chiave {codice: variante} del coordinatore), test_valuta.py.
+- Importa da esperimenti/preparatore: nuclei_sim (istanza, criteri, _std, _considerati, _vero solo nei test) e veri (utilità vere,
+  flussi, parametri). DIPENDENZA [I]: nuclei_sim.py è in revisione nel working tree (non committato al 29/11): il valutatore va
+  congelato DOPO il simulatore, con gli hash di entrambi nel registro.
+- Sigilli: .csv.gz (deviazione 29/11). Esiti in esperimenti/_cache/sigilli/<metodo>/ (fuori da git), SIGILLO.txt nel repo
+  (nota del coordinatore 29/11): argomento "<dati>::<SIGILLO.txt>". Il valutatore si ferma se un file .csv.gz sigillato manca
+  o ha SHA-256 diverso; ricontrolla lo SHA-256 per replica (INTERFACCIA §3) e lo registra (colonna sha_ok).
+
+1. CECITÀ E FASI (§5.2 p.6)
+H-V1  Fase 1 (metriche) lavora sui soli codici anonimi: nessuna regola dipende dal nome del metodo. Le metriche "di B6" (proposte,
+      Omega, a_sys) si calcolano per ogni codice che ha proposte nel sigillo. La chiave entra solo nella fase 2 (decidi).
+      Cecità parziale [I]: B6 e i suoi bracci si riconoscono dai file proposte/spinta; B0 e B4 dall'esito (congiunta).
+H-V2  Le corse con spinta (spinta.csv.gz) non hanno colonna variante in INTERFACCIA: il coordinatore, nella rinomina, aggiunge la
+      colonna `variante` col codice di B6 (in alternativa CONFRONTO_SPINTA_VARIANTE). Le loro proposte K_i sono quelle del giro 3
+      dello stesso codice nella stessa cella se registrate, altrimenti in G2_base (la spinta non cambia le proposte).
+      Lo SHA-256 per replica del SIGILLO non copre la spinta: per quei file vale solo lo SHA-256 del file [L].
+H-V12 Riuso (§5.4): se in una cella manca l'esito di un codice, si usa quello della cella <G1|G2>_base dello stesso codice (prime R
+      repliche), valutato con l'istanza e le utilità vere DELLA CELLA. Dopo la chiave si controlla che il riuso sia avvenuto solo dove
+      conto_esecuzioni.csv dice cambia_input = 0 (decisioni.json, _controllo_riuso); altrimenti è un'anomalia da fermare (§8).
+
+2. METRICHE (§3) — letture
+H-V2b A_mu = assegnati di T* (§3.1). Metriche sul reddito e la sostenibilità sui soli non studenti (T1, T3). S_coop dei non studenti
+      è l'esito; gli studenti nella tabella deterministica (deterministiche.csv: quota di studenti dell'istanza, idonei e non idonei,
+      con c* · mq / 12 <= budget sui lotti nuovi e da riusare della cella).
+H-V3  Rango vero: 1 + #{l: u_il > u_i,mu(i)} + (#parità − 1)/2 (parità a rango medio). Utilità vera con l'esito (veri.utilita(ist,
+      esito)): per gli omofili quota con i aggiunto su tutti i lotti (D8). rbar normalizzato su L − 1; T3 = rango <= 3.
+H-V4  Invidia J (§3.2): la priorità pi_l sul posto dell'occupante k dipende dal tipo_posto di k nel sigillo: riserva di categoria
+      (tipo 0, categoria dell'occupante) -> precedono i membri della categoria; riserva C (tipo 1) -> precedono i nuclei della banda C;
+      aperto (tipo 2) -> nessuna precedenza; poi la lotteria pubblica. Esclusi: u = −inf. Solo posti occupati (i posti vuoti sono V).
+      Denominatore |T*_ist|. Verificata contro una forza bruta scritta dalla definizione (t02).
+H-V5  Versione "con gli esclusi": rango (r − 1)/L per gli assegnati e 1 per gli esclusi (rango L + 1), media su T*.
+H-V6  Diversità (§3.4): D_l su TUTTI gli assegnati del lotto (anche fuori da T*: è il mix del lotto), lotti con n_l >= 2;
+      D_pop = Simpson degli N nuclei dell'istanza. Età: <35, 35–64, >=65 (classi 2 e 3 della Base P), studente.
+H-V7  Esposizione E (§3.5) [L]: il netto equivalente NON è nell'istanza pubblica né nei veri. Se l'istanza contiene `netto_eq` si usa
+      quello; altrimenti il rango dell'ISEE proxy fra i non studenti dell'istanza (proxy dichiarato). y medio degli ALTRI non studenti
+      assegnati al lotto (tutti, non solo T*); correlazione su A senza studenti, nuclei con almeno un altro non studente nel lotto.
+      E non decide nulla (si riporta).
+H-V8  Tenuta (§3.11): esce se c > 1,1 B, oppure rango vero > 3L/4 (ultimo quarto: 31–40 su 40), oppure omofilo (G2, tipo 1) con
+      quota della propria categoria fra gli assegnati del lotto (i compreso) < 0,2. Ten = 1 − quota di uscite su A.
+H-V9  Guadagno G (§3.6): z = utilità vera standardizzata sugli L lotti con la composizione di mu (anche per mu^d: il sigillo dà solo
+      il lotto del nucleo deviato); escluso = lotto peggiore del nucleo (min z). G_i = max sulle deviazioni registrate di
+      z(mu^d(i)) − z(mu(i)); le deviazioni non registrate sono "non applicabili" e valgono 0 (quindi G_i >= 0 salvo per chi ha tutte
+      e 4 le deviazioni, cioè B6). Dopo la chiave si controlla che le deviazioni registrate siano quelle di INTERFACCIA §2.
+H-V10 Ottenibile (§3.9, ambiguità 12): per ogni gruppo di posto a cui i ha diritto (riserva della propria categoria, riserva C se
+      banda C, aperti), l è ottenibile se (a) il gruppo ha posti non presi da chi ne ha diritto — per le riserve: occupanti di tipo 0
+      della categoria (tipo 1 per C) < R; per gli aperti: posti liberi nel lotto — oppure (b) la lotteria di i precede quella
+      dell'ultimo ammesso del gruppo. Il proprio lotto è ottenibile. Le riserve morbide passate ad altri contano come "non prese".
+      Verificata contro una forza bruta (t03).
+H-V17 Omega, a_sys, I_exc su tutti gli N (§3.9). C_i = nuclei_sim._considerati (stessa funzione del simulatore, DD-7 a: K + m′ +
+      max(0, m − K) = 15). k* = migliore dei proposti per û (autovalutazione ricostruita come nel simulatore, verificata identica, t04).
+      l* con l'utilità vera della corsa misurata (omofili con i aggiunto). gamma-hat, p_ott, gamma-tilde: rapporti delle medie.
+H-V16 S_coop per regione e quantile (§3.3): l'istanza ha solo il c* della cella; le altre regioni e quantili si leggono dalle celle
+      G2_cstar_* (metodi rieseguiti), non rivalutando lo stesso esito con altri costi. Alternativa [da decidere]: il preparatore
+      espone c* di tutte le regioni per lotto e il valutatore rivaluta lo stesso esito.
+H-V20 Sottogruppi (§2.3), su T*: sei categorie; bande ISEE 0–3 (non studenti); fascia grigia OMI e annunci (non studenti); studenti
+      idonei e non idonei DSU (con DD-1 b in T* ci sono solo gli idonei); "ancore fuori Milano" [L]: il campo non c'è nell'istanza;
+      il codice lo usa se il preparatore aggiunge `fuori_milano`. Per gruppo: nT, nA, rbar, T3, e, S_coop.
+H-V21 Controlli §4.5 p.2 per ogni esito: capacità, occupanti di riserva oltre R o senza diritto, tipo −1 se e solo se lotto −1,
+      nuclei mancanti. Una violazione si riporta e ferma la decisione (§8 p.3): il valutatore non corregge.
+
+3. REGOLA DI DECISIONE (§4)
+H-V1b Bootstrap percentile delle repliche, B = 10.000, seme 20261129: UNA matrice di indici (B x R) per ogni R, la stessa per tutte
+      le condizioni e celle con quel R (appaiamento fra condizioni; l'ordine di calcolo non cambia i numeri). La replica r di B6 è
+      appaiata alla replica r del confronto (stessa istanza e stessi flussi, H-P8); fra celle diverse si appaia per indice di replica.
+      p = (1 + #{medie bootstrap dalla parte di H0, uguaglianza compresa per ">=" e "<="}) / (B + 1); per "H0: > 0" (V in H-K3)
+      l'uguaglianza NON sta in H0, quindi ΔV = 0 in ogni replica fa passare quella condizione (lettura letterale del §1.4).
+H-V11 Repliche con metrica non definita (es. nessun assegnato della banda C sui lotti da riusare): media sulle definite; una media
+      bootstrap non definita conta dalla parte di H0. Si riporta R_nan.
+H-V13 Holm sulle 7 secondarie a 0,025: un'ipotesi "non interpretabile" (comparabilità violata) entra con p = 1 (non si rifiuta e non
+      abbassa le soglie delle altre). Comparabilità: stima puntuale (media su r), senza test, cella per cella.
+H-V14 [PUNTO CONTRADDITTORIO, vedi §5] H-D condizione 4 calcolata provvisoriamente sulla sola cella G2_ris_senza_C (R = 200) contro le
+      prime 200 repliche di G2_base: Δ = quota <=10k (con C) − quota <=10k (senza C), sugli assegnati non studenti di T*.
+H-V15 Etichetta "regge al reddito" (§4.3): per ogni scenario S9_q05, S9_q09, S10_s0, S10_s1 si ricalcola p_H con le celle G1_<s>, G2_<s>
+      al posto delle 4 principali (solo G2_<s> per H-K1c), con la stessa regola, la stessa comparabilità e la soglia raggiunta
+      nell'analisi principale (0,025 per la primaria; il gradino di Holm dell'ipotesi per le secondarie). "Regge" se le 4 decisioni
+      coincidono con quella principale. H-D: solo condizioni 1–3 (la 4 non ha celle di reddito). H-K4a: non calcolabile [L].
+H-V18 IC percentile al livello del gradino raggiunto (1 − 2·alfa_j), d = media/sd, Wilcoxon unilaterale su (x − soglia): si riportano.
+      p alle soglie di sensibilità del §4.2: si riportano.
+H-V19 Descrittive: multiverso = Δ rbar di ogni braccio B6 (anche _alpha*) contro B2, B1, B5, B6-U, B6-placebo in ogni cella, IC 95%
+      percentile; rbar sull'intersezione A_B6 ∩ A_b ∩ T* appaiato per nucleo (celle principali); a_sys(B6) − a_sys(placebo); sigma_self
+      di rottura = interpolazione lineare della media di Δ rbar sui punti sigma 0,1 / 0,3 (base) / 1,0 al valore −0,05 (G1 e G2,
+      contro B2 e B5); G medio per variante. B6-U (deviazione 29/11 p.1) e le varianti alpha solo descrittive, fuori da Holm.
+
+4. TEST (§4.5 p.6) su esiti finti, istanza d'esempio a seme finto 12345, veri finti: test_valuta.py (19 controlli in 11 test, tutti passano il 29/11).
+H-T1  Nei test tutte le celle puntano all'istanza G2 d'esempio (3 repliche): collaudano il codice, non stimano nulla.
+H-T2  Nel test di taglia e potenza (t10) B = 2.000 per il tempo; R = 500, 4 celle indipendenti, Δ ~ N(mu, 0,2).
+
+5. PUNTI CONTRADDITTORI O NON CALCOLABILI (mi fermo; proposta, non risolti in silenzio)
+1) H-D condizione 4: §4.2 la vuole sulle "celle 'senza riserva C'" delle 4 principali, ma §5.6 prevede una sola cella "senza riserva C"
+   (G2, popolazione base, R = 200). Proposta (a): aggiungere G1_ris_senza_C, G1_S5_ris_senza_C, G2_S5_ris_senza_C e portare le 4 a
+   R = 500 prima dei sigilli (rieseguono solo le varianti con riserve); (b) dichiarare la condizione sulla sola cella esistente
+   (implementazione provvisoria H-V14). Raccomando (a).
+2) Etichetta di reddito per H-K4a: non ci sono corse con spinta nelle celle S9/S10. Proposta (a): 16 celle G2_<s>_spinta{A0.1,A0.3,
+   B0.5,B1.0} a R = 500, solo B6 (costo trascurabile, §9.1); (b) H-K4a senza etichetta, dichiarato. Stesso problema per H-D cond. 4.
+3) Esposizione E: manca il netto equivalente (H-V7). Proposta: il preparatore aggiunge `netto_eq` al file dei veri (il valutatore
+   lo legge da lì) o all'istanza.
+4) Sottogruppo "ancore fuori Milano": manca il campo (H-V20). Proposta: `fuori_milano` nell'istanza (dato pubblico).
+5) [I] Potenza della primaria: il §4.4 dichiara potenza 0,8 a Δ <= −0,05 − 0,125 sd(Δ), ma la regola chiede il rifiuto in 4 celle
+   (intersezione-unione). Simulazione t10 (celle indipendenti, [I]): per cella 0,816; congiunta 0,430. Serve circa −0,05 − 0,2 sd per
+   0,8 congiunta (0,988 simulato). Non cambia la regola: va corretto il testo della potenza dichiarata (deviazione documentale).
+6) [I] Simulatore: la versione committata di nuclei_sim.lista dava a B6 m = 10 casuali (20 lotti considerati, contro i 15 di DD-7 a);
+   la versione nel working tree usa max(0, m − K). Il valutatore usa la funzione del simulatore: va congelato dopo.
+
+6. TEMPI [I, misurati sui finti, 4 CPU condivise, un processo]: vedi report. Ordine di grandezza: fase metriche ~4–5 h sull'intera
+   campagna (174.000 valutazioni cella × replica × variante), fase decidi < 2 min.

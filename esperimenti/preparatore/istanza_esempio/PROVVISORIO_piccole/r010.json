@@ -4,11 +4,24 @@
  "componenti": {
   "lotti_cap": "b05b104abfd6a16c8afeb77faa73936f0b2c49554ff3de777646a69605683ddb",
   "lotti_ris": "d8e7a30fc391580b02ee4bda7fcdb938901276629a3fe38a71c87074e6f4eee9",
-  "lotti_x": "02ed52443c085a234c44d1afcc18a01edb94bafb6eacaa0343605e951d9f1e82",
-  "nuclei": "a0113672d89b8506c71117e6b319364959f1ca0ca8f9b82d0a5eb5467c7e0bc0",
+  "lotti_x": "f39075efdeec4acc48383e2c05a4fe1be888912da95b99eb138571ea1ab5f45e",
+  "nuclei": "484f86999a57049fd6e346de830c7850d756cf20f2c77c65f90c95940d032321",
   "segnali": "5bfb6ce6779423a2b5d0cf6fbd133abef3638e42071d66fa482eaa38192b513b",
   "tbar": "a13842b381a7bf4cdcddd10529f225146efb5a4000a66deafe92037aa0e31be1",
-  "casuali": "1a809788ebaad70b4c1af58377ea6081afaa14ebfc1b829b9d710cf1cc1b12c7"
+  "casuali": "5d667a13e17030ecceba641746a2dccee23da7aa58a2a3e78b8b5974eacf81e3"
+ },
+ "hash_variante": {
+  "B0": "3213eb8fa3abfdeb026af7fa00980152bb3fbdeb23c465d81ac615bc0f70462c",
+  "B1": "227b6c03b7dfb44ddae1d4ece0c5a15ac46756f956a3055c7f96cd37806b5392",
+  "B2": "0c7545997df41926ee1fedef08a03d79715a55ef5a72bfa7d1d7bc9b9784c6d0",
+  "B3-R": "209b18e2fa0fea71cbed21c0945697d7daa046a9d5310a3e3004b8cc2124c02e",
+  "B3-0": "5a4349b54e56f4ce6ab8d774ce72b6023e09e79b6010852e6c48ff1e88a05f33",
+  "B4-R": "4b7103f3a8042f93c408e418d83cbba0cf10c7f597272ede81a6d973aff8b1b0",
+  "B4-0": "f528fac3bba09975b6741b50b78f9858c059786f6ddd17f56d0e5e42444cbbab",
+  "B5": "a51c5bbea350a614f5f2e91a3aaced1f76cdea481e8ed89a5c3a03fc35579cb4",
+  "B6": "7e96984347948c130df64b832db502d523b7cc59ac2e03dd8f512a1b9efdcdbf",
+  "B6-placebo": "839b5cef559160d63d1729acc4e0cacd5d2b66d009df57c03654ac997cf11d9e",
+  "B6-U": "7de3176eacafc341ebc00d53f2116ef64d3109028ca1943cf3d879cd26b24c0e"
  },
  "par": {
   "pop": "base",
@@ -38,6 +51,7 @@
   "delta": 0.0,
   "L": 5,
   "N": 30,
+  "Q_fisso": null,
   "r": 10,
   "Q": 5,
   "T_ist": 16,

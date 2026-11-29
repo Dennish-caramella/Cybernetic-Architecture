@@ -8,6 +8,7 @@ import numpy as np
 QUI = os.path.dirname(os.path.abspath(__file__))
 SOLO_LISTA = {"B1", "B4-R", "B4-0", "B5"}
 B6F = {"B6", "B6-placebo", "B6-U"}
+PRINCIPALI = {"G1_base", "G2_base", "G1_S5_conviventi", "G2_S5_conviventi"}  # registro obbligatorio (riesecuzione pulita, §5.2 p.6 a)
 VARIANTI = SOLO_LISTA | B6F | {"B0", "B2", "B3-R", "B3-0"}
 DEVIAZIONI = {"raddoppia": {"B2", "B3-R", "B3-0", "B4-R", "B4-0", "B6"}, "tronca3": {"B1", "B4-R", "B4-0", "B5", "B6", "B6-placebo"},
               "scambia12": {"B1", "B4-R", "B4-0", "B5", "B6", "B6-placebo"}, "rifiuta": {"B6"}}  # §3.6
@@ -87,46 +88,50 @@ class Corsa:
             if not (d in DEVIAZIONI and variante in DEVIAZIONI[d] and cella.endswith("G2_base") and r < 100 and i in set(self.ist["dev"].tolist())):
                 raise PermissionError("deviazione fuori dal contratto (§3.6): nucleo, cella, replica o variante non ammessi")
         self.vivo = "PREP_VERI" in os.environ
+        self._scrivi = self.vivo and (os.environ.get("PREP_REGISTRA", "principali") == "tutte" or cella in PRINCIPALI or cella.startswith("PROVVISORIO_"))
         reg = os.environ.get("PREP_REGISTRO", os.path.join(QUI, "..", "_cache", "preparatore", "registro"))
         self._blob = os.path.join(reg, "_blob"); suf = f"_dev{devia[0]}_{devia[1]}" if devia else ""
         self._file = os.path.join(reg, cella, variante, f"r{r:03d}{suf}.jsonl")
-        self._base = self._leggi(os.path.join(reg, cella, variante, f"r{r:03d}.jsonl")) if devia else None
-        if self.vivo: os.makedirs(os.path.dirname(self._file), exist_ok=True); os.makedirs(self._blob, exist_ok=True); open(self._file, "w").close(); self._reg = {}
-        else: self._reg = self._leggi(self._file)
+        self._fbase = os.path.join(reg, cella, variante, f"r{r:03d}.jsonl") if devia else None  # corsa base, letta solo se servono le proposte
+        if self._scrivi: os.makedirs(os.path.dirname(self._file), exist_ok=True); os.makedirs(self._blob, exist_ok=True); self._fh = open(self._file, "w", buffering=1)
+        self._reg = {}
+        if not self.vivo: self._reg = self._leggi(self._file)
         self._fatte = {}; self._membri = {}; self._ok = None; self._P = []
 
     def _leggi(self, f):
         if not os.path.exists(f): raise FileNotFoundError(f"registro mancante: {f} (la corsa base va eseguita prima della deviazione)")
         return {(x["f"], x["in"]): x for x in map(json.loads, open(f))}
 
-    def _salva(self, a):
-        a = np.asarray(a); h = _h({"a": a}); f = os.path.join(self._blob, h + ".npy")
-        if not os.path.exists(f): np.save(f, a)
+    def _salva(self, a):  # blob compresso, nominato con l'hash del contenuto (liste e proposte condivise tra corse)
+        a = np.asarray(a); h = _h({"a": a}); f = os.path.join(self._blob, h + ".npz")
+        if not os.path.exists(f): np.savez_compressed(f, a=a)
         return h
 
-    def _chiama(self, f, args, calc):
-        k = (f, _h(args))
-        if k in self._fatte: return self._fatte[k]
+    def _chiama(self, f, args, calc, una=False):
+        k = (f, _h(args)[:16])
+        if k in self._fatte: return self._fatte[k]  # la stessa chiamata ripetuta dà la stessa risposta
+        if una and any(x[0] == f for x in self._fatte): raise PermissionError(f"{self.variante}: una sola chiamata '{f}' per corsa")
         if self.vivo:
-            out = calc(); rec = {"f": f, "in": k[1], "out": self._salva(out), "arg": {n: self._salva(v) for n, v in args.items()}}
-            open(self._file, "a").write(json.dumps(rec) + "\n")
+            out = calc(); rec = {"f": f, "in": k[1]}
+            if not self._scrivi: self._fatte[k] = out; return out  # risposte piccole in linea (veto), grandi come blob; proposte salvate per le deviazioni
+            if out.dtype == bool and out.size <= 256: rec["b"] = "".join("1" if x else "0" for x in out)
+            else: rec["out"] = self._salva(out)
+            if "proposte" in args: rec["arg"] = self._salva(args["proposte"])
+            self._fh.write(json.dumps(rec, separators=(",", ":")) + "\n")
         else:
             if k not in self._reg: raise PermissionError(f"chiamata non registrata in {self._file}: {f}")
-            out = np.load(os.path.join(self._blob, self._reg[k]["out"] + ".npy"))
+            x = self._reg[k]; out = np.array([c == "1" for c in x["b"]], bool) if "b" in x else np.load(os.path.join(self._blob, x["out"] + ".npz"))["a"]
         self._fatte[k] = out; return out
-
-    def _una(self, f):  # al massimo una chiamata distinta per funzione (o per giro)
-        if any(x[0] == f for x in self._fatte): raise PermissionError(f"{self.variante}: una sola chiamata '{f}' per corsa")
 
     def _proposte(self, f, P, giro):
         P = np.asarray(P, np.int64)
         if P.shape != (self.N, self.K) or P.min() < 0 or P.max() >= self.L: raise ValueError("proposte: forma (N, K) di posizioni di lotto")
         if self.variante == "B6-placebo" and not np.array_equal(P, self.ist["placebo"][giro - 1][:, :self.K]): raise PermissionError("placebo: le proposte sono quelle del flusso [5]")
         if self.variante == "B6-U" and self._P and not np.array_equal(P, self._P[0]): raise PermissionError("B6-U: stesse proposte in tutti i giri")
-        if self._base is not None:  # deviazione: le proposte possono cambiare solo nella riga del nucleo deviato
-            b = [x for x in self._base.values() if x["f"] == f]
+        if self._fbase is not None:  # deviazione: le proposte possono cambiare solo nella riga del nucleo deviato
+            b = [x for x in self._leggi(self._fbase).values() if x["f"] == f]
             if not b: raise PermissionError(f"la corsa base non ha la chiamata {f}")
-            Pb = np.load(os.path.join(self._blob, b[0]["arg"]["proposte"] + ".npy")); diff = np.flatnonzero((Pb != P).any(1))
+            Pb = np.load(os.path.join(self._blob, b[0]["arg"] + ".npz"))["a"]; diff = np.flatnonzero((Pb != P).any(1))
             if not set(diff) <= {self.devia[0]}: raise PermissionError("deviazione: proposte diverse dalla corsa base fuori dal nucleo deviato")
         self._P.append(P); return P
 
@@ -135,10 +140,9 @@ class Corsa:
         Le spinte γ e δ della cella valgono solo per B6. Nelle deviazioni tronca3 e scambia12 cambia la sola riga del nucleo deviato."""
         v = self.variante; f = "lista"
         if v not in SOLO_LISTA | B6F or (proposte is None) != (v in SOLO_LISTA): raise PermissionError(f"{v}: lista non prevista con questi argomenti")
-        self._una(f)
         if proposte is not None: proposte = self._proposte(f, proposte, 3)
         args = {} if proposte is None else {"proposte": proposte}
-        return self._chiama(f, args, lambda: self._calc_lista(proposte))
+        return self._chiama(f, args, lambda: self._calc_lista(proposte), una=True)
 
     def _calc_lista(self, proposte):
         s = _vero(self.cella, self.r); p = self.ist["par"]; uh = s["uh"]; N, L = uh.shape; ii = np.arange(N)[:, None]
@@ -163,14 +167,14 @@ class Corsa:
         v = self.variante; f = f"risposte{giro}"
         if v not in B6F or giro not in (1, 2): raise PermissionError(f"{v}: risposte non previste")
         if giro == 2 and not any(x[0] == "risposte1" for x in self._fatte): raise PermissionError("prima il giro 1")
-        self._una(f); P = self._proposte(f, proposte, giro); args = {"proposte": P}
+        P = self._proposte(f, proposte, giro); args = {"proposte": P}
         def calc():
             s = _vero(self.cella, self.r); z = s["z"]; N = len(z)
             pr = 1 / (1 + np.exp(-self.ist["par"]["beta"] * (z[np.arange(N)[:, None], P] - np.median(z, 1)[:, None])))
             a = s["u"][giro - 1] < pr
             if self.devia and self.devia[1] == "rifiuta": i = self.devia[0]; a[i] = P[i] == s["lpref"][i]
             return a
-        return self._chiama(f, args, calc)
+        return self._chiama(f, args, calc, una=True)
 
     def veto(self, lotto, entrante):
         """B4: veto di ciascun membro presente nel lotto (array bool nell'ordine di ingresso) sull'ingresso di `entrante`.

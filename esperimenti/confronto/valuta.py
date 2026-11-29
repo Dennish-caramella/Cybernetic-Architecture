@@ -222,7 +222,7 @@ def fase_metriche(cartelle):
     for cella in celle:
         righe, sotto, det = [], [], []  # scritte per cella: la memoria resta piccola sull'intera campagna
         par = ns.istanza(cella, 0)["par"]; rif = f"{par['gen'].split('_')[0]}_base"
-        codici = {v: mm[(cella, v)] for c, v in mm if c == cella}
+        codici = {v: mm[(cella, v)] for c, v in mm if c == cella}; propri = set(codici)
         if cella not in SPINTA:  # riuso dell'esito della cella principale per le varianti assenti (§5.4, "cambia input" = 0) [H-V12]
             codici.update({v: x for (c, v), x in mm.items() if c == rif and v not in codici})
         presenti = np.flatnonzero(np.any([(x[0] != -2).any(1) for x in codici.values()], 0))  # repliche con almeno un esito
@@ -244,7 +244,7 @@ def fase_metriche(cartelle):
                 if kc is not None and r < prop[kc].shape[0] and (prop[kc][r] >= 0).all():
                     if uh is None: uh = autovalutazione(ist)
                     m.update(omega(ist, u, uh, np.where(e < 0, -1, e), t, prop[kc][r].astype(int)))
-                righe.append(dict(cella=cella, variante=var, replica=r, **m))
+                righe.append(dict(cella=cella, variante=var, replica=r, riuso=var not in propri, **m))
                 sotto += [dict(cella=cella, variante=var, replica=r, **s) for s in sottogruppi(ist, rk, np.where(e < 0, -1, e), c)]
                 if cella in PRINCIPALI:
                     k = (cella, var)
@@ -380,6 +380,12 @@ def hk4a(M):
 def fase_decidi(chiave_file):
     chiave = json.load(open(chiave_file)); met = pd.read_csv(os.path.join(OUT(), "metriche.csv.gz"), dtype={"variante": str})
     M = Tabella(met, chiave); spec = specifiche(M); esiti, dett = {}, []
+    conto = pd.read_csv(os.environ.get("CONFRONTO_CONTO", os.path.join(QUI, "..", "preparatore", "conto_esecuzioni.csv")))
+    cv = conto[conto.deviazione.isna()].set_index(["cella", "variante"]).cambia_input
+    mv = met.assign(variante=met.variante.map(lambda v: chiave.get(v, v))).groupby(["cella", "variante"]).riuso.first()
+    esiti["_controllo_riuso"] = dict(  # riuso ammesso solo dove il conto dice "cambia input" = 0 (§5.4); celle del conto senza esito
+        riuso_non_ammesso=[f"{c} {v}" for (c, v), x in mv.items() if x and cv.get((c, v), 1) == 1 and (c, v) in cv.index],
+        mancanti=[f"{c} {v}" for (c, v) in cv.index if (c, v) not in mv.index and c not in SPINTA])
     for h, sp in spec.items():
         try: pH, rr = valuta_ipotesi(sp, M, soglia_alt=True)
         except KeyError as ex: esiti[h] = dict(p=np.nan, nota=f"non calcolabile: {ex}"); continue
