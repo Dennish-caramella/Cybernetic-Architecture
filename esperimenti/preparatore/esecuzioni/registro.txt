@@ -11,3 +11,4 @@ Registro del preparatore (fase 1, 2026-11-29). Solo seme FINTO 12345 e ingressi 
 9. D7: genera() per base (identica byte per byte al file congelato), S5 (ancore = base) e S9_q05 (ancore diverse); 180-184 s e ≈ 1,47 GB ciascuna.
 10. Misura del simulatore per B4 (script in scratchpad/misure, non è B4): 17.656-27.173 chiamate a veto per replica, 0,03-0,04 ms ciascuna con registro, ≈ 1,3 MB di registro.
 11. test_prepara.py: 21 test su 21 passano (tabelle/test_esito.json).
+2026-11-29T19:37:21Z coordinatore: fase 1-bis accettata per la revisione del diff; netto_eq con scala ISEE accettato [H]; spinte nelle popolazioni di reddito sul generatore G2 accettate. D4 rinviata a Dennis.

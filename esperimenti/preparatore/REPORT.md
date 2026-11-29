@@ -71,3 +71,25 @@ Testo completo in `REVISIONE.md` (`revisore-metodologico`; altra istanza dello s
 
 ## 8. Cosa passa alla prova successiva
 Agli agenti dei metodi e al valutatore: `INTERFACCIA.md`, `nuclei_sim.py`, `istanza_esempio/` (veri finti fuori dal repo, rigenerabili con `PREP_VERI=<cartella> python3 -I prepara.py esempio`) e `conto_esecuzioni.csv`. Al coordinatore: i punti bloccanti del §5 e l'ordine dell'esecuzione vera (§7 di `00_preregistrazione.txt`).
+
+## Fase 1-bis — correzioni dopo la revisione (29/11)
+Testo preparato dal preparatore e scritto nel file dal coordinatore. Revisione: "non passa" (D1–D3 gravi). Correzioni e aggiunte del coordinatore registrate in `esecuzioni/01_fase1bis.txt`, prima di ogni istanza vera. Seme finto 12345, ingressi A2 provvisori controllati per hash.
+
+**Correzioni.**
+- **D1.** Con le proposte le parti casuali sono max(0, m − K): $|C_i|$ di B6, B6-placebo e B6-U è uguale a quello di B5 in tutte le celle tranne `G2_m0` (B5 5, B6 10, perché B6 ne ha almeno K + m′) [V, t13].
+- **D2.** Il simulatore è la classe `Corsa`, con un contratto d'uso per variante: deviazioni solo sui nuclei `dev`; veti solo sui membri ammessi; placebo e B6-U controllati; γ e δ presi dalla cella. Registra ogni chiamata quando ha i veri e, senza veri, risponde solo dal registro: la riesecuzione pulita del §5.2 p.6 (a) diventa eseguibile [V, t07–t09, t14–t15].
+- **D3.** Veto a 0,044 ms per chiamata; un passaggio di tipo B4 fa 17.656–27.173 chiamate per replica, circa 1 s [V].
+- **D5.** Controllo per hash di tutti gli ingressi [V, t17]. **D6.** Hash per variante nel manifest [V, t18].
+- **D7.** Popolazioni di scenario rigenerate con `run.py` congelato: la base rifatta così è identica byte per byte; S5 ha le ancore della base; S9_q05 no. Circa 3 min e 1,5 GB ciascuna [V].
+- **D8.** Istanze piccole con q > 1 e riserve occupate [V, t10].
+- **Minori.** M6, M7, M8 corretti; M1, M2, M3 dichiarati come deviazioni nella congiunta.
+
+**Aggiunte del coordinatore.** Celle `ris_senza_C` a R = 500; spinte nelle popolazioni S9 e S10 (solo B6); `netto_eq` nei veri (netto / scala ISEE della Base P [H]; alternativa OCSE modificata); `fuori_milano` nell'istanza; tempi aggiornati. Registro delle chiamate obbligatorio nelle 4 celle principali (circa 5 GB solo per B4 [I]).
+
+**Esito della fase 1-bis.** 21 test su 21 passano. Conto: 90 celle, 28.800 repliche-cella; ore stimate per agente B0 0,1; B1 0,7; B2 41,0; B3 15,4; B4 28,6; B5 1,3; B6 10,4, tutti sotto le 72 h [I]. L'interfaccia (`INTERFACCIA.md`, versione 1-bis) è chiusa: l'API del simulatore è cambiata e B0–B6 devono adattarsi.
+
+**Restano.** A1 (secondo tempo) e A2 accettati (A2 ha già consegnato t̄ e `nuclei_ordine` per S9 e S2: da collegare); D4 da decidere da Dennis; `G3_veri_astratti.csv` da spostare fuori dal repo prima delle istanze vere. Il formato del sigillo è deciso (`.csv.gz`, deviazione del 29/11).
+
+**Non verificato.** Comportamento con il seme vero; S10, S3 e S2 per la strada di `genera()`; tempi del preparatore sull'intera campagna.
+
+**Revisione.** Da fare sul solo diff.
