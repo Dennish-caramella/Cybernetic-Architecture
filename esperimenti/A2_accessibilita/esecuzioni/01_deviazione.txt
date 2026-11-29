@@ -1,0 +1,120 @@
+DEVIAZIONE 01 di A2. Correzioni decise da Dennis il 29/11/2026 (tesi/DECISIONI.md, voce 2026-11-29, punti 6-8), dopo l'esito NON PASSA e la revisione (REVISIONE.md, D1-D5, punti 11-12).
+Scritta il 2026-11-29 intorno alle 09:35Z dall'agente analista-accessibilita, PRIMA di modificare il codice e PRIMA di ogni nuova esecuzione. Dopo l'esecuzione 3 non è stato calcolato nulla.
+VALIDITÀ: vale solo se è committata prima della prima esecuzione corretta (esecuzione 4), pilota compreso. Il commit va a registro.
+CHE COSA HO VISTO: tutti gli esiti delle esecuzioni 1-3 (REPORT, REVISIONE, esito.json). La deviazione quindi NON è cieca rispetto a I1, I2a e A-V1 di quelle esecuzioni. Per questo le regole sotto sono generali: non citano nessun lotto né nessuna destinazione per id, e si applicano a tutti i 433 lotti e a tutte le destinazioni.
+Marche: [V] verificato; [S] fonte secondaria; [I] inferenza; [H] ipotesi o parametro scelto; [L] lacuna.
+
+0. COSA NON CAMBIA
+ - Soglie: I1 ≤ 0,5%; I2a con tolleranza di 1 min; I2b; I3-I6; A-R; A-V1 (riferimento ISTAT, filtri, 5.000 coppie, seme 20261128, ±10 p.p. e stessa classe mediana).
+ - Parametri H1-H8: martedì 2026-11-17; finestra 07:00-09:00; mediana con 10° e 90° percentile; 4,5 km/h; accesso ed egresso ≤ 20 min (H5); 150 min massimo; ritaglio Milano + 5 km; minuti interi di R5.
+ - Fonti e hash del §1 della pre-registrazione; sensibilità S1-S7 e S9 come prima; limite di memoria di R5 a 4G, impostato in testa a run.py come nell'esecuzione 2.
+ - RESPINTE (REVISIONE §5; DECISIONI punto 6), quindi NON si fanno: H5 a 25 min; tolleranza di I2a allargata; H3 = P10; un altro riferimento ISTAT; esclusione dei cinque lotti.
+ - A-V1 si ricalcola e si riporta, ma resta il criterio pre-registrato. DECISIONI punto 7: resta "non passa" anche se il nuovo valore rientrasse nella soglia, perché una deviazione dopo l'esito non può trasformarla in "passa".
+
+1. RETE PEDONALE DI RIFERIMENTO E COMPONENTE PRINCIPALE (base di D2, D5 e del punto d'accesso)
+ Regola [H]:
+ - Dal ritaglio OSM (lo stesso file dell'esecuzione 2) si costruisce un grafo con pyosmium e scipy.
+ - Archi: le vie camminabili, cioè con highway in {footway, pedestrian, path, steps, living_street, residential, service, unclassified, road, track, cycleway, bridleway, corridor, platform, tertiary, tertiary_link, secondary, secondary_link, primary, primary_link}, oppure railway=platform, oppure public_transport=platform.
+ - Si escludono le vie con foot ∈ {no, private} e quelle con access ∈ {no, private} salvo foot ∈ {yes, designated, permissive}.
+ - Nodi: i nodi OSM delle vie. Lunghezze in EPSG:32632.
+ - Componente principale: la componente connessa (grafo non orientato) con più nodi. Non si fa nessuna eccezione per singoli punti.
+ Verifica:
+ - si registrano numero di nodi, archi e componenti e la quota di nodi nella principale;
+ - il controllo di coerenza con R5 è al punto 2.
+
+2. D5. AGGANCIO DI ORIGINI E DESTINAZIONI ALLA COMPONENTE PRINCIPALE
+ Regola:
+ - ogni punto (destinazione, residenza di A-V1, fermata della diagnostica) si aggancia al punto più vicino su un segmento della componente principale (shapely STRtree, distanza euclidea);
+ - quel punto si passa poi a R5 con r5py.snap_to_network (modo WALK, raggio predefinito di R5);
+ - il punto agganciato da R5 è il punto di calcolo, e le matrici si calcolano con snap_to_network=False.
+ Verifica:
+ - (a) residuo d'aggancio di R5 (distanza fra il punto sulla componente principale e il punto agganciato da R5): si registrano i quantili. Atteso [I]: ≥ 99% sotto 5 m. Ogni punto oltre 5 m si elenca, perché indica una differenza tra la mia regola di camminabilità e quella di R5;
+ - (b) numero di destinazioni che nessun lotto raggiunge, né a piedi né con il trasporto pubblico. Atteso [I]: 0, contro 2 nell'esecuzione 2;
+ - (c) test: ogni punto di calcolo sta a ≤ 5 m da un segmento della componente principale, oppure è elencato in (a).
+
+3. PUNTO D'ACCESSO DEL LOTTO (sostituisce H6, decisione di Dennis 6)
+ Regola generale, uguale per tutti i 433 lotti [H]:
+ - P* = il punto del bordo del poligono del lotto più vicino alla componente principale; N* = il punto della componente principale più vicino a P* (shapely nearest_points fra poligono e segmenti).
+ - Se la componente principale tocca il poligono o lo attraversa (distanza 0), N* = il punto della rete dentro il poligono o sul suo bordo più vicino al representative_point() (il vecchio H6). In quel caso P* = N*.
+ - N* passa poi per R5 come al punto 2.
+ - Il codice non contiene id di lotti.
+ Verifica:
+ - test: per ogni lotto, distanza(P*, poligono) ≤ 0,01 m e N* sulla componente principale;
+ - si registrano la distribuzione di |P* N*| e il numero di lotti con distanza 0.
+ Conseguenza dichiarata: l'origine non è più dentro il lotto ma sul suo bordo. Il tragitto interno al lotto non è contato [I]; per i lotti grandi può valere alcuni minuti.
+
+4. D2. TEMPO PORTA A PORTA
+ Regola:
+ - a_o = |P* N*| + residuo R5 dell'origine (per il lotto), oppure |O N| + residuo R5 (per le altre origini). a_d è l'analogo per la destinazione, misurato dal punto originale della destinazione.
+ - Per ogni coppia: T = T_R5 + (a_o + a_d) / v e W = W_R5 + (a_o + a_d) / v, con v = 4,5 km/h (S4: 3,6 km/h).
+ - Poi, come prima, tempo consegnato = min(T, W) e non raggiungibile = NaN.
+ - L'aggiunta vale per tutte le matrici: T1, servizi del criterio 3, stazioni, A-V1 e diagnostica.
+ - I tempi diventano non interi: R5 è in minuti interi, l'aggancio in minuti decimali.
+ Verifica:
+ - test: T − T_R5 = (a_o + a_d)/v su tutte le coppie (tolleranza 1e-4 min);
+ - I2a si ricalcola con la soglia pre-registrata, con la distanza in linea d'aria tra P* (origine del lotto) e il punto originale della destinazione.
+ Nota: il limite H5 di R5 (20 min) si applica al tratto sulla rete, come prima. L'aggancio aggiunto non entra in quel limite: non lo allargo né lo restringo.
+
+5. D1. DIAGNOSTICA DELL'ACCESSO AL TRASPORTO, IN SECONDI
+ Regola:
+ - Fermate servite: le fermate (ATM e Trenord) con almeno una partenza tra le 07:00:00 e le 09:00:00 di martedì 17/11/2026, secondo calendar_dates e stop_times.
+ - Per ogni lotto: secondi a piedi = (distanza minima sul grafo del punto 1 da N* alla fermata servita più vicina + a_o + aggancio della fermata) / v. Dijkstra con più sorgenti, scipy.
+ - Diagnostica: lotti con accesso > 1.200 s (H5). Si elencano tutti (433, con flag in_bacino) in tabelle/accesso_fermate.csv.
+ Verifica:
+ - coerenza con R5: per i lotti sopra 1.200 s, la quota di destinazioni in cui T_R5 è NaN o ≥ W deve essere alta. Si riporta la tabella di confronto.
+ - È una diagnostica, non un criterio. Usa il mio grafo, non quello di R5, quindi può differire di qualche secondo [I].
+
+6. REGOLA DELLA CURA (DECISIONI punto 8)
+ Regola:
+ - Criterio 0 (base): ogni ancora di cura vale min sui MMG attivi del tempo T dal lotto, cioè il medico più vicino al lotto in tempo.
+ - Vale anche per le 13 ancore di cura che nella Base P stavano appena fuori Milano: con la regola (b) il medico è quello vicino al lotto, dentro Milano, e non si applica la regola della stazione. Si dichiara il numero.
+ - Variante OBBLIGATORIA "S8_mmg_residenza" = la regola (a), cioè il MMG della Base P vicino alla residenza attuale, con le 13 ancore fuori Milano trattate come prima. È la vecchia base: si consegna come tbar_S8_residenza.npy, stesso formato.
+ - Sovrapposizione dichiarata: con (b) l'ancora di cura e t_mmg del criterio 3 misurano lo stesso servizio (il MMG più vicino al lotto), uno multimodale e uno a piedi. Per 74.324 nuclei solo-cura (REVISIONE §6) il criterio 0 diventa un attributo del lotto, quasi identico a t_mmg per le distanze brevi [I]. A1 lo deve dichiarare.
+ Verifica:
+ - test: per tutti i nuclei con la sola ancora di cura, t̄ = min_MMG T(ℓ) su ogni lotto;
+ - si riporta la correlazione per lotto tra quel valore e t_mmg.
+
+7. M1-M4 DELLA REVISIONE
+ - M1: in esito.json e a registro gli SHA-256 del ritaglio OSM, dei byte di ogni file interno del GTFS ATM ricostruito (hash di contenuto, sui nomi ordinati), del grafo e della tabella degli agganci.
+ - M2: tabelle/I1_coppie_non_raggiungibili.csv (lotto, destinazione, tipo, coordinate), cioè la lista "tutte elencate" di I1.
+   test_a2.py ricalcola I1 e I2a dalle matrici, non da esito.json. I3 si controlla su tutti i nuclei con tutte le ancore fuori Milano. I4 e il ricalcolo completo di t̄ si controllano su 2.000 nuclei estratti con il seme 20261128, confrontati con tbar_base.
+ - M3: sensibilità del valore assegnato ai non raggiungibili: 120 e 180 min al posto di 150 (S10_na120, S10_na180), più "NaN escluso dalla media" (S10_na_escluso). Stessa misura delle altre sensibilità.
+ - M4: per S8_mmg_residenza, oltre alle mediane di categoria, lo Spearman per nucleo sui 345 lotti. Lo si calcola su 1.000 nuclei per categoria (seme 20261128) e sul gruppo dei nuclei solo-cura, riportando mediana, 10° e 90° percentile.
+
+8. A-V2. VALIDAZIONE UMANA CIECA (la fa Dennis; soglia fissata ora)
+ Procedura:
+ - Dennis stima a mano, con un'app di percorsi a sua scelta, il tempo porta a porta di ciascuna delle 30 coppie, dichiarando l'app usata.
+ - Modi: trasporto pubblico più cammino, oppure solo cammino se l'app lo propone come più rapido. Niente bici, sharing, taxi o auto.
+ - Partenza: martedì feriale non festivo alle 08:00. Il 17/11/2026 è passato, quindi si usa il primo martedì disponibile nell'app [H]. Si prende la durata totale della soluzione più rapida con partenza alle 08:00.
+ - Origine e destinazione sono le coordinate del file.
+ - Non deve vedere i tempi del modello. Io non li guardo e non li riporto: run.py li scrive solo in _cache/A2_accessibilita/out/AV2_tempi_modello.csv, e nessun log li stampa.
+ Problema di cecità e correzione proposta:
+ - Il file attuale AV2_campione_senza_tempi.csv elenca le coppie in ordine di strato: 1-10 brevi (< 20 min nel modello dell'esecuzione 2), 11-20 medie, 21-30 lunghe. Questo dà a chi stima un'informazione sul modello.
+ - Propongo un nuovo file, tabelle/AV2_campione_cieco.csv: stesse 30 coppie e stesse coordinate, in ordine permutato con il seme 20261128 e con id nuovi 1-30. La corrispondenza va solo in cache. Dennis usa quel file.
+ Valore del modello da confrontare:
+ - il tempo consegnato dall'esecuzione 4 per la stessa coppia lotto → destinazione (mediana 07:00-09:00, porta a porta dal punto d'accesso P*);
+ - le coordinate del file sono il vecchio representative_point. La differenza fra i due punti è un errore dichiarato a sfavore del modello [I].
+ SOGLIA [H], fissata ora:
+ - errore assoluto mediano |modello − Dennis| ≤ 5 min,
+ - E |Δ| ≤ 10 min in almeno 24 coppie su 30.
+ Motivazione:
+ - 5 min è circa mezza frequenza di una linea di superficie, e la stima umana è a partenza unica mentre il modello dà la mediana della finestra [I];
+ - 10 min riprende la tolleranza della pre-registrazione (A-V2 informativo), che chiedeva ±10 min in almeno 24 coppie su 30;
+ - il criterio relativo del 20% cade perché sui tragitti brevi è troppo severo.
+ Si riporta anche la differenza con segno mediana, cioè se il modello è sistematicamente più lento.
+ Esito: "passa" / "non passa". Non cambia A-V1. Serve a Dennis per decidere se usare A2 con il limite dichiarato.
+
+9. PREVISIONE DICHIARATA PRIMA DI ESEGUIRE [I]
+ - I1: mi aspetto che resti sopra 0,5% (NON PASSA), con un valore tra 0,5% e 0,85%.
+   · D5 toglie le 2 destinazioni isolate: −0,06 p.p. circa.
+   · I lotti vicino a Santa Giulia restano senza servizio il 17/11: la causa è il calendario, non la rete.
+   · I tre lotti a ovest restano oltre 1.200 s di cammino sulla rete. Il nuovo punto d'accesso li sposta di poco e H5 non cambia; se uno scende sotto 1.200 s, I1 cala di circa 0,2 p.p. per lotto.
+   Non so prevedere l'effetto del punto d'accesso sugli altri lotti.
+ - I2a: mi aspetto 0 violazioni, al massimo qualche decina. Con l'aggancio aggiunto il tempo a piedi è ≥ linea d'aria / v meno il troncamento al minuto di R5 (< 1 min, dentro la tolleranza). Eventuali residui verrebbero dalle differenze tra la mia rete e quella di R5 (punto 2a).
+ - A-V1: mi aspetto che resti fuori soglia e peggiori di 0-3 p.p. nella classe 31-60, perché l'aggancio aggiunge tempo a ogni coppia (REVISIONE §5).
+ - S8_mmg_residenza: fragile per gli anziani soli e per i nuclei solo-cura (Spearman molto sotto 0,90), come S8 nell'esecuzione 2 ma in senso inverso.
+ - S10 (120/180/escluso): robusta sulle mediane di categoria, salvo i lotti di I1.
+
+10. ESECUZIONE E REGISTRO
+ Esecuzione 4: run.py corretto, da zero sulla cache esistente (ritaglio e GTFS ricostruito con hash verificati). Poi l'esecuzione 5 per I6.
+ Ogni incidente va a registro con l'ora. La regola di arresto resta quella della pre-registrazione §8.
