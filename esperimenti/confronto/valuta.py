@@ -225,6 +225,8 @@ def fase_metriche(cartelle):
     if "PREP_SEME" in os.environ: assert sha(os.environ["PREP_SEME"].encode()) == SHA_S, "hash di S diverso dal §5.5 (arresto, §8 p.7)"
     lavoro = os.environ["CONFRONTO_LAVORO"]; os.makedirs(lavoro, exist_ok=True); os.makedirs(OUT(), exist_ok=True)
     mm, prop, dev, b4, rep = leggi_sigilli(cartelle, lavoro)
+    man = json.load(open(os.path.join(os.environ["PREP_VERI"], "MANIFEST.json")))
+    json.dump(dict(seme_vero=man.get("seme_vero"), manifest_sha=sha(json.dumps(man, sort_keys=True).encode())), open(os.path.join(OUT(), "veri.json"), "w"))  # veri finti? (MANIFEST)
     celle = sorted({c for c, _ in mm}); rk_main = {}; tab = os.path.join(lavoro, "tabelle"); os.makedirs(tab, exist_ok=True)
     for cella in celle:
         righe, sotto, det = [], [], []  # scritte per cella: la memoria resta piccola sull'intera campagna
@@ -483,6 +485,48 @@ def descrittive(met, chiave, M):
         g.groupby("variante").G.agg(["mean", "std", "count"]).to_csv(os.path.join(OUT(), "guadagni_medi.csv"))
 
 
+# ---------------------------------------------------------------- controlli del §5.2 p.6 (a) e (b)
+
+def repliche_pulite(S):
+    """(a) 20 repliche per cella principale, scelte dopo la rivelazione di S: default_rng(SeedSequence(S)).choice(500, 20) per cella,
+    nell'ordine di PRINCIPALI [H-V22]. Controlla prima l'hash di S (§5.5)."""
+    assert sha(str(S).encode()) == SHA_S, "hash di S diverso dal §5.5 (arresto, §8 p.7)"
+    g = np.random.default_rng(np.random.SeedSequence(int(S)))
+    return {c: sorted(int(x) for x in g.choice(500, 20, replace=False)) for c in PRINCIPALI}
+
+
+def confronta_hash(sigillo_txt, esito_pulito):
+    """(a) SHA-256 per replica dell'esito rieseguito in cartella pulita (simulatore in rigioco, senza PREP_VERI) contro SIGILLO.txt.
+    Ritorna le righe (cella, variante, r) diverse o assenti dal sigillo; vuoto = riesecuzione riprodotta."""
+    rep = {tuple(x[1:4]): x[4] for x in map(str.split, open(sigillo_txt)) if len(x) == 5 and x[0] == "replica"}
+    d = pd.read_csv(esito_pulito, dtype={"cella": str, "variante": str}); out = []
+    for (c, v, r), g in d.groupby(["cella", "variante", "replica"]):
+        g = g.sort_values("nucleo")
+        if rep.get((c, v, str(r))) != sha_replica(g.lotto.values, g.tipo_posto.values): out.append(f"{c} {v} {r}")
+    return out
+
+
+VIETATI = [r"\bimport\s+veri\b", r"\bfrom\s+veri\b", r"\b(import|from)\s+prepara\b", r"P_popolazione_v4", r"\brun\.py\b", r"PREP_VERI", r"PREP_SEME",
+           r"prereg_pilota", r"G3_veri_astratti", r"nuclei_sim\s*\.\s*_", r"\bns\s*\.\s*_", r"__closure__", r"__globals__", r"\bimport\s+(gc|inspect)\b",
+           r"\bfrom\s+nuclei_sim\s+import\s+_", r"esperimenti/B\d"]
+DA_GUARDARE = [r"_cache", r"\bopen\(", r"np\.load\(", r"pd\.read_", r"os\.environ", r"glob", r"getattr\(", r"importlib", r"subprocess"]
+
+
+def controllo_codice(cartella):
+    """(b) Scansione del codice di un metodo: righe con nomi vietati (veri, prepara, run.py della Base P, PREP_VERI, pilota, nomi privati del
+    simulatore, introspezione) e righe da guardare a mano (letture di file, ambiente, import dinamici). Non è una prova: va letta [I]."""
+    import re
+    out = {"vietati": [], "da_guardare": []}
+    for f in sorted(glob.glob(os.path.join(cartella, "**", "*.py"), recursive=True)):
+        for n, riga in enumerate(open(f, encoding="utf-8", errors="replace"), 1):
+            for k, pats in (("vietati", VIETATI), ("da_guardare", DA_GUARDARE)):
+                if any(re.search(p, riga) for p in pats): out[k].append(f"{os.path.relpath(f, cartella)}:{n}: {riga.strip()[:160]}")
+    return out
+
+
 if __name__ == "__main__":
     if sys.argv[1] == "metriche": fase_metriche(sys.argv[2:])
     elif sys.argv[1] == "decidi": print(json.dumps(fase_decidi(sys.argv[2]), indent=1, default=float, ensure_ascii=False))
+    elif sys.argv[1] == "repliche": print(json.dumps(repliche_pulite(sys.argv[2])))
+    elif sys.argv[1] == "hash": d = confronta_hash(sys.argv[2], sys.argv[3]); print("riprodotta" if not d else "DIVERSE: " + "; ".join(d)); sys.exit(bool(d))
+    elif sys.argv[1] == "codice": print(json.dumps(controllo_codice(sys.argv[2]), indent=1, ensure_ascii=False))

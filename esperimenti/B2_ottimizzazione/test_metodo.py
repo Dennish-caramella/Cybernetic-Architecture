@@ -1,5 +1,5 @@
 """Test di B2 (congiunta §4.5 p.2, p.3, p.5; ottimalità con controllo indipendente). python3 -I test_metodo.py
-Servono PREP_ISTANZE (istanza_esempio) e PREP_VERI (veri finti) solo per il test di determinismo dello script con le deviazioni."""
+Serve PREP_ISTANZE (istanza_esempio). Non serve PREP_VERI: lo script gira senza veri (nessuna deviazione sulle istanze usate qui)."""
 import itertools, os, subprocess, sys, tempfile, unittest
 import numpy as np
 from scipy.optimize import linear_sum_assignment
@@ -151,12 +151,11 @@ class TestGrande(unittest.TestCase):
 
 class TestDeterminismo(unittest.TestCase):  # §4.5 p.3: due processi, stessi hash per replica
     def test_script(self):
-        if not os.environ.get("PREP_VERI"): self.skipTest("PREP_VERI non impostata")
         base = tempfile.mkdtemp(); righe = []
         for k in (1, 2):
             out = os.path.join(base, f"b2_det{k}")
             subprocess.run([sys.executable, "-I", os.path.join(QUI, "metodo.py"), "PROVVISORIO_piccole_q", "0", "20", out], check=True,
-                           env=os.environ, capture_output=True)
+                           env={k: v for k, v in os.environ.items() if k != "PREP_VERI"}, capture_output=True)
             righe.append([x for x in open(os.path.join(out, "SIGILLO.txt")) if not x.rstrip().endswith(("tempi.csv", "b2_registro.csv"))])
         self.assertEqual(righe[0], righe[1])
 
