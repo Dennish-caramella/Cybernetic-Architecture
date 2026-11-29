@@ -103,6 +103,22 @@ def t_deviazioni():
     controlla(M.esegui(G2, 0, "B6", (i, "raddoppia")), False)
 
 
+def t_uscita():  # proposte solo nelle 4 celle principali, risposta intera (1/0, −1 al giro 3); deviazioni escluse per brevità
+    import tempfile, pandas as pd
+    leggi = pd.read_csv; M.pd.read_csv = lambda f, **k: (lambda c: c[c.deviazione.isna()])(leggi(f, **k))
+    try:
+        for princ in (M.PRINCIPALI, ()):
+            M.PRINCIPALI = princ; d = tempfile.mkdtemp(); M.main(G2, 0, 1, d)
+            assert os.path.exists(os.path.join(d, "esito_sigillato.csv.gz"))
+            assert os.path.exists(os.path.join(d, "proposte.csv.gz")) == bool(princ)
+        M.PRINCIPALI = ("G1_base", "G2_base", "G1_S5_conviventi", "G2_S5_conviventi")
+        d = tempfile.mkdtemp(); M.main(G2, 0, 1, d); p = leggi(os.path.join(d, "proposte.csv.gz"))
+        assert p.risposta.dtype.kind == "i" and set(p.risposta[p.giro < 3]) <= {0, 1} and (p.risposta[p.giro == 3] == -1).all()
+        assert len(p) == 3 * 3 * 8000 * 5
+    finally:
+        M.pd.read_csv = leggi
+
+
 if __name__ == "__main__":
     for n, f in list(globals().items()):
         if n.startswith("t_"): f(); print("ok", n)
