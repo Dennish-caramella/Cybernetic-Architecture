@@ -80,13 +80,18 @@ def celle():
     for v in (1.0, 20.0): c(f"G2_beta{v}", beta=v, **s)
     for v in (0.02, 0.5): c(f"G2_passo{v}", passo=v, **s)
     for v in (90, 95): c(f"G2_veto{v}", veto=v, **s)
-    for v in ("votate", "fisse10", "senza_C"): c(f"G2_ris_{v}", riserve=v, **s)
+    for v in ("votate", "fisse10"): c(f"G2_ris_{v}", riserve=v, **s)
+    for g, pp_ in (("G1", "base"), ("G2", "base"), ("G1", "S5_conviventi"), ("G2", "S5_conviventi")):  # H-D cond. 4, R = 500 (coordinatore 29/11)
+        c(f"{g}_ris_senza_C" if pp_ == "base" else f"{g}_S5_ris_senza_C", gen=g, pop=pp_, riserve="senza_C")
     c("G2_ris_aperti_prima", ordine="aperti_prima", **s)
     for v in ("media", "mediana"): c(f"G2_pesi_{v}", pesi=v, **s)
     for v in ("F3_senza_AdP", "F4_senza_riuso", "F5_con_GFU"): c(f"G2_lotti_{v}", pool=v, **s)
     for g in ("G3_S01", "G3_S03"): c(g, gen=g, **s)
     for v in (0.1, 0.3): c(f"G2_spintaA{v}", gamma=v)  # H-K4a, R = 500, solo B6
     for v in (0.5, 1.0): c(f"G2_spintaB{v}", delta=v)
+    for p in ("S9_q05", "S9_q09", "S10_s0", "S10_s1"):  # spinte anche nelle popolazioni di reddito, solo B6, R = 500 (coordinatore 29/11)
+        for v in (0.1, 0.3): c(f"G2_{p}_spintaA{v}", pop=p, gamma=v)
+        for v in (0.5, 1.0): c(f"G2_{p}_spintaB{v}", pop=p, delta=v)
     return C
 
 # ------------------------------------------------------------------ utilità minime
@@ -170,6 +175,12 @@ def tbar_file(pop, cura, n_righe):
     T = np.load(ingresso(rel), mmap_mode="r"); assert T.shape == (n_righe, 433), (rel, T.shape)
     return T
 
+def fuori_milano(pop, t):  # tutte le ancore fuori Milano (A2), nell'ordine dei richiedenti della popolazione
+    rel = "_cache/A2_accessibilita/out/" + ("nuclei_ordine.csv.gz" if pop in TBAR_BASE else f"nuclei_ordine_{pop}.csv.gz")
+    if not os.path.exists(os.path.join(ESP, rel)): sys.exit(f"[L] manca {rel} (A2 non lo consegna): arresto")
+    o = pd.read_csv(ingresso(rel)); assert (o.id.values == t.id.values).all(), rel
+    return o.tutte_fuori_milano.astype(str).eq("True").values
+
 def in_tstar(t, regola):  # §2.2, DD-1
     st = (t.origine == "studente").values; res = (t.canone_mese > t.budget).values
     stu = {"a": np.ones(len(t), bool), "b": (t.idoneo_dsu.astype(str) == "True").values, "c": np.zeros(len(t), bool)}[regola]
@@ -241,12 +252,13 @@ def scrivi_veri(cel, S, dove, vero):
     for pop in sorted({c["pop"] for c in cel.values()}):
         t = popolazione(pop); G = run.generatori(t, seme=S); k = g2_ricostruita(t, S)
         assert np.array_equal(k["W2"], G["W2"]) and np.array_equal(k["dich2"], G["dich2"]) and np.array_equal(k["tipo"], G["tipo2"])
+        sc = np.array([run.SCALA_ISEE[min(int(d), 5)] for d in t.dim]); neq = np.where(t.origine == "studente", np.nan, t.netto / sc)  # [H] scala ISEE
         par = {"G1": dict(W=G["W1"], A=G["A1"], Lam=G["L1"], segnale=G["W1"]),
                "G2": dict(W=G["W2"], tipo=G["tipo2"], kd=k["kd"], xs=k["xs"], thr=k["thr"], segnale=G["dich2"]),
                "G3_S01": dict(W=G["W3"], A=G["A3"], Lam=G["L3"], segnale=G["S01"]),
                "G3_S03": dict(W=G["W3"], A=G["A3"], Lam=G["L3"], segnale=G["S03"])}
         for g in sorted({c["gen"] for c in cel.values() if c["pop"] == pop}):
-            f = f"param_{pop}_{g}.npz"; np.savez(os.path.join(dove, f), id=t.id.values, **par[g]); man[f] = sha_file(os.path.join(dove, f))
+            f = f"param_{pop}_{g}.npz"; np.savez(os.path.join(dove, f), id=t.id.values, netto_eq=neq, **par[g]); man[f] = sha_file(os.path.join(dove, f))
     st = {str(r): [np.random.default_rng(x).bit_generator.state for x in np.random.SeedSequence([S, r]).spawn(3)] for r in range(R_MAX)}
     json.dump(st, open(os.path.join(dove, "stati.json"), "w"), default=str); man["stati.json"] = sha_file(os.path.join(dove, "stati.json"))
     man["seme_vero"] = bool(vero)  # M8: un booleano, mai S
@@ -259,7 +271,7 @@ def sha_file(f): return hashlib.sha256(open(f, "rb").read()).hexdigest()
 class Basi:  # ingressi caricati una volta per popolazione
     def __init__(s): s.lotti = lotti_tutti(); s.pop = {}; s.pct = {}; s.par = {}
     def P(s, pop):
-        if pop not in s.pop: s.pop = {pop: popolazione(pop)}  # una popolazione per volta (memoria)
+        if pop not in s.pop: t = popolazione(pop); t["fuori_milano"] = fuori_milano(pop, t); s.pop = {pop: t}  # una popolazione per volta
         return s.pop[pop]
     def X(s, pool):
         if pool not in s.pct: s.pct[pool] = percentili(pool)
@@ -304,7 +316,7 @@ def costruisci(c, r, B, veri):
                     isee=n.isee.values.astype(float), budget=n.budget.values.astype(float), mq=(n.mq.values * c["sup"]).astype(float),
                     dsu=n.idoneo_dsu.astype(str).map({"True": 1, "False": 0}).fillna(-1).values.astype(np.int8),
                     in_T=T, banda=bnd.astype(np.int8), fg_omi=(n.fascia_grigia_omi.astype(str) == "True").values,
-                    fg_annunci=(n.fascia_grigia_annunci.astype(str) == "True").values),
+                    fg_annunci=(n.fascia_grigia_annunci.astype(str) == "True").values, fuori_milano=n.fuori_milano.values),
         segnali=dict(w=np.asarray(V["segnale"][ni], float)),
         tbar=dict(tbar=tb),
         casuali=dict(lotteria=lot, perm4=perm4, placebo=plac, spareggio=spar, dev=dev.astype(np.int32)))
@@ -337,8 +349,9 @@ def scrivi_istanza(nome, c, r, B, veri, dove):
 
 # ------------------------------------------------------------------ conto delle esecuzioni (§5.4, stima)
 AGENTE = {"B0": "B0", "B1": "B1", "B2": "B2", "B3-R": "B3", "B3-0": "B3", "B4-R": "B4", "B4-0": "B4", "B5": "B5", "B6": "B6", "B6-placebo": "B6", "B6-U": "B6"}
-T_REP = {"B0": .01, "B1": .01, "B2": 2.7, "B3-R": .13, "B3-0": .12, "B4-R": 1.31, "B4-0": 1.15, "B5": .06, "B6": .10, "B6-placebo": .12, "B6-U": .10}  # §9.1 [V]; B6-U = B6 [I]
-T_SIM = {"stato": 0.25, "lista": 0.03, "veto": None, "veti_B4": None}  # simulatore, secondi [V, misure 1-bis]; veto: vedi registro
+# secondi per esecuzione, simulatore compreso: misure degli agenti dei metodi comunicate dal coordinatore il 29/11 (B3 per variante, B6 per corsa) [S];
+# B4: pilota §9.1 più il simulatore misurato in 1-bis (stato e lista ≈ 0,25 s; ≈ 23.000 chiamate a veto × 0,04 ms ≈ 1 s per replica) [I]
+T_REP = {"B0": .04, "B1": .15, "B2": 9.0, "B3-R": 1.86, "B3-0": 1.86, "B4-R": 1.31 + 1.25, "B4-0": 1.15 + 1.25, "B5": .24, "B6": .64, "B6-placebo": .64, "B6-U": .64}
 # Hash d'ingresso per variante (D6): componenti usati + campi di par usati (comprese le risposte del simulatore, via gen, σ, m', m, K, β, γ, δ)
 LISTE_C, LISTE_P = ["lotti_x", "nuclei", "tbar", "casuali"], ["pop", "gen", "sigma", "m1", "m", "kmax"]
 TUTTI = ["lotti_cap", "lotti_ris", "lotti_x", "nuclei", "segnali", "tbar", "casuali"]
@@ -383,12 +396,7 @@ def conto():
     s = d.groupby("agente")[["esecuzioni", "ore_stimate"]].sum(); s.to_csv(os.path.join(QUI, "conto_per_agente.csv")); print(s.to_string())
     return d
 
-def t_esec(v):  # secondi per esecuzione: metodo (§9.1) + simulatore (stato, lista, veti di B4) [I]
-    t = T_REP[v]
-    if v in ("B1", "B4-R", "B4-0", "B5", "B6", "B6-placebo", "B6-U"): t += T_SIM["stato"] + T_SIM["lista"]
-    if v in ("B6", "B6-placebo", "B6-U"): t += 2 * T_SIM["lista"]  # due giri di risposte
-    if v in ("B4-R", "B4-0") and T_SIM["veti_B4"]: t += T_SIM["veti_B4"]
-    return t
+def t_esec(v): return T_REP[v]
 
 # ------------------------------------------------------------------ main
 def main(a):

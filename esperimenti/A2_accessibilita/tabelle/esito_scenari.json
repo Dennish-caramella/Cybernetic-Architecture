@@ -1,0 +1,66 @@
+{
+ "controllo_base": {
+  "n_richiedenti": 343108,
+  "stessi_id": true,
+  "ancore_uguali": true,
+  "n_ancore": 449956
+ },
+ "controllo_S5_conviventi": {
+  "n_richiedenti": 343108,
+  "stessi_id": true,
+  "ancore_uguali": true,
+  "n_ancore": 449956
+ },
+ "controllo_S10_s0": {
+  "n_richiedenti": 343108,
+  "stessi_id": true,
+  "ancore_uguali": true,
+  "n_ancore": 449956
+ },
+ "controllo_S10_s1": {
+  "n_richiedenti": 343108,
+  "stessi_id": true,
+  "ancore_uguali": true,
+  "n_ancore": 449956
+ },
+ "controllo_S3_annunci": {
+  "n_richiedenti": 343108,
+  "stessi_id": true,
+  "ancore_uguali": true,
+  "n_ancore": 449956
+ },
+ "punti_nuovi": 163,
+ "punti_nuovi_non_raggiungibili_quota": 0.00944251800480128,
+ "S9_q05": {
+  "n_richiedenti": 343108,
+  "n_ancore": 442101,
+  "tbar_finito": true,
+  "sha_tbar": "26a82b6cfd94f82aa2d48f0607b818350bc2fffb3060ead0ce34330437b745ad",
+  "nuclei_tutte_fuori": 30657,
+  "sha_nuclei_ordine": "07b23f65c9b502cd072d97f23ed18decbcc58193a0cfa184a38e1928d89a0f9a"
+ },
+ "S9_q09": {
+  "n_richiedenti": 343108,
+  "n_ancore": 457830,
+  "tbar_finito": true,
+  "sha_tbar": "9546bbd6b68b5b3f7dbda6693c0d9212ab542d93da06010f9d63c3cf1fce6416",
+  "nuclei_tutte_fuori": 29824,
+  "sha_nuclei_ordine": "72c6b03be23828a6bd78eb2e30a57df4f1d7a6e548ef01391bd1930fbf0da4d0"
+ },
+ "S2_stud50k": {
+  "n_richiedenti": 323108,
+  "n_ancore": 429956,
+  "tbar_finito": true,
+  "sha_tbar": "cb7aee91fdf771422fb56e0bde32b7ddf7cb4509f8fed9b8ec00865e7dc14ce0",
+  "nuclei_tutte_fuori": 30067,
+  "sha_nuclei_ordine": "5c3bbb7cd2348b76323024297e0cef617843439b46f6d91a7febf4abe8bace24"
+ },
+ "S2_stud90k": {
+  "n_richiedenti": 363108,
+  "n_ancore": 469956,
+  "tbar_finito": true,
+  "sha_tbar": "1e7c8d9de723730fc844e531987d152393c305402f62eee6219ac304829cd896",
+  "nuclei_tutte_fuori": 30067,
+  "sha_nuclei_ordine": "56aa76922470ae5beead1c38fb3d8d4e6b61a4015f419bc06450627eb3478516"
+ }
+}
