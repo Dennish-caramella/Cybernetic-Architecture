@@ -1,8 +1,8 @@
-"""A2 accessibilità (ticket #22). Pre-registrazione: esecuzioni/00_preregistrazione.txt (commit 12d848f).
+"""A2 accessibilità (ticket #22). Pre-registrazione: esecuzioni/00_preregistrazione.txt (12d848f); deviazione 01: esecuzioni/01_deviazione.txt (ddba084).
 Uso: python run.py  (rifà tutto dalla cache; verifica gli SHA-256; scrive tabelle/ e _cache/A2_accessibilita/out/).
 """
 import os, sys, json, hashlib, zipfile, datetime as dt
-import numpy as np, pandas as pd, geopandas as gpd
+import numpy as np, pandas as pd, geopandas as gpd, shapely
 from scipy.stats import rankdata, spearmanr
 
 if not any(x.startswith("--max-memory") for x in sys.argv): sys.argv += ["--max-memory", "4G"]  # prima di importare r5py (registro)
@@ -47,6 +47,8 @@ def log(*x): print(dt.datetime.now(dt.UTC).strftime("%H:%M:%SZ"), *x, flush=True
 def sha_arr(a): return hashlib.sha256(np.ascontiguousarray(a).tobytes()).hexdigest()
 
 
+
+
 # ------------------------------------------------------------------ dati
 def dati():
     for p, h in HASH.items():
@@ -56,10 +58,7 @@ def dati():
     l = gpd.read_file(os.path.join(ESP, "L_lotti_v7", "lotti_v7.gpkg"), layer="lotti")
     l = l[l.classe.isin(["lotto edificabile", "lotto da riusare", "edificabile per destinazione, non verificato"])].copy()
     l["in_bacino"] = ((l.classe == "lotto edificabile") & (l.id != "E00170")) | ((l.classe == "lotto da riusare") & (l.cap_recupero > 0))
-    l = l.sort_values(["in_bacino", "id"], ascending=[False, True]).reset_index(drop=True)
-    p = l.geometry.representative_point(); l["x"], l["y"] = p.x.round(1), p.y.round(1)  # H6
-    lotti = l[["id", "classe", "in_bacino", "x", "y"]]
-    # destinazioni: servizi (stessi filtri della Base P), stazioni Trenord nel confine, punti ancora dentro Milano
+    lotti = l.sort_values(["in_bacino", "id"], ascending=[False, True]).reset_index(drop=True)[["id", "classe", "in_bacino", "geometry"]]
     def pts(n, f=None):
         g = r(n); g = g[f(g)] if f is not None else g; g = g[~g.geometry.is_empty & g.geometry.notna()]
         return pd.DataFrame(dict(x=g.geometry.x.round(1), y=g.geometry.y.round(1)))
@@ -114,14 +113,127 @@ def rete():
     return _NET[0]
 
 
+
+# ------------------------------------------------------------------ deviazione 01: rete pedonale, aggancio, accesso (§1-§5)
+HW = {"footway", "pedestrian", "path", "steps", "living_street", "residential", "service", "unclassified", "road", "track", "cycleway",
+      "bridleway", "corridor", "platform", "tertiary", "tertiary_link", "secondary", "secondary_link", "primary", "primary_link"}
+
+
+def grafo():
+    """§1: grafo pedonale dal ritaglio OSM; componente connessa principale."""
+    import osmium
+    from pyproj import Transformer
+    from scipy.sparse import csr_matrix
+    from scipy.sparse.csgraph import connected_components
+    ids, lon, lat, e = {}, [], [], []
+    for w in osmium.FileProcessor(osm(), osmium.osm.NODE | osmium.osm.WAY).with_locations():
+        if not w.is_way(): continue
+        t = w.tags
+        if not (t.get("highway") in HW or t.get("railway") == "platform" or t.get("public_transport") == "platform"): continue
+        if t.get("foot") in ("no", "private"): continue
+        if t.get("access") in ("no", "private") and t.get("foot") not in ("yes", "designated", "permissive"): continue
+        prev = None
+        for n in w.nodes:
+            if not n.location.valid(): prev = None; continue
+            j = ids.get(n.ref)
+            if j is None: j = ids[n.ref] = len(lon); lon.append(n.location.lon); lat.append(n.location.lat)
+            if prev is not None and prev != j: e.append((prev, j))
+            prev = j
+    x, y = Transformer.from_crs(4326, CRS, always_xy=True).transform(np.array(lon), np.array(lat))
+    e = np.unique(np.sort(np.array(e), 1), axis=0); w = np.hypot(x[e[:, 0]] - x[e[:, 1]], y[e[:, 0]] - y[e[:, 1]])
+    G = csr_matrix((w, (e[:, 0], e[:, 1])), shape=(len(x), len(x)))
+    nc, lab = connected_components(G, directed=False); main = lab == np.bincount(lab).argmax()
+    em = e[main[e[:, 0]]]
+    seg = shapely.linestrings(np.stack([np.c_[x[em[:, 0]], y[em[:, 0]]], np.c_[x[em[:, 1]], y[em[:, 1]]]], 1))
+    return dict(x=x, y=y, e=e, w=w, G=G, em=em, seg=seg, tree=shapely.STRtree(seg), n_comp=int(nc), quota_main=float(main.mean()),
+                sha=hashlib.sha256(np.ascontiguousarray(e).tobytes() + np.ascontiguousarray(np.r_[x, y]).tobytes()).hexdigest())
+
+
+def _vicino(g, geoms):
+    i, d = g["tree"].query_nearest(geoms, return_distance=True, all_matches=False)
+    o = np.argsort(i[0]); assert (i[0][o] == np.arange(len(geoms))).all()
+    return i[1][o], d[o]
+
+
+def aggancia_punti(g, x, y):
+    """§2: punto più vicino sulla componente principale. Restituisce nx, ny, distanza (m), indice del segmento."""
+    P = shapely.points(x, y); s, d = _vicino(g, P)
+    N = shapely.get_point(shapely.shortest_line(P, g["seg"][s]), 1)
+    return shapely.get_x(N), shapely.get_y(N), d, s
+
+
+def accesso_lotti(g, poly):
+    """§3: P* sul bordo del lotto più vicino alla componente principale; N* sulla rete. Se la rete tocca il lotto: punto di rete nel lotto più vicino al representative_point."""
+    poly = np.asarray(poly); s, d = _vicino(g, poly); L = shapely.shortest_line(poly, g["seg"][s])
+    P, N = shapely.get_point(L, 0), shapely.get_point(L, 1)
+    rep = shapely.point_on_surface(poly)
+    pi, si = g["tree"].query(poly, predicate="intersects")
+    if len(pi):
+        q = shapely.intersection(g["seg"][si], poly[pi]); Lq = shapely.shortest_line(rep[pi], q); dq = shapely.length(Lq)
+        df = pd.DataFrame(dict(p=pi, s=si, d=dq)).reset_index().sort_values(["p", "d"]).drop_duplicates("p")
+        Nq = shapely.get_point(Lq[df["index"].values], 1); N[df.p.values] = Nq; P[df.p.values] = Nq; s[df.p.values] = df.s.values
+    return shapely.get_x(P), shapely.get_y(P), shapely.get_x(N), shapely.get_y(N), shapely.distance(P, N), s
+
+
+def r5_split(nx, ny):
+    """§2: punto agganciato da R5 (modo WALK) e residuo in metri; NaN se R5 non aggancia."""
+    g = gpd.GeoSeries(gpd.points_from_xy(nx, ny), crs=CRS)
+    q = rete().snap_to_network(g.to_crs(4326)).to_crs(CRS)
+    vuoto = q.is_empty.values; rx = np.where(vuoto, nx, shapely.get_x(q.values)); ry = np.where(vuoto, ny, shapely.get_y(q.values))
+    res = np.where(vuoto, np.nan, np.hypot(rx - nx, ry - ny))
+    return rx, ry, res
+
+
+def porta(df, a):
+    """Tabella dei punti di calcolo (rx, ry) con aggancio totale a (m), per ttm()."""
+    return pd.DataFrame(dict(x=df.rx.values, y=df.ry.values, a=a))
+
+
+def pp(M, O, Dd, vel=VEL):
+    """§4 D2: tempo porta a porta = tempo R5 + (aggancio origine + aggancio destinazione) / v."""
+    return M + ((O.a.values[:, None] + Dd.a.values[None, :]) / (vel * 1000 / 60)).astype(np.float32)
+
+
+def fermate_servite():
+    """§5: fermate ATM e Trenord con almeno una partenza tra 07:00:00 e 09:00:00 del 17/11/2026."""
+    out = []
+    for f in ["gtfs_atm_ds929.zip", "gtfs_trenord.zip"]:
+        z = zipfile.ZipFile(os.path.join(RAW, f))
+        cd = pd.read_csv(z.open("calendar_dates.txt"), dtype=str)
+        sv = set(cd.service_id[(cd.date == GIORNO.strftime("%Y%m%d")) & (cd.exception_type == "1")])
+        tr = pd.read_csv(z.open("trips.txt"), dtype=str, usecols=["trip_id", "service_id"]); tid = set(tr.trip_id[tr.service_id.isin(sv)])
+        st = pd.read_csv(z.open("stop_times.txt"), dtype=str, usecols=["trip_id", "departure_time", "stop_id"]); st = st[st.trip_id.isin(tid)]
+        h = st.departure_time.str.split(":", expand=True).astype(int); sec = h[0] * 3600 + h[1] * 60 + h[2]
+        ok = set(st.stop_id[(sec >= ORA * 3600) & (sec <= (ORA + 2) * 3600)]); del st
+        s = pd.read_csv(z.open("stops.txt"), dtype={"stop_id": str}); s = s[s.stop_id.isin(ok)]
+        p = gpd.GeoSeries(gpd.points_from_xy(s.stop_lon, s.stop_lat), crs=4326).to_crs(CRS); out.append(pd.DataFrame(dict(x=p.x.values, y=p.y.values)))
+    return pd.concat(out, ignore_index=True)
+
+
+def accesso_secondi(g, sx, sy, lsx, lsy, lseg, la):
+    """§5: secondi a piedi dal lotto alla fermata servita più vicina, sul grafo del §1 (Dijkstra da una sorgente fittizia)."""
+    from scipy.sparse import csr_matrix
+    from scipy.sparse.csgraph import dijkstra
+    n = len(g["x"]); fx, fy, fa, fs = aggancia_punti(g, sx, sy); em = g["em"]
+    r, c, w = [], [], []
+    for k in (0, 1):  # dalla sorgente agli estremi del segmento di ogni fermata
+        v = em[fs, k]; r.append(np.full(len(v), n)); c.append(v); w.append(fa + np.hypot(fx - g["x"][v], fy - g["y"][v]))
+    e = g["e"]; R = np.r_[e[:, 0], e[:, 1], np.concatenate(r)]; C = np.r_[e[:, 1], e[:, 0], np.concatenate(c)]; Wt = np.r_[g["w"], g["w"], np.concatenate(w)]
+    dist = dijkstra(csr_matrix((Wt + 1e-9, (R, C)), shape=(n + 1, n + 1)), directed=True, indices=n)
+    best = np.full(len(la), np.inf)
+    for k in (0, 1):
+        v = em[lseg, k]; best = np.minimum(best, dist[v] + np.hypot(lsx - g["x"][v], lsy - g["y"][v]))
+    return (best + la) / (VEL / 3.6)
+
+
 def ttm(O, Dd, giorno=GIORNO, ora=ORA, vel=VEL, piedi=False, perc=(10, 50, 90)):
-    """Matrici (len(O) x len(Dd)) in minuti, NaN = non raggiungibile entro 150 min."""
+    """Matrici R5 (len(O) x len(Dd)) in minuti sui punti già agganciati (deviazione §2), NaN = non raggiungibile entro 150 min."""
     import r5py
     k = dict(transport_modes=[r5py.TransportMode.WALK], max_time_walking=dt.timedelta(minutes=150), percentiles=[50]) if piedi else \
         dict(transport_modes=[r5py.TransportMode.TRANSIT, r5py.TransportMode.WALK], max_time_walking=dt.timedelta(minutes=20), percentiles=list(perc))
     m = r5py.TravelTimeMatrix(rete(), origins=wgs(O, np.arange(len(O))), destinations=wgs(Dd, np.arange(len(Dd)) + 10**7),
                               departure=dt.datetime.combine(giorno, dt.time(ora)), departure_time_window=dt.timedelta(hours=2),
-                              speed_walking=vel, max_time=dt.timedelta(minutes=150), snap_to_network=True, **k)
+                              speed_walking=vel, max_time=dt.timedelta(minutes=150), snap_to_network=False, **k)
     out = {}
     for c in [c for c in m.columns if c.startswith("travel_time")]:
         M = np.full((len(O), len(Dd)), np.nan, np.float32); M[m.from_id.values, m.to_id.values - 10**7] = m[c].values; out[c] = M  # id distinti: r5py mette 0 se from_id == to_id
@@ -129,36 +241,38 @@ def ttm(O, Dd, giorno=GIORNO, ora=ORA, vel=VEL, piedi=False, perc=(10, 50, 90)):
 
 
 # ------------------------------------------------------------------ criterio 0
-def tbar(T, W, a, N, D, lotti, dest, k=30, stz="tempo", scuola="tempo", cura="base"):
-    """t̄_i(ℓ) per nucleo (righe = ordine di richiedenti_base) e lotto (colonne = ordine di lotti). T: multimodale, W: a piedi."""
-    T = np.fmin(T, W)  # §2 T1: minimo tra solo cammino e trasporto pubblico
-    T = np.where(np.isnan(T), NA, T)
-    L = len(lotti); xl, yl = lotti.x.values[:, None], lotti.y.values[:, None]
+def tbar(Tb, a, N, D, lotti, dest, k=30, stz="tempo", scuola="tempo", cura="lotto", na=NA):
+    """t̄_i(ℓ): righe = ordine di richiedenti_base, colonne = ordine di lotti. Tb = tempo consegnato min(T, W) porta a porta.
+    cura="lotto": MMG più vicino al lotto in tempo (DECISIONI 29/11 punto 8, base); "residenza": MMG della Base P (variante S8).
+    na: valore dei non raggiungibili; None = esclusi dalla media (S10)."""
+    T = Tb if na is None else np.where(np.isnan(Tb), na, Tb)
+    L = len(lotti); xl, yl = lotti.px.values[:, None], lotti.py.values[:, None]
     def idx(t): return D.loc[D.tipo == t, "k"].unique()
-    def vicino(t): return T[:, idx(t)].min(1)  # più vicina in tempo (H)
-    def aria(t):  # più vicina in linea d'aria (sensibilità S6, S7)
+    def vicino(t): return np.nanmin(T[:, idx(t)], 1)  # più vicina in tempo (H)
+    def aria(t):  # più vicina in linea d'aria (S6, S7)
         j = idx(t); d = np.hypot(dest.x.values[j][None, :] - xl, dest.y.values[j][None, :] - yl); return T[np.arange(L), j[d.argmin(1)]]
     st = (vicino if stz == "tempo" else aria)("stazione") + k
     sc = {v: (vicino if scuola == "tempo" else aria)(v) for v in LIV}
     mm = vicino("mmg")
-    out = np.empty((N, L), np.float32); cnt = np.bincount(a.nuc.values, minlength=N)
-    fuori = a.fuori_milano.values; tipo = a.tipo.values; k_ = a.k.values
-    dirm = ~fuori & np.isin(tipo, ["lavoro", "universita", "cura"]); kd = k_[dirm].astype(int)
-    lev = {v: (tipo == "scuola_" + v) & ~fuori for v in LIV}; cm = (tipo == "cura") & ~fuori
+    out = np.empty((N, L), np.float32); nuc = a.nuc.values
+    fuori = a.fuori_milano.values; tipo = a.tipo.values
+    dirm = ~fuori & np.isin(tipo, ["lavoro", "universita", "cura"]); kd = a.k.values[dirm].astype(int)
+    lev = {v: (tipo == "scuola_" + v) & ~fuori for v in LIV}; cm = tipo == "cura"
     for l in range(L):
         v = np.empty(len(a), np.float32); v[dirm] = T[l, kd]
         for z, m in lev.items(): v[m] = sc[z][l]
-        if cura == "lotto": v[cm] = mm[l]
         v[fuori] = st[l]
-        out[:, l] = np.bincount(a.nuc.values, v, N) / cnt
+        if cura == "lotto": v[cm] = mm[l]  # anche le 13 ancore di cura fuori Milano (deviazione §6)
+        ok = ~np.isnan(v)
+        out[:, l] = np.bincount(nuc[ok], v[ok], N) / np.bincount(nuc[ok], minlength=N)
     return out
 
 
-def sintesi(tb, ric, tutte_fuori, bacino):
+def sintesi(tb, ric, tutte_fuori):
     rows = []
     for c, g in ric.groupby("categoria"):
         m = np.zeros(len(ric), bool); m[g.index] = True; m &= ~tutte_fuori
-        q = np.percentile(tb[m], [25, 50, 75], axis=0)
+        x = tb[m]; q = (np.nanpercentile if np.isnan(x).any() else np.percentile)(x, [25, 50, 75], axis=0)
         rows.append(pd.DataFrame(dict(categoria=c, lotto=np.arange(tb.shape[1]), n=m.sum(), q25=q[0], q50=q[1], q75=q[2])))
     return pd.concat(rows, ignore_index=True)
 
@@ -169,6 +283,20 @@ def confronta(base, var, bacino):
         b = base[(base.categoria == c) & bacino[base.lotto]].q50.values; v = var[(var.categoria == c) & bacino[var.lotto]].q50.values
         r.append(dict(categoria=c, spearman=spearmanr(b, v).statistic, delta_mediano_min=float(np.median(v - b))))
     return r
+
+
+def spearman_righe(A, B):
+    """Spearman per riga (nucleo) tra due matrici nuclei x lotti."""
+    ra, rb = rankdata(A, axis=1), rankdata(B, axis=1); ra -= ra.mean(1, keepdims=True); rb -= rb.mean(1, keepdims=True)
+    with np.errstate(invalid="ignore", divide="ignore"):
+        return (ra * rb).sum(1) / np.sqrt((ra ** 2).sum(1) * (rb ** 2).sum(1))
+
+
+def sha_zip_contenuto(p):
+    with zipfile.ZipFile(p) as z:
+        h = hashlib.sha256()
+        for n in sorted(z.namelist()): h.update(n.encode()); h.update(z.read(n))
+    return h.hexdigest()
 
 
 # ------------------------------------------------------------------ validazione A-V1
@@ -185,112 +313,133 @@ def istat():
 def classi(t): return np.array([(t <= 15).mean(), ((t > 15) & (t <= 30)).mean(), ((t > 30) & (t <= 60)).mean(), (t > 60).mean()])
 
 
+
 def main():
     os.makedirs(OUT, exist_ok=True); os.makedirs(TAB, exist_ok=True)
     lotti, dest, D, a, ric, staz = dati(); N, L = len(ric), len(lotti); bac = lotti.in_bacino.values
     E = {"n_lotti": L, "n_bacino": int(bac.sum()), "n_destinazioni": len(dest), "n_nuclei": N, "n_stazioni": int((D.tipo == "stazione").sum())}
     tutte_fuori = a.groupby("nuc").fuori_milano.all().reindex(range(N)).values
     E["nuclei_tutte_fuori"] = int(tutte_fuori.sum()); E["ancore_cura_fuori"] = int((a.fuori_milano & (a.tipo == "cura")).sum())
-    # matrici lotto -> destinazioni
-    log("dati", E); W = ttm(lotti, dest, piedi=True); W36 = ttm(lotti, dest, piedi=True, vel=3.6)
-    P10, P50, P90 = ttm(lotti, dest)
+    E["nuclei_tutte_fuori_con_cura"] = int(a[a.tipo == "cura"].nuc.isin(np.flatnonzero(tutte_fuori)).sum())
+    serv = fermate_servite(); E["fermate_servite"] = len(serv); log("dati", E)
+    # §1-§3: rete pedonale, componente principale, punti di accesso e agganci
+    g = grafo(); E.update(grafo_nodi=len(g["x"]), grafo_archi=len(g["e"]), grafo_componenti=g["n_comp"], grafo_quota_principale=g["quota_main"], sha_grafo=g["sha"])
+    px, py, nx, ny, a0, ls = accesso_lotti(g, lotti.geometry.values)
+    lotti = lotti.drop(columns="geometry").assign(px=px, py=py, nx=nx, ny=ny, a_rete=a0)
+    dnx, dny, da0, _ = aggancia_punti(g, dest.x.values, dest.y.values)
+    rx, ry, res = r5_split(nx, ny); lotti = lotti.assign(rx=rx, ry=ry, residuo_r5=res, a=a0 + np.nan_to_num(res))
+    drx, dry, dres = r5_split(dnx, dny); dest = dest.assign(nx=dnx, ny=dny, a_rete=da0, rx=drx, ry=dry, residuo_r5=dres, a=da0 + np.nan_to_num(dres))
+    allres = np.r_[res, dres]
+    E.update(residuo_r5_q=np.nanpercentile(allres, [50, 90, 99, 100]).round(2).tolist(), residuo_r5_oltre_5m=int((allres > 5).sum()),
+             residuo_r5_non_agganciati=int(np.isnan(allres).sum()), lotti_rete_nel_lotto=int((a0 == 0).sum()),
+             aggancio_lotti_q=np.percentile(a0, [50, 90, 100]).round(1).tolist(), aggancio_dest_q=np.percentile(da0, [50, 90, 100]).round(1).tolist())
+    log("agganci", {k: E[k] for k in ["residuo_r5_q", "residuo_r5_oltre_5m", "lotti_rete_nel_lotto"]})
+    Lo, Do = porta(lotti, lotti.a.values), porta(dest, dest.a.values)
+    # matrici R5 (grezze) e tempi consegnati porta a porta (§4)
+    W = ttm(Lo, Do, piedi=True); W36 = ttm(Lo, Do, piedi=True, vel=3.6)
+    P10, P50, P90 = ttm(Lo, Do)
     R = {"base": P50, "S3_p10": P10, "S3_p90": P90}
     for s, kw in SCEN.items():
-        if s != "base": R[s] = ttm(lotti, dest, **kw)[1]
-    log("matrici T1 fatte"); np.savez_compressed(os.path.join(OUT, "T1.npz"), W=W, W36=W36, **R)
-    # invarianti I1, I2
-    eu = np.hypot(dest.x.values[None, :] - lotti.x.values[:, None], dest.y.values[None, :] - lotti.y.values[:, None])
-    Tb = np.fmin(P50, W)
+        if s != "base": R[s] = ttm(Lo, Do, **kw)[1]
+    log("matrici T1 fatte"); np.savez_compressed(os.path.join(OUT, "T1.npz"), W=W, W36=W36, a_lotti=Lo.a.values, a_dest=Do.a.values, **R)
+    Wd, W36d = pp(W, Lo, Do), pp(W36, Lo, Do, 3.6)
+    TB = {s: np.fmin(pp(M, Lo, Do, 3.6 if s == "S4_v36" else VEL), W36d if s == "S4_v36" else Wd) for s, M in R.items()}
+    Tb = TB["base"]
+    # invarianti I1, I2, D5
     usati = np.unique(np.r_[a.k.dropna().astype(int), D.k[D.tipo != "ancora"]])
-    E["I1_quota_non_raggiungibili"] = float(np.isnan(Tb[bac][:, usati]).mean())
-    E["I1_coppie_non_raggiungibili"] = int(np.isnan(Tb[bac][:, usati]).sum())
-    ok = ~np.isnan(W)
-    E["I2_violazioni_piedi"] = int((W[ok] < eu[ok] / (VEL / 3.6 * 60) - 1).sum())
-    ok2 = ~np.isnan(P50) & ok
-    E["I2_multimodale_oltre_piedi_R5"] = int((P50[ok2] > W[ok2] + 1).sum())  # informativo: prima del minimo esplicito
-    # criterio 0
-    tb = tbar(P50, W, a, N, D, lotti, dest)
-    np.save(os.path.join(OUT, "tbar_base.npy"), tb)
-    E["I5_tbar_finito"] = bool(np.isfinite(tb).all())
-    E["sha_tbar_base"] = sha_arr(tb)
-    # I3, I4 (controlli sul calcolo)
-    Tn = np.where(np.isnan(Tb), NA, Tb); st = Tn[:, D.k[D.tipo == "stazione"].unique()]
-    E["I3_stazione_scelta_tra_24"] = bool(st.shape[1] == E["n_stazioni"])
-    sc = a.tipo.str.startswith("scuola")
-    E["I4_ancore_scuola_per_minore"] = int(sc.sum())
-    base = sintesi(tb, ric, tutte_fuori, bac)
-    unc = {"base": base}
-    var = {"S3_p10": dict(T=P10), "S3_p90": dict(T=P90)}
+    nr = np.isnan(Tb[bac][:, usati])
+    E["I1_quota_non_raggiungibili"] = float(nr.mean()); E["I1_coppie_non_raggiungibili"] = int(nr.sum())
+    li, kj = np.where(nr); kk = usati[kj]; tip = D.drop_duplicates("k").set_index("k").tipo
+    pd.DataFrame(dict(lotto=lotti.id.values[bac][li], k=kk, tipo=tip.reindex(kk).values, x=dest.x.values[kk], y=dest.y.values[kk])) \
+        .to_csv(os.path.join(TAB, "I1_coppie_non_raggiungibili.csv"), index=False)
+    E["I1_per_lotto_oltre_10pc"] = {i: round(float(q), 3) for i, q in zip(lotti.id.values[bac], nr.mean(1)) if q > 0.1}
+    E["D5_destinazioni_mai_raggiunte"] = int(np.isnan(Tb).all(0).sum())
+    eu = np.hypot(dest.x.values[None, :] - lotti.px.values[:, None], dest.y.values[None, :] - lotti.py.values[:, None])
+    ok = ~np.isnan(Wd); E["I2_violazioni_piedi"] = int((Wd[ok] < eu[ok] / (VEL / 3.6 * 60) - 1).sum())
+    E["I2_violazioni_piedi_bacino"] = int((Wd[bac][ok[bac]] < eu[bac][ok[bac]] / (VEL / 3.6 * 60) - 1).sum())
+    ok2 = ~np.isnan(P50) & ~np.isnan(W); E["I2_multimodale_oltre_piedi_R5"] = int((P50[ok2] > W[ok2] + 1).sum())
+    # criterio 0: base (MMG vicino al lotto) e variante obbligatoria S8 (MMG della Base P)
+    tb = tbar(Tb, a, N, D, lotti, dest); np.save(os.path.join(OUT, "tbar_base.npy"), tb)
+    E["I5_tbar_finito"] = bool(np.isfinite(tb).all()); E["sha_tbar_base"] = sha_arr(tb); log("tbar base fatto")
+    t8 = tbar(Tb, a, N, D, lotti, dest, cura="residenza"); np.save(os.path.join(OUT, "tbar_S8_residenza.npy"), t8); E["sha_tbar_S8_residenza"] = sha_arr(t8)
+    base = sintesi(tb, ric, tutte_fuori); unc = {"base": base}; sens = []
+    var = {"S3_p10": dict(T=TB["S3_p10"]), "S3_p90": dict(T=TB["S3_p90"])}
     for s in SCEN:
-        if s != "base": var[s] = dict(T=R[s], W=W36 if s == "S4_v36" else W)
-    var.update({"S5_k20": dict(k=20), "S5_k45": dict(k=45), "S6_stazione_aria": dict(stz="aria"),
-                "S7_scuola_aria": dict(scuola="aria"), "S8_mmg_lotto": dict(cura="lotto")})
-    sens = []; log("tbar base fatto")
+        if s != "base": var[s] = dict(T=TB[s])
+    var.update({"S5_k20": dict(k=20), "S5_k45": dict(k=45), "S6_stazione_aria": dict(stz="aria"), "S7_scuola_aria": dict(scuola="aria"),
+                "S8_mmg_residenza": dict(t=t8), "S10_na120": dict(na=120.0), "S10_na180": dict(na=180.0), "S10_na_escluso": dict(na=None)})
     for s, kw in var.items():
-        t = tbar(kw.pop("T", P50), kw.pop("W", W), a, N, D, lotti, dest, **kw)
-        unc[s] = sintesi(t, ric, tutte_fuori, bac); del t; log("variante", s)
-        sens += [dict(variante=s, **r) for r in confronta(base, unc[s], bac)]
-    sens = pd.DataFrame(sens)
-    # criterio 3 e S9
-    def servizi(M):
-        Mn = np.where(np.isnan(M), NA, M); return pd.DataFrame({v: Mn[:, D.k[D.tipo == v].unique()].min(1) for v in SERVIZI})
-    s3 = servizi(W); s36 = servizi(W36)
-    t3 = pd.concat([lotti, s3.add_prefix("t_")], axis=1); t3["t_medio"] = s3.mean(1).values; t3["t_medio_v36"] = s36.mean(1).values
+        t = kw.pop("t") if "t" in kw else tbar(kw.pop("T", Tb), a, N, D, lotti, dest, **kw)
+        unc[s] = sintesi(t, ric, tutte_fuori); sens += [dict(variante=s, **r) for r in confronta(base, unc[s], bac)]; del t; log("variante", s)
+    # M4: Spearman per nucleo per S8
+    rng = np.random.default_rng(SEME); m4 = {}
+    solo_cura = a.groupby("nuc").tipo.agg(lambda x: set(x) == {"cura"}).reindex(range(N), fill_value=False).values
+    gruppi = {c: np.flatnonzero((ric.categoria == c).values & ~tutte_fuori) for c in ric.categoria.unique()}; gruppi["solo cura"] = np.flatnonzero(solo_cura)
+    for c, ix in gruppi.items():
+        ix = np.sort(rng.choice(ix, min(1000, len(ix)), replace=False)); r_ = spearman_righe(tb[ix][:, bac], t8[ix][:, bac])
+        m4[c] = np.nanpercentile(r_, [10, 50, 90]).round(3).tolist()
+    E["M4_S8_spearman_per_nucleo_p10_p50_p90"] = m4; E["nuclei_solo_cura"] = int(solo_cura.sum()); del t8
+    # criterio 3 (a piedi, porta a porta) e S9
+    def servizi(M): return pd.DataFrame({v: np.nanmin(np.where(np.isnan(M), NA, M)[:, D.k[D.tipo == v].unique()], 1) for v in SERVIZI})
+    s3, s36 = servizi(Wd), servizi(W36d)
+    t3 = pd.concat([lotti[["id", "classe", "in_bacino"]], s3.add_prefix("t_")], axis=1); t3["t_medio"] = s3.mean(axis=1).values; t3["t_medio_v36"] = s36.mean(axis=1).values
     def perc(v): r = np.full(L, np.nan); r[bac] = (rankdata(-v[bac]) - 1) / (bac.sum() - 1); return r
     t3["x3_percentile"] = perc(t3.t_medio.values)
-    # diagnostica (non pre-registrata): cammino fino alla fermata ATM o Trenord più vicina; > 20 min = nessun accesso al trasporto (H5)
-    fer = []
-    for f in ["gtfs_atm_ds929.zip", "gtfs_trenord.zip"]:
-        q = pd.read_csv(zipfile.ZipFile(os.path.join(RAW, f)).open("stops.txt")); g = gpd.GeoSeries(gpd.points_from_xy(q.stop_lon, q.stop_lat), crs=4326).to_crs(CRS)
-        fer.append(pd.DataFrame(dict(x=g.x, y=g.y)))
-    t3["t_fermata_piedi"] = np.nanmin(np.where(np.isnan(F := ttm(lotti, pd.concat(fer, ignore_index=True), piedi=True)), NA, F), 1)
-    E["lotti_bacino_senza_fermata_20min"] = t3.id[bac & (t3.t_fermata_piedi > 20)].tolist()
-    sens = pd.concat([sens, pd.DataFrame([dict(variante="S9_servizi_v36", categoria="tutte", spearman=spearmanr(t3.x3_percentile[bac], perc(t3.t_medio_v36.values)[bac]).statistic,
-                                               delta_mediano_min=float(np.median((t3.t_medio_v36 - t3.t_medio)[bac])))])], ignore_index=True)
-    # A-V3: rapporto rete/linea d'aria (servizi entro 2 km)
-    js = D.k[D.tipo.isin(SERVIZI)].unique(); e2 = eu[:, js]; w2 = W[:, js]; m2 = (e2 <= 2000) & (e2 > 100) & ~np.isnan(w2)
+    sens = pd.DataFrame(sens + [dict(variante="S9_servizi_v36", categoria="tutte", spearman=spearmanr(t3.x3_percentile[bac], perc(t3.t_medio_v36.values)[bac]).statistic,
+                                     delta_mediano_min=float(np.median((t3.t_medio_v36 - t3.t_medio)[bac])))])
+    mmg_lotto = np.nanmin(Tb[:, D.k[D.tipo == "mmg"].unique()], 1)
+    E["cura_vs_t_mmg_spearman_bacino"] = float(spearmanr(mmg_lotto[bac], t3.t_mmg.values[bac]).statistic)
+    E["cura_vs_t_mmg_diff_mediana_min"] = float(np.median(mmg_lotto[bac] - t3.t_mmg.values[bac]))
+    # §5 D1: accesso in secondi alle fermate servite
+    acc = accesso_secondi(g, serv.x.values, serv.y.values, lotti.nx.values, lotti.ny.values, ls, lotti.a_rete.values)
+    inutile = np.mean(np.isnan(P50) | (P50 >= W), 1)
+    pd.DataFrame(dict(id=lotti.id, in_bacino=bac, accesso_s=acc.round(0), oltre_1200s=acc > 1200, quota_tpl_inutile=inutile.round(3))) \
+        .to_csv(os.path.join(TAB, "accesso_fermate.csv"), index=False)
+    E["D1_lotti_bacino_oltre_1200s"] = lotti.id[bac & (acc > 1200)].tolist()
+    E["D1_quota_tpl_inutile_mediana"] = {"oltre_1200s": float(np.median(inutile[acc > 1200])) if (acc > 1200).any() else None, "altri": float(np.median(inutile[acc <= 1200]))}
+    # A-V3
+    js = D.k[D.tipo.isin(SERVIZI)].unique(); e2 = eu[:, js]; w2 = Wd[:, js]; m2 = (e2 <= 2000) & (e2 > 100) & ~np.isnan(w2)
     rap = (w2[m2] * VEL / 3.6 * 60) / e2[m2]; E["AV3_quota_rapporto_1_2"] = float(((rap >= 1) & (rap <= 2)).mean()); E["AV3_rapporto_mediano"] = float(np.median(rap))
-    # A-V1
+    # A-V1 (stesso campione dell'esecuzione 2; residenza agganciata come le destinazioni)
     log("A-V1"); rif, nrif = istat(); rng = np.random.default_rng(SEME)
     cand = a[(a.tipo == "lavoro") & ~a.fuori_milano].merge(ric[["x", "y"]].rename(columns=dict(x="rx", y="ry")), left_on="nuc", right_index=True)
     cand = cand[cand.rx.notna()]; cam = cand.iloc[rng.choice(len(cand), 5000, replace=False)].reset_index(drop=True)
-    org = pd.DataFrame(dict(x=cam.rx.values, y=cam.ry.values)); dd = dest.iloc[np.unique(cam.k.astype(int))].reset_index(drop=True)
-    pos = pd.Series(np.arange(len(dd)), index=dd.k).reindex(cam.k.astype(int)).values
-    Tv = ttm(org, dd)[1]; Wv = ttm(org, dd, piedi=True); tv = np.fmin(Tv, Wv)[np.arange(len(org)), pos]; tv = np.where(np.isnan(tv), NA, tv)
+    onx, ony, oa0, _ = aggancia_punti(g, cam.rx.values, cam.ry.values); orx, ory, ores = r5_split(onx, ony)
+    org = pd.DataFrame(dict(x=orx, y=ory, a=oa0 + np.nan_to_num(ores)))
+    kk = np.unique(cam.k.astype(int)); dd = Do.iloc[kk].reset_index(drop=True)
+    pos = pd.Series(np.arange(len(kk)), index=kk).reindex(cam.k.astype(int)).values
+    Tv = ttm(org, dd)[1]; Wv = ttm(org, dd, piedi=True); tv = np.fmin(pp(Tv, org, dd), pp(Wv, org, dd))[np.arange(len(org)), pos]
+    E["AV1_non_raggiungibili"] = int(np.isnan(tv).sum()); tv = np.where(np.isnan(tv), NA, tv)
     mod = classi(tv); E["AV1_istat"] = rif.round(4).tolist(); E["AV1_istat_individui"] = round(nrif); E["AV1_modello"] = mod.round(4).tolist()
     E["AV1_max_diff_pp"] = float(np.abs(mod - rif).max() * 100)
     med = lambda q: int(np.searchsorted(np.cumsum(q), 0.5))
-    E["AV1_classe_mediana"] = [med(rif) + 1, med(mod) + 1]
-    E["AV1_passa"] = bool(E["AV1_max_diff_pp"] <= 10 and med(rif) == med(mod))
-    E["AV1_mediana_min_modello"] = float(np.median(tv)); E["AV1_non_raggiungibili"] = int(np.isnan(Tv[np.arange(len(org)), pos]).sum())
-    # A-V2: campione di 30 coppie per un controllo umano (senza i tempi del modello)
-    tl = Tb[bac][:, :]; lb = lotti[bac].reset_index(drop=True); ka = np.unique(a.k[a.tipo == "lavoro"].dropna().astype(int))
-    cc = [(i, j) for i in range(len(lb)) for j in ka[rng.choice(len(ka), 3, replace=False)]]
-    cc = pd.DataFrame(cc, columns=["i", "k"]); cc["t"] = tl[cc.i, cc.k]; cc = cc.dropna()
-    camp = pd.concat([cc[f(cc.t)].sample(10, random_state=SEME) for f in (lambda t: t < 20, lambda t: (t >= 20) & (t <= 45), lambda t: t > 45)])
-    v2 = gpd.GeoDataFrame(dict(lotto=lb.id.values[camp.i]), geometry=gpd.points_from_xy(lb.x.values[camp.i], lb.y.values[camp.i]), crs=CRS).to_crs(4326)
-    v2d = gpd.GeoSeries(gpd.points_from_xy(dest.x.values[camp.k], dest.y.values[camp.k]), crs=CRS).to_crs(4326)
-    pd.DataFrame(dict(coppia=range(1, 31), lotto=v2.lotto, lat_da=v2.geometry.y.round(6), lon_da=v2.geometry.x.round(6), lat_a=v2d.y.round(6).values,
-                      lon_a=v2d.x.round(6).values, partenza="2026-11-17 08:00")).to_csv(os.path.join(TAB, "AV2_campione_senza_tempi.csv"), index=False)
-    camp.assign(coppia=range(1, 31)).to_csv(os.path.join(OUT, "AV2_tempi_modello.csv"), index=False)
+    E["AV1_classe_mediana"] = [med(rif) + 1, med(mod) + 1]; E["AV1_passa_soglia"] = bool(E["AV1_max_diff_pp"] <= 10 and med(rif) == med(mod))
+    E["AV1_mediana_min_modello"] = float(np.median(tv))
+    # A-V2: tempi del modello per le 30 coppie cieche, SOLO in cache, mai stampati (deviazione §8)
+    cc = pd.read_csv(os.path.join(OUT, "AV2_corrispondenza_cieca.csv"))
+    assert (lotti.id.values[cc.i.values] == cc.lotto.values).all()
+    cc.assign(t_modello=Tb[cc.i.values, cc.k.values])[["id_cieco", "t_modello"]].to_csv(os.path.join(OUT, "AV2_tempi_modello_esec4.csv"), index=False)
     # consegne
-    lotti.to_csv(os.path.join(TAB, "lotti_ordine.csv"), index_label="colonna")
-    ric[["id", "categoria"]].assign(tutte_fuori_milano=tutte_fuori).to_csv(os.path.join(OUT, "nuclei_ordine.csv.gz"), index_label="riga")
+    lotti.drop(columns=["nx", "ny", "rx", "ry"]).rename(columns=dict(px="x", py="y")).round(2).to_csv(os.path.join(TAB, "lotti_ordine.csv"), index_label="colonna")
+    lotti.round(2).to_csv(os.path.join(TAB, "agganci_lotti.csv"), index=False); dest.round(2).to_csv(os.path.join(OUT, "agganci_destinazioni.csv"), index=False)
+    ric[["id", "categoria"]].assign(tutte_fuori_milano=tutte_fuori, solo_cura=solo_cura).to_csv(os.path.join(OUT, "nuclei_ordine.csv.gz"), index_label="riga")
     t3.round(3).to_csv(os.path.join(TAB, "criterio3_servizi_piedi.csv"), index=False)
     T4 = base.merge(lotti[["id"]], left_on="lotto", right_index=True)
-    for s in ["S3_p10", "S3_p90", "S2_mercoledi", "S2_sabato", "S1_ora10"]:
+    for s in ["S3_p10", "S3_p90", "S2_mercoledi", "S2_sabato", "S1_ora10", "S8_mmg_residenza"]:
         T4[f"q50_{s}"] = unc[s].q50.values
     T4.drop(columns="lotto").round(2).to_csv(os.path.join(TAB, "T4_categoria_lotto.csv"), index=False)
-    fm = tutte_fuori; rows = []
-    for c, g in ric[fm].groupby("categoria"):
-        q = np.percentile(tb[g.index], [25, 50, 75], axis=0); rows.append(pd.DataFrame(dict(id=lotti.id, categoria=c, n=len(g), q25=q[0], q50=q[1], q75=q[2])))
+    rows = []
+    for c, gg in ric[tutte_fuori].groupby("categoria"):
+        q = np.percentile(tb[gg.index], [25, 50, 75], axis=0); rows.append(pd.DataFrame(dict(id=lotti.id, categoria=c, n=len(gg), q25=q[0], q50=q[1], q75=q[2])))
     pd.concat(rows).round(2).to_csv(os.path.join(TAB, "T4_tutte_ancore_fuori_milano.csv"), index=False)
     sens["robusto"] = sens.spearman >= 0.90; sens.round(4).to_csv(os.path.join(TAB, "sensibilita.csv"), index=False)
-    E["sensibilita_tutte_robuste"] = bool(sens.robusto.all())
+    E["sensibilita_non_robuste"] = sens.loc[~sens.robusto, ["variante", "categoria"]].values.tolist()
     E["stazioni"] = sorted(staz.stop_name.tolist())
-    for f in ["T4_categoria_lotto.csv", "criterio3_servizi_piedi.csv", "sensibilita.csv", "lotti_ordine.csv", "T4_tutte_ancore_fuori_milano.csv"]:
+    E["sha_osm_ritaglio"] = sha(osm()); E["sha_gtfs_atm_ricostruito_contenuto"] = sha_zip_contenuto(os.path.join(OUT, "gtfs_atm_senza_calendar.zip"))
+    for f in ["T4_categoria_lotto.csv", "criterio3_servizi_piedi.csv", "sensibilita.csv", "lotti_ordine.csv", "T4_tutte_ancore_fuori_milano.csv",
+              "agganci_lotti.csv", "accesso_fermate.csv", "I1_coppie_non_raggiungibili.csv"]:
         E["sha_" + f] = sha(os.path.join(TAB, f))
-    E["sha_T1_base"] = sha_arr(Tb)
+    E["sha_agganci_destinazioni"] = sha(os.path.join(OUT, "agganci_destinazioni.csv")); E["sha_T1_base"] = sha_arr(Tb)
     json.dump(E, open(os.path.join(TAB, "esito.json"), "w"), indent=1, ensure_ascii=False)
     print(json.dumps({k: v for k, v in E.items() if k != "stazioni"}, indent=1, ensure_ascii=False))
 

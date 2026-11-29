@@ -1,8 +1,24 @@
-A2 accessibilità (#22): `python run.py` rifà tutto da `esperimenti/_cache/A2_accessibilita/raw/` (verifica gli SHA-256 e si ferma se un hash è diverso); `python test_a2.py` controlla gli invarianti. Pre-registrazione in `esecuzioni/00_preregistrazione.txt`, incidenti in `esecuzioni/registro.txt`, esito in `REPORT.md`. Requisiti: `requirements.txt` e Java 21.
+A2 accessibilità (#22): `python run.py` rifà tutto da `esperimenti/_cache/A2_accessibilita/raw/` (verifica gli SHA-256 e si ferma se un hash è diverso); `python test_a2.py` ricalcola gli invarianti dalle matrici. Pre-registrazione: `esecuzioni/00_preregistrazione.txt`. Deviazione: `esecuzioni/01_deviazione.txt`. Registro: `esecuzioni/registro.txt`. Requisiti: `requirements.txt` e Java 21.
 
-## Consegne per A1 (criteri 0 e 3)
-- **Ordine delle colonne (lotti)**: `tabelle/lotti_ordine.csv`. `colonna` è l'indice 0…432; i 345 lotti del bacino (`in_bacino = True`) sono le colonne 0…344, poi E00170, i 37 lotti da riusare a capacità 0 e i 50 lotti GFU.
-- **Criterio 3 (servizi a piedi)**: `tabelle/criterio3_servizi_piedi.csv`, una riga per lotto. Colonne: `t_nido`, `t_infanzia`, `t_primaria`, `t_sec1`, `t_mmg` (minuti a piedi al servizio più vicino in tempo, 4,5 km/h); `t_medio` è il valore grezzo del criterio 3; `t_medio_v36` è lo stesso valore a 3,6 km/h (S9). `x3_percentile` è il rango percentile invertito sui 345 lotti, (r̄−1)/(n−1) con r̄ rango medio di −t, come in A1 §3: serve solo per il controllo, e vale NaN fuori dal bacino. `t_fermata_piedi` è diagnostico.
-- **Criterio 0 (t̄_i(ℓ) per nucleo)**: `esperimenti/_cache/A2_accessibilita/out/tbar_base.npy`, float32 di forma (343.108, 433), in minuti. Non è versionato perché pesa circa 590 MB: lo rigenera `run.py`, e il suo SHA-256 (`sha_tbar_base`, calcolato sui byte dell'array) è in `tabelle/esito.json`. Le righe seguono l'ordine di `P_popolazione_v4/tabelle/richiedenti_base.csv.gz`; la mappa riga → id, con categoria e `tutte_fuori_milano`, è in `out/nuclei_ordine.csv.gz`. Le colonne seguono `lotti_ordine.csv`. Poi x̃₀ = 1 − min(1, t̄/90).
-  Lettura: `np.load(".../tbar_base.npy", mmap_mode="r")[:, :345]`.
-- Regole di t̄ (pre-registrazione §2): tempo = min(R5 trasporto pubblico + piedi, solo piedi), mediana sulle partenze di martedì 17/11/2026 tra le 07:00 e le 09:00. La scuola è quella del livello più vicina al lotto in tempo. Il medico è quello della Base P. Un'ancora fuori Milano vale il tempo fino alla stazione di Milano più vicina in tempo, più 30 min. Una coppia non raggiungibile entro 150 min vale 150.
+## Consegne per A1 (criteri 0 e 3), dalla deviazione 01 (esecuzioni 4-5)
+- **Ordine delle colonne (lotti)**: `tabelle/lotti_ordine.csv`.
+  - `colonna` va da 0 a 432. Le colonne 0…344 sono i 345 lotti del bacino (`in_bacino = True`); seguono E00170, i 37 lotti da riusare a capacità 0 e i 50 lotti GFU.
+  - `x`, `y` sono il punto d'accesso P* sul bordo del lotto; `a` è il tratto di aggancio in metri.
+- **Criterio 3 (servizi a piedi)**: `tabelle/criterio3_servizi_piedi.csv`, una riga per lotto, minuti porta a porta a 4,5 km/h.
+  - `t_nido`, `t_infanzia`, `t_primaria`, `t_sec1`, `t_mmg`: tempo al servizio più vicino in tempo.
+  - `t_medio`: il valore grezzo del criterio 3. `t_medio_v36`: lo stesso a 3,6 km/h (S9).
+  - `x3_percentile`: rango percentile invertito sui 345 lotti, solo per controllo.
+- **Criterio 0 (t̄_i(ℓ) per nucleo)**: `esperimenti/_cache/A2_accessibilita/out/tbar_base.npy`.
+  - Array float32 (343.108, 433) in minuti. Non è versionato perché pesa circa 590 MB; lo rigenera `run.py`. Lo SHA-256, calcolato sui byte dell'array, è in `tabelle/esito.json`.
+  - Righe nell'ordine di `P_popolazione_v4/tabelle/richiedenti_base.csv.gz`. La mappa riga → id, con `categoria`, `tutte_fuori_milano` e `solo_cura`, è in `out/nuclei_ordine.csv.gz`. Colonne come in `lotti_ordine.csv`.
+  - x̃₀ = 1 − min(1, t̄/90). Lettura: `np.load(".../tbar_base.npy", mmap_mode="r")[:, :345]`.
+  - **Regola della cura (DECISIONI 29/11, punto 8)**: nella base il medico è quello più vicino al lotto in tempo. La variante obbligatoria a valle, con il medico vicino alla residenza attuale, è `out/tbar_S8_residenza.npy` (stesso formato).
+  - Avvertenza per A1: con la regola base, la cura si sovrappone a `t_mmg` del criterio 3. Lo Spearman è in `esito.json`.
+- **Regole di t̄** (pre-registrazione §2 e deviazione §2-§6):
+  - tempo = min(R5 trasporto pubblico + piedi, solo piedi), porta a porta, cioè più l'aggancio dell'origine e della destinazione a 4,5 km/h;
+  - mediana sulle partenze di martedì 17/11/2026 tra le 07:00 e le 09:00;
+  - scuola: quella del livello più vicina al lotto in tempo;
+  - ancora fuori Milano: tempo fino alla stazione di Milano più vicina in tempo, più 30 min;
+  - coppia non raggiungibile entro 150 min: vale 150 (le sensibilità S10 usano 120, 180 ed "escluso").
+- **Diagnostica**: `tabelle/accesso_fermate.csv` (accesso in secondi alle fermate servite) e `tabelle/I1_coppie_non_raggiungibili.csv`.
+- **A-V2**: Dennis usa SOLO `tabelle/AV2_campione_cieco.csv`. I tempi del modello stanno solo in cache.
