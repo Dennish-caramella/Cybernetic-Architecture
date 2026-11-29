@@ -1,0 +1,1 @@
+2026-11-29T14:40:37Z coordinatore (scelte del coordinatore, non di Dennis): accettate H-B3-1…10. Verificato che la proiezione di B3 coincide con a4.proietta (dubbio 1 chiuso). Versione di scipy (1.18.1) da annotare per la riesecuzione pulita.

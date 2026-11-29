@@ -1,0 +1,65 @@
+B3, cluster per somiglianza (B3-R, B3-0) — letture di attuazione e previsione dei tempi
+Data: 2026-11-29. Scritta prima di ogni istanza vera e di ogni sigillo. Da committare a cura del coordinatore prima dell'esecuzione.
+Fonti lette: congiunta §4.5, §5.1–§5.7, §3.0, §3.6, "Deviazioni"; preparatore/INTERFACCIA.md; nuclei_sim.py (solo interfaccia);
+istanza_esempio/ (LEGGIMI compreso); preparatore/conto_esecuzioni.csv e conto_per_agente.csv. Nient'altro.
+Codice: metodo.py, test_metodo.py (questa cartella). Ambiente: Python 3.13.18, numpy 2.5.3, scipy 1.18.1, pandas 3.0.5 [V].
+
+1. LETTURE [H] DEI PUNTI CHE IL §5.1 NON FISSA AL LIVELLO DEL CODICE
+
+H-B3-1 Pesi dichiarati. Si usano i segnali `w` dell'istanza, portati sul simplesso: negativi a 0, poi divisi per la somma;
+       riga tutta nulla = pesi uguali (0,2). È la stessa proiezione che il simulatore usa in `veti` e `segnale_deviato`.
+       In G1 e G2 non cambia nulla: i segnali sono già sul simplesso (su PROVVISORIO_G2_base: minimo 0 e somme 1 ± 4e-16 [V]).
+       Conta solo in G3 (S01, S03 grezzi, possono essere negativi). Alternativa: la proiezione euclidea di `a4.proietta`,
+       che non ho letto perché è fuori dalle letture ammesse [L].
+H-B3-2 Scelta del gruppo. "Lotto con almeno un posto libero" vale alla lettera: un posto libero di qualunque voce
+       (categoria, C, aperto), anche se nessun membro del gruppo vi ha diritto. Chi non entra diventa residuo.
+       Alternativa: "almeno un posto ammissibile per almeno un membro". Le due letture coincidono in B3-0.
+H-B3-3 K-medie. Si usa `scipy.cluster.vq.kmeans2(w, L, iter=100, minit="++", rng=default_rng(SeedSequence([20261128, r, k])))`, con k = 3 per B3-R e k = 8 per B3-0 (§5.5).
+       - Inizializzazione: k-means++ di Arthur e Vassilvitskii (estrazione proporzionale a D², senza prove multiple), letta nel sorgente di scipy [V].
+       - Iterazioni: esattamente 100 iterazioni di Lloyd, senza tolleranza. Un punto fisso resta fisso, quindi equivale a "al più 100".
+       - Distanza: euclidea sui pesi proiettati, senza standardizzazione.
+       - Etichette: l'assegnazione della 100ª iterazione.
+       - Gruppo rimasto vuoto: scipy ne tiene il centroide precedente (l'avviso è soppresso); il gruppo, senza membri, non sceglie.
+       - Il flusso interno serve solo alle k-medie. B3-R e B3-0 hanno quindi raggruppamenti diversi.
+H-B3-4 Posto del membro, B3-R, ordine della funzione di scelta comune: (1) riserva della propria categoria
+       (cat 0–4); (2) riserva C se banda == 1; (3) posto aperto (colonna 6 di R). tipo_posto: 0, 1, 2.
+       Nella variante `ordine = aperti_prima`: prima l'aperto, poi la propria categoria, poi C. B3-0: R si ignora,
+       i q_l posti sono tutti aperti (tipo 2) e `ordine` non conta.
+H-B3-5 Residui e secondo giro, in due fasi distinte.
+       (a) Finiti i gruppi, i residui in ordine di lotteria prendono il lotto con la massima utilità dichiarata
+           tra quelli dove hanno un posto ammissibile con le regole del passaggio. I posti riservati altrui restano chiusi.
+       (b) Poi il secondo giro della regola comune: i nuclei ancora senza lotto, in ordine di lotteria, scelgono per
+           utilità dichiarata tra i lotti con un posto vuoto di qualunque voce. Lo occupano come aperto (tipo 2).
+       In B3-0 la fase (b) è vuota.
+H-B3-6 Parità nell'argmax (gruppo e singolo): vince l'indice di lotto più basso, come per A4 (deviazione del 28/11).
+       I gruppi non hanno parità, perché la lotteria è una permutazione.
+H-B3-7 Utilità dichiarata: w_i · x̃_il sui 5 criteri di `nuclei_sim.criteri(ist)` (X), senza le penalità P, secondo
+       la formula del §5.1. Partecipano tutti gli N nuclei dell'istanza, non solo T*.
+H-B3-8 Deviazione "raddoppia" (§3.6), nelle celle G2_base con r = 0…99 e per entrambe le varianti.
+       - Per ogni nucleo i di `dev`: w[i] = segnale_deviato(cella, r, i); si riesegue tutto B3 (k-medie comprese)
+         con lo stesso seme interno; si registra il lotto di i.
+       - tronca3, scambia12 e rifiuta non si applicano: B3 non usa le liste. Coincide con conto_esecuzioni.csv.
+H-B3-9 Riga di comando: `python3 -I metodo.py <cella> <r0> <r1> <cartella>`, con le repliche r0…r1 **comprese**.
+       Se si chiede una replica inesistente l'errore è visibile, invece di saltarne una in silenzio.
+       File gzip con mtime = 0, così lo stesso contenuto ha lo stesso hash. In tempi.csv le deviazioni compaiono come
+       variante "B3-R:raddoppia" / "B3-0:raddoppia", con i secondi totali delle 20 riesecuzioni della replica.
+       Gli esiti .csv.gz vanno in esperimenti/_cache/sigilli/B3_cluster/ (nota del coordinatore); nel repo SIGILLO.txt e tempi.csv.
+H-B3-10 Celle con cambia_input = 0 per B3 (σ, m', m, K, β, passo, veto, pesi, α, spinte; B3-0 nelle celle ris_*):
+       B3 non legge quei parametri, quindi l'esito si riusa (§5.4) [I, dal codice: B3 usa solo w, X, q, R, cat, banda, lotteria e ordine].
+
+Nessun punto del §5.1 mi risulta contraddittorio o impossibile. Una nota strutturale [I], non un difetto:
+con k = L = 40 i gruppi hanno in media N/L = 200 membri, contro q_l ≈ 21 posti in media. Gran parte dei posti
+va quindi ai residui, che scelgono uno per uno.
+
+2. PREVISIONE DEI TEMPI (§5.4)
+
+Misura del 29/11 su PROVVISORIO_G2_base, r = 0, 1, 2 (40 × 8.000, veri finti), un solo processo, macchina
+condivisa a 4 CPU con carico medio fra 4,8 e 7,6 durante la misura [V]:
+- esecuzione principale (una variante, una replica): mediana 1,86 s, minimo 0,97 s, massimo 2,28 s (6 esecuzioni);
+- una riesecuzione di deviazione: mediana 1,48 s, minimo 0,72 s, massimo 2,61 s (6 blocchi da 20).
+Circa l'85% del tempo va nelle 100 chiamate a `vq` di scipy (profilo su r = 0) [V].
+Conto delle esecuzioni (conto_esecuzioni.csv): B3 = 28.000, cioè 24.000 principali + 4.000 di deviazione [V].
+Stima: 24.000 × 1,86 + 4.000 × 1,48 ≈ 14,1 h con le mediane; ≈ 18,1 h con i massimi [V, calcolo].
+Budget: 72 h per agente. B3 ci sta anche nel caso peggiore misurato, e nessun ripiego scatta per B3.
+La stima del preparatore era 0,98 h: la misura è circa 14 volte più alta, ma resta sotto il budget [V].
+Occupazione: ≈ 22 kB di esito .csv.gz per replica e variante, quindi ≈ 0,5 GB per tutta la campagna, fuori da git [I, estrapolazione].
