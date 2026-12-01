@@ -125,11 +125,7 @@ class Corsa:
             np.savez_compressed(f, x=x, dtype=np.array(a.dtype.str), shape=np.array(a.shape))
         return h
 
-    def _carica(self, h):  # solo blob citati da un blocco valido, con hash del contenuto uguale al nome
-        z = np.load(os.path.join(self._blob, h + ".npz")); dt, sh = np.dtype(str(z["dtype"])), tuple(z["shape"])
-        a = np.unpackbits(z["x"])[:int(np.prod(sh))].reshape(sh).astype(bool) if dt == bool else z["x"].astype(dt).reshape(sh)
-        if _h({"a": a}) != h: raise PermissionError(f"blob {h} manomesso")
-        return a
+    def _carica(self, h): return _carica_blob(self._blob, h)
 
     def _scrivi(self, rec, out=None):
         if self._righe is None: return
@@ -275,3 +271,10 @@ def _leggi_blocchi(f):
         else: cur.append(x)
     if cur: raise PermissionError(f"blocco senza 'fine' in {f}")
     return out
+
+
+def _carica_blob(d, h):  # solo blob citati da un blocco valido, con hash del contenuto uguale al nome
+    z = np.load(os.path.join(d, h + ".npz")); dt, sh = np.dtype(str(z["dtype"])), tuple(int(x) for x in z["shape"])
+    a = np.unpackbits(z["x"])[:int(np.prod(sh))].reshape(sh).astype(bool) if dt == bool else z["x"].astype(dt).reshape(sh)
+    if _h({"a": a}) != h: raise PermissionError(f"blob {h} manomesso")
+    return a

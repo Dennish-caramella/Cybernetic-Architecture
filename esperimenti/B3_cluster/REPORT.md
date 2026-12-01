@@ -15,7 +15,7 @@ Congiunta §3.0, §3.6, §4.5, §5.1–§5.7 e Deviazioni; INTERFACCIA.md e `nuc
 - Deviazione "raddoppia" su G2_base, r 0–99. Letture H-B3-1…10 in `esecuzioni/00_preregistrazione.txt`.
 
 ## 4. Risultati
-- 5 test su 5 [V]: esito atteso su un caso a mano in entrambi gli ordini; secondo giro; proiezione; proprietà del §4.5 p.2 su 20 piccole e 3 G2 (capacità, idoneità dei posti di tipo 0 e 1, solo tipo 2 in B3-0, nessun posto libero con esclusi); riproducibilità byte per byte.
+- (1/12, interfaccia 1-bis) 6 test su 6 con il rigioco senza veri; tempi 9,1–27,0 h su 29.800 esecuzioni secondo il carico della macchina [V misura, I stima]. Prima: 5 test su 5 [V]: esito atteso su un caso a mano in entrambi gli ordini; secondo giro; proiezione; proprietà del §4.5 p.2 su 20 piccole e 3 G2 (capacità, idoneità dei posti di tipo 0 e 1, solo tipo 2 in B3-0, nessun posto libero con esclusi); riproducibilità byte per byte.
 - Tempi (macchina carica, 4,8–7,6 su 4 CPU): mediana 1,86 s per esecuzione principale, 1,48 s per deviazione; campagna (28.000 esecuzioni) **14,1 h**, 18,1 h con i massimi, contro 72 h. La stima del preparatore (0,98 h) era circa 14 volte più bassa; l'85% del tempo va in `kmeans2` [V].
 
 ## 5. Esito

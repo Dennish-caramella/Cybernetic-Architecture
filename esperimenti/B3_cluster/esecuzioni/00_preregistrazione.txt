@@ -63,3 +63,30 @@ Stima: 24.000 × 1,86 + 4.000 × 1,48 ≈ 14,1 h con le mediane; ≈ 18,1 h con 
 Budget: 72 h per agente. B3 ci sta anche nel caso peggiore misurato, e nessun ripiego scatta per B3.
 La stima del preparatore era 0,98 h: la misura è circa 14 volte più alta, ma resta sotto il budget [V].
 Occupazione: ≈ 22 kB di esito .csv.gz per replica e variante, quindi ≈ 0,5 GB per tutta la campagna, fuori da git [I, estrapolazione].
+
+3. AGGIORNAMENTO 2026-12-01: INTERFACCIA 1-bis (commit 2604c71), prima di ogni istanza vera e di ogni esito
+Lette di nuovo: preparatore/INTERFACCIA.md (versione 1-bis), nuclei_sim.py, istanza_esempio/LEGGIMI.md, la sezione
+"Deviazioni" della congiunta (voci del 29/11, (a)–(g)) e conto_esecuzioni.csv / conto_per_agente.csv [V].
+Cambi nel codice (nessun cambio nelle letture H-B3-2…H-B3-10):
+- metodo.py: niente più nuclei_sim.segnale_deviato. Nelle deviazioni si chiama
+  ns.Corsa(cella, r, variante, devia=(i, "raddoppia")).segnale_deviato(), una Corsa per riesecuzione.
+  L'istanza si legge con ns.istanza (`lotteria` ora sta nel componente `casuali`; la chiave non cambia).
+  Le esecuzioni principali di B3 non chiamano il simulatore (contratto §2.2: "nessuna"), quindi non creano registro.
+  Non si usano nomi `_` del simulatore.
+- H-B3-1 confermata: secondo nuclei_sim.py (`_proietta`, commento "come a4.proietta") la proiezione del preparatore è
+  la stessa di metodo.proietta: negativi a 0, rinormalizzazione, riga nulla = pesi uguali [V sul simulatore; a4 non letto].
+  Il dubbio aperto della prima stesura si chiude.
+- test_metodo.py:
+  - test_proprieta gira anche su PROVVISORIO_piccole_q (20 repliche, q > 1, riserve non nulle) e con entrambi gli ordini;
+  - test_riproducibile usa piccole_q;
+  - nuovo test_rigioco: corsa con i veri finti e registro in una cartella temporanea, poi riesecuzione senza PREP_VERI
+    dal solo registro (§5.2 p.6 a). Esiti e deviazioni devono avere hash identici.
+- Conto 1-bis: B3 = 29.800 esecuzioni, cioè 25.800 principali (ora anche 4 celle ris_senza_C a R = 500 per B3-R)
+  + 4.000 di deviazione [V].
+Tempi 1-bis, PROVVISORIO_G2_base r = 0, 1, 2, un processo, registro in una cartella temporanea [V]:
+- misura del 29/11, carico medio 9,6–11,3 su 4 CPU: principale mediana 2,99 s (2,34–3,26); deviazione 3,01 s (2,67–3,26)
+  → 24,8 h con le mediane, 27,0 h con i massimi;
+- misura del 01/12, carico medio da 0,6 all'avvio a 7,9 alla fine: principale mediana 1,03 s (0,51–2,40);
+  deviazione 1,60 s (0,56–2,47) → 9,1 h con le mediane, 19,9 h con i massimi.
+Gli hash per replica delle due misure coincidono. Registro delle deviazioni: ≈ 0,75 MB per 3 repliche.
+Previsione: fra 9 e 27 h secondo il carico della macchina, sotto le 72 h del §5.4. Per B3 non scatta nessun ripiego.

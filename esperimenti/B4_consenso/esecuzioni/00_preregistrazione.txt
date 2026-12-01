@@ -63,3 +63,8 @@ Stima: B4-R 16.000 × 2,85 + 6.000 × 2,23 = 16,4 h; B4-0 13.400 × 2,08 + 6.000
 Registro del simulatore: ≈ 1,5 MB per corsa (B4-R principale 1,8 MB; 529 MB per le 3 repliche con 360 corse deviate). Con il registro
 obbligatorio nelle 4 celle principali (4.000 corse) e nelle 12.000 corse deviate di G2_base: ≈ 23 GB [I], contro 16 GB liberi sul disco
 il 29/11 [V, df]. Va risolto prima della campagna (compattazione in corso dal preparatore).
+
+2026-12-01 (agente B4, dopo la decisione del coordinatore in esecuzioni/registro.txt, prima di ogni istanza vera): H-B4-1…10 accettate.
+       b4_registro.csv.gz completo solo nelle 4 celle principali (G1/G2 × base/S5; il prefisso PROVVISORIO_ si ignora); nelle altre celle
+       il file ha solo l'intestazione. Nuovo b4_conteggi.csv, per ogni cella, replica e variante: veti (tentativi vietati, come le righe
+       "veto" di H-B4-5), ingressi (nuclei con un lotto), dev_stabili (righe di H-B4-4). Test rifatti: tutti OK.
