@@ -1,6 +1,7 @@
 """B2, ottimizzazione dall'alto (congiunta §5.1 B2, D12 e; DD-8 (a); §5.4 ripiego; §5.7 Independent Markets).
-Uso: python3 -I metodo.py <cella> <r0> <r1> <cartella_uscita> [--senza-deviazioni]   (repliche r0 ... r1-1)
---senza-deviazioni: per la riesecuzione pulita (rigioco), dove le corse deviate non si rigiocano (INTERFACCIA 1-ter §2.4, §7 p.3).
+Uso: python3 -I metodo.py <cella> <r0> <r1> <cartella_uscita> [--rigioco]   (repliche r0 ... r1-1)
+--rigioco: riesecuzione pulita; salta le corse deviate, che non si rigiocano (INTERFACCIA 1-ter §2.4, §7 p.3): deviazioni.csv.gz
+con la sola intestazione.
 Cartella d'uscita della campagna: esperimenti/_cache/sigilli/B2_ottimizzazione/<cella>/ (fuori da git); nel repo SIGILLO.txt e tempi.csv.
 Scrive esito_sigillato.csv.gz, deviazioni.csv.gz, tempi.csv, b2_registro.csv, SIGILLO.txt (formato: INTERFACCIA.md §3,
 .csv.gz per la deviazione del 29/11). Se una replica non dà una soluzione ammissibile entro 60 s: scrive il registro ed esce con 3.
@@ -141,7 +142,7 @@ def main(cella, r0, r1, out, deviazioni=True):
             for i in I["dev"]:
                 t1 = time.perf_counter(); W2 = W.copy()
                 try: W2[i] = ns.Corsa(cella, r, "B2", devia=(int(i), "raddoppia")).segnale_deviato()
-                except PermissionError as e: sys.exit(f"{e}: nel rigioco usare --senza-deviazioni")
+                except PermissionError as e: sys.exit(f"{e}: nel rigioco usare --rigioco")
                 w2 = pesi_comuni(W2, regola)
                 if np.array_equal(w2, wbar): lot2, reg2 = lot, dict(stato_lp="riuso: w̄ identico al bit")  # stesso programma, esito deterministico
                 else:
@@ -165,6 +166,6 @@ def main(cella, r0, r1, out, deviazioni=True):
 
 
 if __name__ == "__main__":
-    a = [x for x in sys.argv[1:] if x != "--senza-deviazioni"]
+    a = [x for x in sys.argv[1:] if x != "--rigioco"]
     if len(a) != 4 or len(sys.argv) - 1 - len(a) > 1: sys.exit(__doc__)
-    main(a[0], int(a[1]), int(a[2]), a[3], deviazioni="--senza-deviazioni" not in sys.argv)
+    main(a[0], int(a[1]), int(a[2]), a[3], deviazioni="--rigioco" not in sys.argv)

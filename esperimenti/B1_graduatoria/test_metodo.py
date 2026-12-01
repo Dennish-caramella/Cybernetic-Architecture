@@ -1,4 +1,5 @@
-"""Test di B1 (congiunta §4.5 p.2, p.3; §5.1 B1). Uso: PREP_ISTANZE=... PREP_VERI=... python3 -I test_metodo.py
+"""Test di B1 (congiunta §4.5 p.2, p.3; §5.1 B1). Uso: python3 -I test_metodo.py con le variabili del simulatore
+(INTERFACCIA §2.5, §5: istanze di prova e veri finti).
 Istanze: PROVVISORIO_piccole (20 repliche, L=5, N=30, q=1), PROVVISORIO_piccole_q (20, L=5, N=60, Q=20), PROVVISORIO_G2_base (3, 40 x 8.000).
 Il registro del simulatore va in PREP_REGISTRO (default: cartella temporanea)."""
 import os, sys, tempfile
@@ -63,14 +64,14 @@ def test_file_deterministici():
 
 
 def test_rigioco():
-    """Riesecuzione pulita (§5.2 p.6 a; INTERFACCIA 1-ter §2.5): processo con PREP_VERI e registro nuovo, poi processo senza PREP_VERI.
-    Stesso esito byte per byte; nel rigioco nessuna deviazione (le corse deviate non si rigiocano)."""
+    """Riesecuzione pulita (§5.2 p.6 a; INTERFACCIA 1-ter §2.5): processo con l'ambiente completo e registro nuovo, poi processo con
+    `--rigioco` e il solo ambiente pulito (istanze, registro, agente; niente veri). Stesso esito byte per byte; nessuna deviazione."""
     import subprocess
     reg, a, b = tempfile.mkdtemp(), tempfile.mkdtemp(), tempfile.mkdtemp(); env = dict(os.environ, PREP_REGISTRO=reg)
-    pulito = {k: v for k, v in env.items() if k != "PREP_VERI"}; me = os.path.join(os.path.dirname(os.path.abspath(__file__)), "metodo.py")
+    pulito = {k: env[k] for k in ("PATH", "PREP_ISTANZE", "PREP_REGISTRO", "PREP_AGENTE") if k in env}; me = os.path.join(os.path.dirname(os.path.abspath(__file__)), "metodo.py")
     for cella, r1 in (("PROVVISORIO_piccole", 20), ("PROVVISORIO_piccole_q", 20), ("PROVVISORIO_G2_base", 3)):
         subprocess.run([sys.executable, "-I", me, cella, "0", str(r1), a], env=env, check=True)
-        subprocess.run([sys.executable, "-I", me, cella, "0", str(r1), b], env=pulito, check=True)
+        subprocess.run([sys.executable, "-I", me, cella, "0", str(r1), b, "--rigioco"], env=pulito, check=True)
         p = f"{cella}_r000-{r1:03d}"
         assert open(os.path.join(a, p, "esito_sigillato.csv.gz"), "rb").read() == open(os.path.join(b, p, "esito_sigillato.csv.gz"), "rb").read(), cella
         assert len(pd.read_csv(os.path.join(b, p, "deviazioni.csv.gz"))) == 0
@@ -80,4 +81,4 @@ if __name__ == "__main__":
     test_punteggio(); print("punteggio: ok")
     ndev = sum(controlla(c, r) for c, r in CASI); print(f"capacità, liste, stabilità sulla priorità, tipo di posto, determinismo, deviazioni ({ndev}): ok su {len(CASI)} istanze")
     test_file_deterministici(); print("file del sigillo deterministici: ok")
-    test_rigioco(); print("rigioco senza PREP_VERI (43 repliche): stesso esito, nessuna deviazione: ok")
+    test_rigioco(); print("rigioco con --rigioco e ambiente pulito (43 repliche): stesso esito, nessuna deviazione: ok")

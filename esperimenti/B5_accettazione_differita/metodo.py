@@ -1,8 +1,10 @@
 """B5 - accettazione differita con riserve (congiunta §5.1 "B5" e "funzione di scelta del lotto con riserve", §3.0 priorità, §3.6 deviazioni,
 §5.2 p.4 sigillo, Deviazioni 29/11: .csv.gz invece di .parquet; INTERFACCIA.md §1-§3, §6).
 
-Uso: python3 -I metodo.py <cella> <r0> <r1> <cartella_uscita>   (repliche r0 <= r < r1)
-Env: PREP_ISTANZE (istanze), PREP_VERI e PREP_REGISTRO (usati solo dal simulatore, INTERFACCIA 1-bis §2.5),
+Uso: python3 -I metodo.py <cella> <r0> <r1> <cartella_uscita> [--rigioco]   (repliche r0 <= r < r1)
+--rigioco: riesecuzione dal registro (§5.2 p.6 a; INTERFACCIA 1-ter §7 p.3): si saltano le corse deviate, che non si rigiocano
+(deviazioni.csv.gz con la sola intestazione). Regola comune del coordinatore.
+Env: PREP_ISTANZE (istanze), PREP_REGISTRO e le altre variabili del simulatore (lette solo da lui, INTERFACCIA §2.5),
 PREP_SIM (cartella di nuclei_sim.py; default ../preparatore). Simulatore: solo ns.Corsa(cella, r, "B5", devia), .ist e .lista() una volta
 (contratto d'uso di B5, INTERFACCIA §2.2); nessun nome con "_" di nuclei_sim.
 B5 non usa casualità interna: la lotteria è pubblica (flusso [2]) e le liste vengono dal simulatore. Il flusso riservato
@@ -56,7 +58,7 @@ def scrivi_gz(df, path):  # gzip con mtime = 0 e senza nome: stesso contenuto, s
     with open(path, "wb") as f, gzip.GzipFile(filename="", fileobj=f, mode="wb", mtime=0) as g: g.write(df.to_csv(index=False).encode())
 
 
-def main(cella, r0, r1, out):
+def main(cella, r0, r1, out, rigioco=False):
     os.makedirs(out, exist_ok=True)
     esiti, devs, tempi, hr = [], [], [], []
     for r in range(r0, r1):
@@ -67,14 +69,13 @@ def main(cella, r0, r1, out):
         esiti.append(pd.DataFrame(dict(cella=cella, replica=r, variante="B5", nucleo=np.arange(N), lotto=lotto, tipo_posto=tipo)))
         tempi.append((cella, r, "B5", round(t1 - t0, 4))); hr.append(f"replica {cella} B5 {r} {h_replica(lotto, tipo)}")
         del c  # chiude la Corsa: il simulatore scrive il suo blocco di registro (INTERFACCIA 1-ter §7 p.3)
-        # deviazioni: stessa condizione del simulatore (G2_base; PROVVISORIO_G2_base in sviluppo); solo con i veri, perché le corse
-        # deviate non si registrano né si rigiocano (1-ter §7 p.3): in rigioco si rifà solo l'esito
-        if cella.endswith("G2_base") and r < 100 and "PREP_VERI" in os.environ:
+        # deviazioni: stessa condizione del simulatore (G2_base; PROVVISORIO_G2_base in sviluppo); non in rigioco
+        if cella.endswith("G2_base") and r < 100 and not rigioco:
             for i in map(int, ist["dev"]):
                 for d in DEV: devs.append((cella, r, "B5", i, d, int(da(ns.Corsa(cella, r, "B5", (i, d)).lista(), *arg)[0][i])))
             tempi.append((cella, r, "B5/deviazioni", round(time.perf_counter() - t1, 4)))
-    files = {"esito_sigillato.csv.gz": pd.concat(esiti, ignore_index=True)}
-    if devs: files["deviazioni.csv.gz"] = pd.DataFrame(devs, columns=["cella", "replica", "variante", "nucleo", "deviazione", "lotto"])
+    files = {"esito_sigillato.csv.gz": pd.concat(esiti, ignore_index=True),
+             "deviazioni.csv.gz": pd.DataFrame(devs, columns=["cella", "replica", "variante", "nucleo", "deviazione", "lotto"])}
     for n, df in files.items(): scrivi_gz(df, os.path.join(out, n))
     pd.DataFrame(tempi, columns=["cella", "replica", "variante", "secondi"]).to_csv(os.path.join(out, "tempi.csv"), index=False)
     righe = [f"{hashlib.sha256(open(os.path.join(out, n), 'rb').read()).hexdigest()}  {n}" for n in [*files, "tempi.csv"]]
@@ -82,4 +83,5 @@ def main(cella, r0, r1, out):
 
 
 if __name__ == "__main__":
-    main(sys.argv[1], int(sys.argv[2]), int(sys.argv[3]), sys.argv[4])
+    a = [x for x in sys.argv[1:] if x != "--rigioco"]
+    main(a[0], int(a[1]), int(a[2]), a[3], rigioco="--rigioco" in sys.argv[1:])

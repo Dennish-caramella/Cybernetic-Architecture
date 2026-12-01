@@ -1,6 +1,6 @@
 """Test di B2 (congiunta §4.5 p.2, p.3, p.5; ottimalità con controllo indipendente). python3 -I test_metodo.py
-Serve PREP_ISTANZE (istanza_esempio). Non serve PREP_VERI: lo script gira senza veri (nessuna deviazione sulle istanze usate qui)."""
-import itertools, os, subprocess, sys, tempfile, unittest
+Serve PREP_ISTANZE (istanza_esempio). I processi separati (determinismo, rigioco) ricevono un ambiente scritto per elenco, senza i veri."""
+import gzip, itertools, os, subprocess, sys, tempfile, unittest
 import numpy as np
 from scipy.optimize import linear_sum_assignment
 from scipy.sparse import csr_matrix
@@ -8,6 +8,7 @@ from scipy.sparse.csgraph import maximum_flow
 
 QUI = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, QUI)
 import metodo as B2  # noqa: E402
+SENZA_VERI = {n: os.environ[n] for n in ("PATH", "HOME", "TMPDIR", "PREP_ISTANZE", "PREP_REGISTRO") if n in os.environ}
 ns = B2.ns
 
 
@@ -147,13 +148,15 @@ class TestGrande(unittest.TestCase):
         print(f"\n[G2 r0] riservati {I['R'][:, :6].sum()}, coperti {cop}, scarti {scarti:.6f}, intero {reg['rilassamento_intero']}, "
               f"{reg['secondi_solutore']:.1f} s")
         self.assertIsNone(B2.risolvi(U, *a, limite=1e-4)[0])
-        # rigioco (INTERFACCIA 1-ter): senza veri e con --senza-deviazioni lo script dà lo stesso hash; senza l'opzione si ferma
-        env = {n: v for n, v in os.environ.items() if n != "PREP_VERI"}; out = tempfile.mkdtemp(); cmd = [sys.executable, "-I", os.path.join(QUI, "metodo.py"),
+        # rigioco (INTERFACCIA 1-ter): senza veri e con --rigioco lo script dà lo stesso hash; senza l'opzione si ferma
+        env = SENZA_VERI; out = tempfile.mkdtemp(); cmd = [sys.executable, "-I", os.path.join(QUI, "metodo.py"),
                "PROVVISORIO_G2_base", "0", "1"]
-        subprocess.run(cmd + [out, "--senza-deviazioni"], check=True, env=env, capture_output=True)
+        subprocess.run(cmd + [out, "--rigioco"], check=True, env=env, capture_output=True)
         self.assertIn(f"replica PROVVISORIO_G2_base B2 0 {B2.sha_replica(lot, tipo)}\n", open(os.path.join(out, "SIGILLO.txt")).read())
+        dv = open(os.path.join(out, "deviazioni.csv.gz"), "rb").read()
+        self.assertEqual(gzip.decompress(dv).decode().strip(), "cella,replica,variante,nucleo,deviazione,lotto")  # solo intestazione
         p = subprocess.run(cmd + [tempfile.mkdtemp()], env=env, capture_output=True, text=True)
-        self.assertNotEqual(p.returncode, 0); self.assertIn("--senza-deviazioni", p.stderr)
+        self.assertNotEqual(p.returncode, 0); self.assertIn("--rigioco", p.stderr)
 
 
 class TestDeterminismo(unittest.TestCase):  # §4.5 p.3: due processi, stessi hash per replica
@@ -162,7 +165,7 @@ class TestDeterminismo(unittest.TestCase):  # §4.5 p.3: due processi, stessi ha
         for k in (1, 2):
             out = os.path.join(base, f"b2_det{k}")
             subprocess.run([sys.executable, "-I", os.path.join(QUI, "metodo.py"), "PROVVISORIO_piccole_q", "0", "20", out], check=True,
-                           env={n: v for n, v in os.environ.items() if n != "PREP_VERI"}, capture_output=True)
+                           env=SENZA_VERI, capture_output=True)
             righe.append([x for x in open(os.path.join(out, "SIGILLO.txt")) if not x.rstrip().endswith(("tempi.csv", "b2_registro.csv"))])
         self.assertEqual(righe[0], righe[1])
 

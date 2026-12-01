@@ -196,3 +196,5 @@ principale studenti fuori sede
 principale giovani coppie
 principale nessuna categoria
 principale tutti
+F1_con_E00170 famiglie con figli minorenni
+F1_con_E00170 anziani soli

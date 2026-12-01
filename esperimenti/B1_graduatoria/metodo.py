@@ -1,12 +1,12 @@
 """B1, graduatoria (congiunta §5.1 B1, DD-4 (a); scelte [H] in esecuzioni/00_preregistrazione.txt).
 
-Uso:  python3 -I metodo.py <cella> <r0> <r1> <cartella_uscita>   repliche r0..r1-1, file in <cartella_uscita>/<cella>_r<r0>-<r1>/
+Uso:  python3 -I metodo.py <cella> <r0> <r1> <cartella_uscita> [--rigioco]   repliche r0..r1-1, file in <cartella_uscita>/<cella>_r<r0>-<r1>/;
+      --rigioco (riesecuzione pulita, §5.2 p.6 a): salta le corse deviate, che non si rigiocano (deviazioni.csv.gz solo intestazione)
       python3 -I metodo.py sigilla <cartella_uscita> [<dest> <repo>] riunisce le parti: csv.gz e SIGILLO.txt in <dest>/
                                                                     (default esperimenti/_cache/sigilli/B1_graduatoria, fuori da git),
                                                                     copia di SIGILLO.txt e tempi.csv in <repo>/ (default sigillo/ accanto a questo file)
 Simulatore: nuclei_sim.Corsa(cella, r, "B1", devia), una Corsa base e una lista() per replica (INTERFACCIA 1-ter §2.2, §7).
-Nel rigioco (senza PREP_VERI) si calcola solo l'esito: le deviazioni richiedono il simulatore dal vero.
-Variabili d'ambiente: PREP_ISTANZE, PREP_VERI, PREP_REGISTRO (lette solo dal simulatore). Nessuna casualità interna:
+Variabili d'ambiente: quelle del simulatore (INTERFACCIA §2.5), lette solo da nuclei_sim. Nessuna casualità interna:
 lo spareggio è la lotteria pubblica, quindi SeedSequence([20261128, r, 1]) non viene usato."""
 import glob, gzip, hashlib, os, shutil, sys, time
 import numpy as np
@@ -45,7 +45,7 @@ def hash_replica(lotto, tipo):
     return hashlib.sha256(np.asarray(lotto, "<i4").tobytes() + np.asarray(tipo, "<i1").tobytes()).hexdigest()
 
 
-def replica(cella, r):
+def replica(cella, r, rigioco=False):
     """-> (esito DataFrame, deviazioni DataFrame, tempi list)."""
     t0 = time.perf_counter()
     c = sim.Corsa(cella, r, "B1"); ist = c.ist; o = ordine(ist)
@@ -53,7 +53,7 @@ def replica(cella, r):
     tempi = [(cella, r, "B1", time.perf_counter() - t0)]
     esito = pd.DataFrame(dict(cella=cella, replica=r, variante="B1", nucleo=np.arange(len(lotto)), lotto=lotto, tipo_posto=tipo))
     dev = []
-    if cella.endswith("G2_base") and r < 100 and "PREP_VERI" in os.environ:  # le corse deviate non si rigiocano (INTERFACCIA 1-ter §2.4) [H]
+    if cella.endswith("G2_base") and r < 100 and not rigioco:  # le corse deviate non si rigiocano (INTERFACCIA 1-ter §2.4)
         t0 = time.perf_counter()
         for i in ist["dev"]:
             for d in DEVIAZIONI:
@@ -67,11 +67,11 @@ def scrivi_gz(df, path):  # gzip senza data né nome nell'intestazione: stessi b
         g.write(df.to_csv(index=False, lineterminator="\n").encode())
 
 
-def esegui(cella, r0, r1, out):
+def esegui(cella, r0, r1, out, rigioco=False):
     d = os.path.join(out, f"{cella}_r{r0:03d}-{r1:03d}"); os.makedirs(d, exist_ok=True)
     E, D, T = [], [], []
     for r in range(r0, r1):
-        e, dv, t = replica(cella, r); E.append(e); D.append(dv); T += t
+        e, dv, t = replica(cella, r, rigioco); E.append(e); D.append(dv); T += t
     scrivi_gz(pd.concat(E), os.path.join(d, "esito_sigillato.csv.gz"))
     scrivi_gz(pd.concat(D), os.path.join(d, "deviazioni.csv.gz"))
     pd.DataFrame(T, columns=["cella", "replica", "variante", "secondi"]).to_csv(os.path.join(d, "tempi.csv"), index=False)
@@ -98,4 +98,4 @@ def sigilla(out, dest=DEST, repo=REPO):
 if __name__ == "__main__":
     a = sys.argv[1:]
     if a[0] == "sigilla": sigilla(*a[1:4])
-    else: esegui(a[0], int(a[1]), int(a[2]), a[3])
+    else: esegui(a[0], int(a[1]), int(a[2]), a[3], a[4:] == ["--rigioco"])

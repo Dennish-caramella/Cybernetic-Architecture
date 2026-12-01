@@ -1,7 +1,8 @@
-"""Test di B5 (congiunta §4.5 p.1-4). Uso: PREP_VERI=<veri finti> PREP_ISTANZE=<istanze> PREP_REGISTRO=<cartella temporanea> python3 -I test_metodo.py
+"""Test di B5 (congiunta §4.5 p.1-4). Uso: python3 -I test_metodo.py, con le variabili del simulatore per i veri finti
+(INTERFACCIA §5), PREP_ISTANZE=<istanze> e PREP_REGISTRO=<cartella temporanea>.
 Istanze di sviluppo (INTERFACCIA 1-bis §5): PROVVISORIO_piccole (20 x L=5, N=30, q=1), PROVVISORIO_piccole_q (20 x L=5, N=60, Q=20,
 con riserve), entrambe con da_atteso.npz, e PROVVISORIO_G2_base (3 x 40 x 8.000)."""
-import hashlib, os, subprocess, sys, tempfile
+import gzip, os, subprocess, sys, tempfile
 import numpy as np
 
 QUI = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, QUI)
@@ -95,16 +96,20 @@ def test_deviazioni():  # troncare o scambiare non migliora mai il lotto sulla l
                 ld = M.da(ns.Corsa(cella, r, "B5", (i, d)).lista(), *arg)[0][i]; assert pos(i, ld) >= pos(i, lotto[i]), (r, i, d)
 
 
-def test_determinismo():  # §4.5 p.3: stessa uscita rieseguendo; poi rigioco senza PREP_VERI in un processo nuovo (§5.2 p.6 a)
+def test_determinismo():  # §4.5 p.3: stessa uscita rieseguendo; poi rigioco in un processo nuovo senza i veri (§5.2 p.6 a)
     with tempfile.TemporaryDirectory() as t:
         os.environ["PREP_REGISTRO"] = os.path.join(t, "registro")
         for k in "ab": M.main("PROVVISORIO_G2_base", 0, 2, os.path.join(t, k))  # due blocchi per replica; il rigioco legge il primo
-        env = {k: v for k, v in os.environ.items() if k != "PREP_VERI"}
-        subprocess.run([sys.executable, "-I", os.path.join(QUI, "metodo.py"), "PROVVISORIO_G2_base", "0", "2", os.path.join(t, "c")], env=env, check=True)
+        env = {k: os.environ[k] for k in ("PATH", "PREP_ISTANZE", "PREP_REGISTRO") if k in os.environ}  # ambiente minimo: niente veri
+        subprocess.run([sys.executable, "-I", os.path.join(QUI, "metodo.py"), "PROVVISORIO_G2_base", "0", "2", os.path.join(t, "c"), "--rigioco"],
+                       env=env, check=True)
         s = [[x for x in open(os.path.join(t, k, "SIGILLO.txt")).read().splitlines() if "tempi" not in x] for k in "abc"]
         assert s[0] == s[1], s
         assert sum(x.startswith("replica") for x in s[0]) == 2 and any("deviazioni.csv.gz" in x for x in s[0])
-        assert s[2] == [x for x in s[0] if "deviazioni" not in x], s  # rigioco: stesso esito, nessuna deviazione
+        rep = lambda v: [x for x in v if x.startswith("replica") or "esito" in x]
+        assert rep(s[2]) == rep(s[0]), s  # rigioco: stesso esito per replica
+        dv = gzip.open(os.path.join(t, "c", "deviazioni.csv.gz"), "rt").read().splitlines()
+        assert dv == ["cella,replica,variante,nucleo,deviazione,lotto"], dv  # nessuna corsa deviata
 
 if __name__ == "__main__":
     for f in (test_scelta_a_mano, test_istanze, test_deviazioni, test_determinismo):
