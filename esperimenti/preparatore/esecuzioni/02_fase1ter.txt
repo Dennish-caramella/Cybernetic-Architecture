@@ -1,0 +1,80 @@
+PREPARATORE — FASE 1-TER: correzioni dopo la revisione del diff 1-bis (REVISIONE_1bis.md, "passa con correzioni")
+e decisioni di Dennis del 1/12. Scritta il 2026-12-01, PRIMA di qualunque istanza vera. Seme FINTO 12345; S non usato.
+Marche: [V] verificato in sessione; [S] riferito da altri; [I] inferenza; [H] scelta da approvare; [L] lacuna.
+
+1. CORREZIONI
+C1  Registro a prova di manomissione (procedurale, non crittografica):
+    - un blocco gzip per Corsa, scritto in coda (append) alla chiusura della Corsa; nessun blocco sovrascrive gli altri;
+      catena: ogni blocco termina con lo SHA-256 del proprio contenuto e l'intestazione del successivo lo cita;
+    - registrate anche le `ammetti`; ogni veto registra lotto, entrante e numero di membri, così i membri si ricostruiscono;
+    - cartella per agente ($PREP_REGISTRO/<agente>/); PREP_AGENTE rifiuta le varianti di altri agenti;
+    - rigioco: la k-esima Corsa del processo legge il k-esimo blocco, solo se la catena è integra; legge solo blob citati
+      dal blocco, con hash uguale al nome; ammetti e chiamate non registrate rifiutate; le corse deviate non si rigiocano;
+    - controlla_registro.py (per il confronto): catena, una Corsa per replica e variante, contratto e ordine, membri dei veti
+      ricostruibili, blob integri, nessun file estraneo in _blob/.
+    Test t15 (rigioco in sottoprocesso), t22 (due Corse → segnalate; membri forzati → "non ricostruibili"; file depositato →
+    "estraneo"; riga alterata → catena rotta; PREP_AGENTE), t23 (B6 su istanze piccole con registro: forma e tipo conservati).
+    Corretto anche il difetto segnalato dall'agente di B6: risposte (N,K) piccole venivano scritte come stringa di bit 1-D;
+    ora solo i veti (1-D) vanno in linea, tutto il resto come blob con forma e tipo.
+C2  genera_scenario scrive in file temporanei e controlla le ancore PRIMA di rinominare; SHA-256 di richiedenti e ancore in
+    tabelle/popolazioni_sha256.json, controllati a ogni lettura; ancore ricontrollate a ogni lettura per le popolazioni che
+    usano il t̄ della base. Test t24 (arresto senza file in cache; hash diverso → arresto).
+C3  Testo completo della deviazione (c): §3.
+DISCO  Blocchi gzip, veti in bit dentro la riga, liste int8 e risposte in packbits nei blob compressi, proposte solo dove
+    servono (B6, G2_base, r < 100), corse deviate non registrate. Misura [V, veri finti, 3 repliche di G2_base, tutte le varianti,
+    passaggio di tipo B4 a un giro]: 2,17 MB per 3 (cella, replica) = 0,72 MB per (cella, replica); B4 0,33 MB, B6 0,28 MB,
+    B1 e B5 0,055 MB ciascuno, B0/B2/B3 trascurabili. Sulle 2.000 (cella, replica) principali ≈ 1,45 GB [I]; il secondo giro
+    di B4 aggiunge chiamate non misurate [L]: anche con B4 raddoppiato ≈ 2,1 GB, sotto i 4 GB.
+
+2. MINORI
+m1  Regola |C_i| di B6 = max(K, m′ + m) (al massimo L): proposti, poi i migliori per û fino a m′, poi casuali. Verificato [V, t13]:
+    uguale a B5 in base, K = 3, K = 10, m′ = 0, m = L (invariati) e ora anche in G2_m0 (5 = 5, B6 senza ricerca propria).
+m2  Ordine risposte1 → risposte2 → lista imposto in B6, B6-placebo, B6-U; proposte con lotti ripetuti in una riga rifiutate (t14).
+m3  Registro delle corse deviate non più scritto (non servono al §5.2 p.6 a). Limite: nelle celle non principali niente registro,
+    quindi né rigioco né traccia di più Corse (coerente con il §5.2 p.6 a, che rigioca solo le principali).
+m4  Testo della deviazione (e) corretto: §3.
+m5  Ogni istanza porta in par lo SHA-256 del MANIFEST dei veri e seme_vero; il simulatore si ferma se PREP_VERI non coincide,
+    e se gli id dei veri non coincidono con i nuclei dell'istanza.
+m6  Ingresso A1: A1_PERCENTILE = tabelle/primo_tempo/percentile_per_bacino.csv (stesso SHA-256 5c08b082…). Blocchi marcati
+    "DA AGGIORNARE" in testa a prepara.py per le consegne finali (A1 secondo tempo; tbar_na_escluso di A2).
+m7  t04 si salta se seme_vero (con i veri veri non si può verificare il flusso [3] senza S).
+m8  INTERFACCIA §3: .csv.gz.
+m9  netto_eq_ocse aggiunto ai veri (scala OCSE modificata) per la sensibilità descrittiva di E.
+m10 Tempi per esecuzione: [S], comunicati dal coordinatore il 29/11 (B0 0,04; B1 0,15; B2 9; B3 1,86; B5 0,24; B6 0,64 s);
+    il file sorgente di ciascun agente non è citato qui [L]: va indicato dal coordinatore nel conto finale.
+A2  Ingressi con hash del file per i t̄ e nuclei_ordine di S9_q05, S9_q09, S2_stud50k, S2_stud90k; verificato che i t̄ in cache
+    hanno lo stesso hash dei byte dell'array pubblicato da A2 (esito.json, esito_scenari.json) [V]. A2 accettata (Dennis, 1/12):
+    marche PROVVISORIO tolte; aggiunto accesso_fermate.csv (1ef0dd52…).
+
+3. DECISIONI DI DENNIS DEL 1/12 APPLICATE
+- celle G1_tbar_na_escluso e G2_tbar_na_escluso (popolazione base, R = 200, tutti i metodi) con tbar_na_escluso.npy di A2:
+  ingresso dichiarato con hash None ("DA AGGIORNARE"): il preparatore si ferma finché A2 non lo consegna e il coordinatore non
+  ne scrive l'hash;
+- cella G2_ris_votate → G2_ris_richiedenti, regola "richiedenti" (quote della partizione tra i nuclei dell'istanza, minimo 50%
+  della quota su T* per le 5 categorie, eccesso tolto agli aperti); IM tolto dal codice del preparatore;
+- accesso_fermata_s per lotto nell'istanza pubblica.
+
+4. TESTI PROPOSTI PER LE DEVIAZIONI DELLA CONGIUNTA (sostituiscono (a), (b), (c), (e) del 29/11)
+(a) "§5.2 p.6 (a), riesecuzione pulita. Il simulatore, quando ha i veri, registra ogni chiamata e risposta (un blocco per Corsa,
+    con catena di hash) in un registro per agente; le corse vere le lancia il coordinatore con PREP_VERI e PREP_AGENTE nel suo
+    comando, e gli agenti consegnano codice. Il codice del metodo gira nello stesso processo del simulatore e vede PREP_VERI:
+    la separazione resta procedurale (§5.2 p.7). Difese: (1) la riesecuzione pulita usa il simulatore in modalità rigioco,
+    senza PREP_VERI, senza file dei veri e senza S, e rileva gli usi ingenui della verità; (2) controlla_registro.py verifica
+    catena, contratto d'uso (INTERFACCIA §2.2), membri dei veti e blob; (3) il controllo del codice del §5.2 p.6 (b) cerca gli
+    usi deliberati: nomi con '_' di nuclei_sim o di Corsa, __closure__, gc, inspect, import veri, PREP_VERI, PREP_REGISTRO e
+    scritture sotto quella cartella. Il registro è obbligatorio nelle 4 celle principali; le corse deviate non si registrano.
+    Il coordinatore svuota la cartella dell'agente prima della corsa e ne registra lo SHA-256 subito dopo."
+(b) "§5.3 e DD-7 (a): con le proposte |C_i| = max(K, m′ + m) (al massimo L): i K proposti, i migliori per û fino a m′, poi
+    casuali. B6, B6-placebo e B6-U considerano tanti lotti quanti B5 in ogni cella; in G2_m0 B6 considera i soli K proposti."
+(c) "§2.4 e §5.4, κ_T. κ_T = |T*_cella| / capacità del bacino principale al FAR della cella, calcolato e non arrotondato
+    (base 4,8566 invece di 4,86; ≈ 1 posto su Q ≈ 825). Nelle celle di popolazione (S2, S3, S5, S9, S10) e DD-1 la capacità dei
+    lotti resta quella della base e κ_T segue la T* della cella, quindi Q resta ≈ N · capacità / bacino: KAPPA_POPOLAZIONI.
+    Nelle celle κ ∈ {2; 4,7; 8,6; 10,4} il valore letterale; nelle celle 'lotti' il κ della base."
+(e) "Decisione 29/11 p.3, parità: il preparatore conta le parità del giro 1 e lo spareggio si decide per istanza (lotteria se
+    > 1% di N) e vale per tutti e tre i giri. È una scelta tra due letture ammesse ('lo spareggio per quell'istanza'): con essa
+    i conteggi di B6 nei giri 2 e 3, che la decisione nomina, diventano solo descrittivi."
+(h) nuova, per m1: "§5.6, cella m = 0: B6 considera i soli K proposti (|C_i| = max(K, m′ + m) = 5), come B5 (5 lotti); prima
+    della 1-ter considerava 10 lotti (K + m′)."
+
+5. RESTA [L]: tbar_na_escluso.npy di A2 (hash); A1 secondo tempo (criterio 3); D4 superata dalla decisione di Dennis (cella
+"richiedenti"); G3_veri_astratti.csv ancora in _cache/P_popolazione_v4/out/ (coordinatore); tempi veri di B4 (secondo giro).

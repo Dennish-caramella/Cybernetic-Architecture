@@ -1,8 +1,11 @@
-# Interfaccia del preparatore — istanze pubbliche, simulatore, sigillo, file dei veri (versione 1-bis)
+# Interfaccia del preparatore — istanze pubbliche, simulatore, sigillo, file dei veri (versione 1-ter)
 
-Documento per gli agenti dei metodi B0–B6 (§1–§3, §5–§6) e per il valutatore (anche §4). Basta da solo. Regole vincolanti: `esperimenti/prereg/00_preregistrazione_congiunta.md` (la "congiunta"), §5.1–§5.7 e "Deviazioni"; interpretazioni del preparatore: `esecuzioni/00_preregistrazione.txt` (H-P1…) e `esecuzioni/01_fase1bis.txt`. Termini: `CONTEXT.md`.
+Documento per gli agenti dei metodi B0–B6 (§1–§3, §5–§6) e per il valutatore (anche §4). Basta da solo. Regole vincolanti: `esperimenti/prereg/00_preregistrazione_congiunta.md` (la "congiunta"), §5.1–§5.7 e "Deviazioni"; interpretazioni del preparatore: `esecuzioni/00_preregistrazione.txt` (H-P1…) `esecuzioni/01_fase1bis.txt` e `esecuzioni/02_fase1ter.txt`. **Cosa cambia per i metodi dalla 1-bis**: §7. Termini: `CONTEXT.md`.
 
-**Gli agenti dei metodi** leggono solo: le basi congelate, `esperimenti/prereg/`, questo file, le istanze pubbliche e `nuclei_sim.py`. **Non** importano `veri.py`, `prepara.py` né `P_popolazione_v4/run.py`; non accedono a nomi che iniziano con `_` di `nuclei_sim` (né a `__closure__`, `gc`, `inspect` sul simulatore); non leggono `$PREP_VERI` né `esperimenti/prereg_pilota/` (§5.2 p.9). **Le corse vere le lancia il coordinatore**, con `PREP_VERI` impostato solo nel suo comando: gli agenti consegnano codice. La riesecuzione pulita del confronto (§5.2 p.6 a) gira **senza** `PREP_VERI`, in modalità rigioco (§2.4): un metodo che usasse la verità per vie diverse dall'API qui sotto non si riprodurrebbe.
+**Gli agenti dei metodi** leggono solo: le basi congelate, `esperimenti/prereg/`, questo file, le istanze pubbliche e `nuclei_sim.py`. **Non** importano `veri.py`, `prepara.py` né `P_popolazione_v4/run.py`; non accedono a nomi che iniziano con `_` di `nuclei_sim` (né a `__closure__`, `gc`, `inspect` sul simulatore); non leggono `$PREP_VERI` né `esperimenti/prereg_pilota/` (§5.2 p.9). Non scrivono sotto `$PREP_REGISTRO`. **Le corse vere le lancia il coordinatore**, con `PREP_VERI` e `PREP_AGENTE` impostati nel suo comando: gli agenti consegnano codice. **Attenzione: il codice del metodo gira nello stesso processo del simulatore e quindi vede `PREP_VERI`.** La separazione dal vero resta procedurale (congiunta §5.2 p.7) e ha tre difese:
+1. il **rigioco** (§2.5): la riesecuzione pulita del §5.2 p.6 (a) gira senza `PREP_VERI` e rileva gli usi *ingenui* della verità (un metodo che la legge e non la conserva non si riproduce);
+2. il **controllo del registro** (`controlla_registro.py`, §2.5): catena di hash, contratto d'uso, membri dei veti ricostruibili dalle `ammetti`, blob citati e integri, nessun file estraneo;
+3. il **controllo del codice** del §5.2 p.6 (b), per gli usi *deliberati*: cerca nel codice del metodo nomi con `_` di `nuclei_sim` o di `Corsa`, `__closure__`, `gc`, `inspect`, `import veri`, `PREP_VERI`, `PREP_REGISTRO` e scritture sotto quella cartella.
 
 Convenzioni: indici **0-based**. Un lotto è la sua **posizione** `l ∈ {0…L−1}` nell'istanza; un nucleo la sua posizione `i ∈ {0…N−1}`. `-1` = nessun lotto.
 
@@ -28,6 +31,7 @@ $PREP_ISTANZE/_comp/<sha256>.npz       componenti, nominati con l'hash di conten
 | `lotti_x` | `x2`, `x3`, `x4` | float64 (L) | criteri 2 (verde), 3 (servizi), 4 (densità), percentile di A1 sul bacino della cella |
 | | `cstar` | float64 (L) | c\* della cella (€/m²/anno; nuovo per edificabili e GFU, R1 per i lotti da riusare) |
 | | `canone_omi` | float64 (L) | canone OMI della zona (€/m²/mese, A3 `canone_omi_P`; NaN per le GFU) |
+| | `accesso_fermata_s` | float64 (L) | secondi a piedi alla fermata servita (A2 `accesso_fermate.csv`, `accesso_s`); il valutatore riporta la quota nei lotti oltre 1.200 s e fra 850 e 1.200 s |
 | `nuclei` | `riga` | int32 (N) | riga nei richiedenti della popolazione della cella |
 | | `nucleo_id` | int64 (N) | `id` della Base P |
 | | `cat` | int8 (N) | categoria (§1.3) |
@@ -54,8 +58,8 @@ $PREP_ISTANZE/_comp/<sha256>.npz       componenti, nominati con l'hash di conten
 0 studenti fuori sede · 1 famiglie con figli minorenni · 2 anziani soli · 3 giovani coppie · 4 giovani soli e nuovi arrivati · 5 nessuna categoria. Riserva C: `banda == 1`.
 
 ### 1.4 Parametri `par`
-- Della cella: `pop`, `gen` (`G1`, `G2`, `G3_S01`, `G3_S03`), `R`, `tstar`, `kappa`, `far`, `regione`, `q`, `pool`, `cura`, `sup`, `riserve`, `ordine` (`riservati_prima` | `aperti_prima`), `pesi` (solo B2), `sigma`, `m1`, `m`, `kmax`, `K`, `beta`, `passo`, `veto`, `alpha_hat`, `gamma`, `delta`, `L`, `N`, `Q_fisso` (solo istanze piccole di prova).
-- Della replica: `r`, `Q`, `T_ist`, `vettore_riserve`, `soglia_veto` (`{"75","90","95"}`), `parita_B6`, `parita_B6U` (gap = 0 alla K-esima posizione nel giro 1), `spareggio_B6`, `spareggio_B6U` (`indice` | `lotteria`).
+- Della cella: `pop`, `gen` (`G1`, `G2`, `G3_S01`, `G3_S03`), `R`, `tstar`, `kappa`, `far`, `regione`, `q`, `pool`, `cura`, `tbar_var` (`""` | `"na_escluso"`), `sup`, `riserve` (`proporzionali` | `richiedenti` | `fisse10` | `senza_C`), `ordine` (`riservati_prima` | `aperti_prima`), `pesi` (solo B2), `sigma`, `m1`, `m`, `kmax`, `K`, `beta`, `passo`, `veto`, `alpha_hat`, `gamma`, `delta`, `L`, `N`, `Q_fisso` (solo istanze piccole di prova).
+- Della replica: `r`, `manifest_veri` e `seme_vero` (il simulatore controlla di leggere gli stessi veri), `Q`, `T_ist`, `vettore_riserve`, `soglia_veto` (`{"75","90","95"}`), `parita_B6`, `parita_B6U` (gap = 0 alla K-esima posizione nel giro 1), `spareggio_B6`, `spareggio_B6U` (`indice` | `lotteria`).
 
 **Parità (29/11 p.3; lettura 1-bis).** Lo spareggio si decide **per istanza** con il conteggio del giro 1 fatto dal preparatore: se `spareggio_B6 == "lotteria"`, B6 ordina per (−u, `spareggio[i, l]`) **in tutti e tre i giri**, altrimenti per (−u, l). Idem B6-U con `spareggio_B6U`. B6 conta e registra le parità dei giri 2–3 solo come descrittive.
 
@@ -96,11 +100,12 @@ Ripetere una chiamata **identica** è ammesso (stessa risposta). γ e δ non son
 ### 2.3 Funzioni
 - **`c.lista(proposte=None)`** → int16 (N, kmax), −1 = vuoto. $C_i$:
   - senza proposte (B1, B4, B5): i `m1` migliori per $\hat u$ più `m` casuali (primi di `perm4[i]` non già inclusi);
-  - con proposte (N,K) (B6 con $K^{(3)}$, placebo, B6-U): i K proposti, più i `m1` migliori per $\hat u$ non proposti, più **max(0, m − K)** casuali non già inclusi. Così $|C_i|$ è uguale a B5 (15 nella base; anche con K = 3, K = 10, m′ = 0, m = L). Unica eccezione: cella `G2_m0`, dove B5 considera 5 lotti e B6 K + m′ = 10.
+  - con proposte (N,K) (B6 con $K^{(3)}$, placebo, B6-U): $|C_i| = \max(K, m'+m)$ (al massimo L): i K proposti, poi i migliori per $\hat u$ non proposti (fino a m′), poi casuali non già inclusi fino al totale. Così $|C_i|$ è uguale a B5 in **tutte** le celle (15 nella base; 15 con K = 3 e K = 10; 10 con m′ = 0; 40 con m = L; 5 in `G2_m0`, dove B6 considera solo i K proposti).
   - Lista = primi `kmax` per $\hat u$ (in `*spintaB*`: +δ ai proposti). In `*spintaA*`: con l'uniforme del nucleo < γ, $k^\star_i$ (migliore dei proposti per $\hat u$) va in testa; se non era in lista si toglie l'ultimo.
 - **`c.risposte(giro, proposte)`** → bool (N,K). P(accetto) = $\sigma(\beta(z_{i\ell}-\mathrm{med}_{\ell'}z_{i\ell'}))$; uniformi del flusso [3](c), uguali per B6, placebo, B6-U e per ogni γ, δ.
 - **`c.veto(lotto, i)`** → bool, uno per membro presente nel lotto (ordine d'ingresso). Il simulatore conosce i membri dalle `ammetti` della corsa. Omofilo: vieta se i è di un'altra categoria e la quota della propria categoria con l'ingresso è < 0,5; altri: distanza ℓ1 tra segnali proiettati > `par['soglia_veto'][str(par['veto'])]`. Lotto vuoto: array vuoto.
-- **`c.ammetti(lotto, i)`** registra l'ingresso; ammesso solo subito dopo `veto(lotto, i)` senza veti. La capacità e le riserve le gestisce il metodo.
+- **`c.ammetti(lotto, i)`** registra l'ingresso (anche nel registro); ammesso solo subito dopo `veto(lotto, i)` senza veti. La capacità e le riserve le gestisce il metodo.
+- Ordine in B6, B6-placebo, B6-U: `risposte(1, ·)` → `risposte(2, ·)` → `lista(·)`; ogni riga delle proposte ha K lotti distinti (altrimenti `ValueError`).
 - **`c.segnale_deviato()`** → float (5): solo nella corsa `raddoppia`.
 
 ### 2.4 Deviazioni (§3.6)
@@ -108,12 +113,14 @@ Ripetere una chiamata **identica** è ammesso (stessa risposta). γ e δ non son
 - `raddoppia` → B2, B3-R, B3-0, B4-R, B4-0, B6: `segnale_deviato()` dà il segnale proiettato di i con il peso del criterio preferito (massimo dei pesi veri) raddoppiato; in B4 i veti usano già quel segnale per i;
 - `tronca3`, `scambia12` → B1, B4-R, B4-0, B5, B6, B6-placebo: cambia la sola riga i della lista;
 - `rifiuta` → B6: i accetta solo il proprio lotto preferito (massimo di $\hat u$) se proposto.
-Nelle corse deviate di B6 e placebo le proposte possono differire dalla corsa base **solo nella riga i** (controllato contro il registro della corsa base, che va eseguita prima). Le altre combinazioni sono "non applicabile" ($G_i = 0$).
+Nelle corse deviate di B6 e placebo le proposte possono differire dalla corsa base **solo nella riga i** (controllato contro il registro della corsa base, che va eseguita e chiusa prima). Le corse deviate **non si registrano e non si rigiocano**: non servono alla riesecuzione pulita. Le altre combinazioni sono "non applicabile" ($G_i = 0$).
 
 ### 2.5 Registro e rigioco
-- **Con `PREP_VERI`** (corse del coordinatore): risponde dai veri e scrive ogni chiamata in `$PREP_REGISTRO/<cella>/<variante>/r<rrr>[_dev<i>_<d>].jsonl` (una riga: funzione, hash degli argomenti, risposta; liste e proposte come blob compressi in `_blob/`). Per default registra solo le 4 celle principali (dove si fa la riesecuzione pulita) e le celle `PROVVISORIO_*`; `PREP_REGISTRA=tutte` per tutte.
-- **Senza `PREP_VERI`** (sviluppo con un registro, riesecuzione pulita): risponde solo dal registro; una chiamata non registrata solleva `PermissionError`. `veri.py` non viene importato.
-- Costi misurati (40 × 8.000): stato della replica ≈ 0,2–0,4 s; `veto` ≈ 0,04 ms per chiamata con registro; un passaggio di tipo B4 fa 17.000–27.000 chiamate (≈ 1 s) e scrive ≈ 1,3 MB di registro.
+- **Con `PREP_VERI`** (corse del coordinatore): risponde dai veri. Ogni Corsa scrive, quando viene chiusa (raccolta dal garbage collector o a fine processo), **un blocco gzip** in coda a `$PREP_REGISTRO/<agente>/<cella>/<variante>/r<rrr>.reg.gz`. Il blocco contiene intestazione, una riga per chiamata (`lista`, `risposte1`, `risposte2`, `v` = veto con lotto, entrante, numero di membri e risposte in bit, `a` = ammetti) e una riga finale con lo SHA-256 del blocco; l'intestazione cita l'hash del blocco precedente (catena). Liste, risposte e (solo in `G2_base`, r < 100, B6) le proposte stanno in `_blob/` come `.npz` compressi, nominati con l'hash del contenuto, con forma e tipo. Più Corse sulla stessa replica non si sovrascrivono: aggiungono blocchi, e il controllo le segnala. Si registrano le 4 celle principali e le `PROVVISORIO_*`; `PREP_REGISTRA=tutte` per tutte. Prima di una corsa il coordinatore svuota `$PREP_REGISTRO/<agente>`; dopo, ne registra lo SHA-256.
+- **Senza `PREP_VERI`** (riesecuzione pulita): la k-esima Corsa del processo su una replica legge il k-esimo blocco, solo se la catena è integra; legge solo i blob citati, e controlla che l'hash sia uguale al nome; una chiamata o un'`ammetti` non registrate sollevano `PermissionError`; `veri.py` non viene importato.
+- `PREP_AGENTE` (impostato dal coordinatore): una Corsa di una variante di un altro agente solleva `PermissionError`.
+- **Controllo**: `python3 -I controlla_registro.py $PREP_REGISTRO/<agente>` (per il confronto).
+- **Costi misurati** (40 × 8.000, veri finti): stato della replica ≈ 0,2–0,4 s; `veto` ≈ 0,03–0,04 ms per chiamata; registro per (cella, replica) con tutte le varianti ≈ 0,72 MB (B4 ≈ 0,33 MB per due varianti; B6 ≈ 0,28 MB per tre). Sulle 2.000 (cella, replica) principali ≈ 1,5 GB [I].
 
 ---
 
@@ -123,15 +130,15 @@ Cartella `esperimenti/B<n>_<nome>/sigillo/`; posizioni come nell'istanza.
 
 | File | Colonne |
 |---|---|
-| `esito_sigillato.parquet` | `cella`, `replica`, `variante` (B0 … B6-U; nelle celle α la variante resta `B6`, la cella dice α), `nucleo`, `lotto` (−1 escluso), `tipo_posto` (0 riserva categoria, 1 riserva C, 2 aperto, −1 escluso) |
-| `proposte.parquet` (B6) | `cella`, `replica`, `variante`, `giro` (1, 2, 3), `nucleo`, `posizione` (0…K−1), `lotto`, `risposta` (vuota al giro 3) |
-| `deviazioni.parquet` | `cella`, `replica`, `variante`, `nucleo`, `deviazione`, `lotto` |
-| `spinta.parquet` (B6) | `cella`, `replica`, `nucleo`, `lotto`, `tipo_posto` |
-| `b4_registro.parquet` (B4) | `cella`, `replica`, `variante`, `nucleo`, `lotto`, `evento` (`veto` | `dev_stabile`), `membro` (−1 se non pertinente) |
+| `esito_sigillato.csv.gz` | `cella`, `replica`, `variante` (B0 … B6-U; nelle celle α la variante resta `B6`, la cella dice α), `nucleo`, `lotto` (−1 escluso), `tipo_posto` (0 riserva categoria, 1 riserva C, 2 aperto, −1 escluso) |
+| `proposte.csv.gz` (B6) | `cella`, `replica`, `variante`, `giro` (1, 2, 3), `nucleo`, `posizione` (0…K−1), `lotto`, `risposta` (vuota al giro 3) |
+| `deviazioni.csv.gz` | `cella`, `replica`, `variante`, `nucleo`, `deviazione`, `lotto` |
+| `spinta.csv.gz` (B6) | `cella`, `replica`, `nucleo`, `lotto`, `tipo_posto` |
+| `b4_registro.csv.gz` (B4) | `cella`, `replica`, `variante`, `nucleo`, `lotto`, `evento` (`veto` | `dev_stabile`), `membro` (−1 se non pertinente) |
 | `tempi.csv` | `cella`, `replica`, `variante`, `secondi` |
 | `SIGILLO.txt` | `<sha256>  <file>` per ogni file; poi `replica <cella> <variante> <r> <sha256>` |
 
-SHA-256 per replica: `sha256(np.asarray(lotto, "<i4").tobytes() + np.asarray(tipo_posto, "<i1").tobytes())` sui N nuclei in ordine di posizione. **[L]** `pyarrow` non è installato: serve l'installazione o una deviazione del coordinatore (ripiego: `.csv.gz` con le stesse colonne).
+SHA-256 per replica: `sha256(np.asarray(lotto, "<i4").tobytes() + np.asarray(tipo_posto, "<i1").tobytes())` sui N nuclei in ordine di posizione. Formato `.csv.gz` (deciso nelle Deviazioni del 29/11: `pyarrow` non è installato).
 
 ---
 
@@ -141,9 +148,9 @@ Cartella `$PREP_VERI`, fuori dal repo; SHA-256 in `MANIFEST.json`, controllato d
 
 | File | Contenuto |
 |---|---|
-| `MANIFEST.json` | `{file: sha256}` e `seme_vero` (bool: false = veri finti) |
+| `MANIFEST.json` | `{file: sha256}` e `seme_vero` (bool: false = veri finti); il suo SHA-256 è in `par['manifest_veri']` di ogni istanza |
 | `stati.json` | `{"r": [stato_a, stato_b, stato_c]}`: stati PCG64 di `default_rng(SeedSequence([S, r]).spawn(3)[j])` |
-| `param_<pop>_<gen>.npz` | per i richiedenti della popolazione (indice = `riga`): `id`; `W` (n,5); G1 e G3: `A`, `Lam`; G2: `tipo` (0 lessicografico, 1 omofilo, 2 polarizzato, 3 soglia, 4 rumore), `kd`, `xs`, `thr`; `segnale`; `netto_eq` (netto / scala ISEE della Base P per numero di componenti; NaN per gli studenti) [H] |
+| `param_<pop>_<gen>.npz` | per i richiedenti della popolazione (indice = `riga`): `id`; `W` (n,5); G1 e G3: `A`, `Lam`; G2: `tipo` (0 lessicografico, 1 omofilo, 2 polarizzato, 3 soglia, 4 rumore), `kd`, `xs`, `thr`; `segnale`; `netto_eq` (netto / scala ISEE della Base P per numero di componenti; NaN per gli studenti) [H]; `netto_eq_ocse` (netto / scala OCSE modificata 1 + 0,5·(adulti − 1) + 0,3·minori, per la sensibilità di E) |
 
 Ordine delle estrazioni nel flusso [3]: (a) `standard_normal((N,L))` rumore di G2; (b) `standard_normal((N,L))` autovalutazione; (c) `random((N,K))` giro 1, `random((N,K))` giro 2, `random(N)` spinta.
 
@@ -158,3 +165,12 @@ Ordine delle estrazioni nel flusso [3]: (a) `standard_normal((N,L))` rumore di G
 
 ## 6. Funzione di scelta con riserve (lettura usata per `da_atteso`)
 (1) per ogni categoria c, i `R[l, c]` posti ai candidati di c in ordine di lotteria; (2) i `R[l, 5]` posti della riserva C ai candidati con `banda == 1` non ancora ammessi; (3) i posti rimasti (`q[l]` meno gli ammessi, compresi i riservati vuoti) a tutti gli altri in ordine di lotteria. Variante `aperti_prima`: prima `R[l, 6]` posti aperti a tutti, poi (1), (2), (3). DA a turni simultanei, proponenti i nuclei.
+
+## 7. Cosa cambia per i metodi dalla 1-bis (firme pubbliche invariate)
+1. B6, B6-placebo, B6-U: l'ordine `risposte(1)` → `risposte(2)` → `lista` è imposto; proposte con lotti ripetuti nella stessa riga → `ValueError`.
+2. Regola di $|C_i|$ con proposte: max(K, m′ + m). Cambia solo la cella `G2_m0` (B6 considera solo i K proposti).
+3. Registro: un blocco per Corsa, scritto alla chiusura della Corsa; cartella per agente; nel rigioco la k-esima Corsa su una replica legge il k-esimo blocco (aprire **una** Corsa per variante e replica); le corse deviate non si registrano né si rigiocano; per le deviazioni di B6 la corsa base deve essere chiusa prima (basta che l'oggetto sia raccolto: `del c` o fine della funzione).
+4. `ammetti` è registrata e, nel rigioco, deve coincidere con quella registrata.
+5. Nuovi campi: `accesso_fermata_s` (`lotti_x`); in `par`: `tbar_var`, `manifest_veri`, `seme_vero`.
+6. Celle: `G2_ris_votate` si chiama ora `G2_ris_richiedenti` (stesso vettore, senza IM); nuove `G1_tbar_na_escluso`, `G2_tbar_na_escluso` (R = 200, tutti i metodi).
+7. Sigillo in `.csv.gz`.

@@ -145,3 +145,26 @@ H-T2  Nel test di taglia e potenza (t10) B = 2.000 per il tempo; R = 500, 4 cell
   nessun numero va nel report del confronto.
 - Test: rifatti sulle istanze d'esempio 1-bis (PROVVISORIO_G2_base, PROVVISORIO_piccole e PROVVISORIO_piccole_q) con i veri finti
   rigenerati (MANIFEST param_base_G2 180ec118…). Esito nel report del 29/11.
+
+8. AGGIORNAMENTO 2026-12-01 (decisioni di Dennis del 1/12, sezione "Deviazioni" della congiunta e tesi/DECISIONI.md; prima di ogni
+   sigillo e di ogni esito vero)
+H-V24 Fermate (decisione 1/12 p.1, condizione D1 di A2). Si usa il campo per lotto `accesso_fermata_s` dell'istanza. Per ogni metodo, cella e
+      sottogruppo si riportano due quote: fermata_oltre1200 = quota degli assegnati di T* (A_mu; nei sottogruppi, gli assegnati del
+      gruppo) su lotti con accesso > 1.200 s; fermata_850_1200 (descrittiva) = quota su lotti con 850 < accesso <= 1.200 s.
+      Il campo NaN (lotto senza valore) conta come "non oltre", quindi nessuna delle due quote [H]; se il campo manca, NaN.
+      Le quote si riportano (metriche.csv.gz, riepilogo.csv, sottogruppi.csv.gz), non decidono.
+      Nell'istanza d'esempio rigenerata il 1/12 il campo c'è [V]: in r = 0 un solo lotto supera 1.200 s e nessuno sta fra 850 e 1.200.
+H-V25 Cella "t̄ con i non raggiungibili esclusi" (decisione 1/12 p.1): G1 e G2, popolazione base, R = 200, tutti i metodi. Stesse
+      metriche. Sensibilità della primaria e delle secondarie (H-K2 compresa), riportata e non decisiva: la stessa regola, la stessa
+      comparabilità e la stessa soglia raggiunta nell'analisi principale, con G1_/G2_<cella> al posto delle 4 principali (G2 sola per
+      H-K1c; H-D senza la condizione 4, che non ha la cella senza C corrispondente). In decisioni.json: sensibilita_tbar = {p,
+      decisione, uguale}. Nessuna nuova soglia.
+      [DA CONFERMARE] nome: il conto e l'INTERFACCIA non hanno ancora la cella (1/12 07:40Z). Il codice usa il suffisso
+      "tbar_raggiungibili" (CELLA_TBAR in valuta.py): se il preparatore sceglie un altro nome, va cambiata quella sola costante
+      prima del congelamento. Senza la cella, sensibilita_tbar = "manca".
+- Riserve "proporzionali ai richiedenti" (decisione 1/12 p.2): il valutatore non nomina la cella né la tratta in modo speciale
+  (multiverso e riepilogo valgono per ogni cella del sigillo). Nessun cambio di codice; nel report si usa il nome nuovo. Nel conto
+  la cella si chiama ancora G2_ris_votate (1/12 07:40Z).
+- Test (1/12): 26 controlli su 26 passano sull'istanza d'esempio rigenerata, con il campo accesso_fermata_s vero dell'esempio, e in
+  più su valori costruiti per far comparire anche la fascia 850–1.200; la cella "tbar_raggiungibili" è un alias dell'istanza G2
+  d'esempio [H-T1]. Veri finti con MANIFEST param_base_G2 2f2248a4…7d06.

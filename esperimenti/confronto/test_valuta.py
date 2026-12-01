@@ -9,9 +9,11 @@ LAV = os.path.abspath(sys.argv[1] if len(sys.argv) > 1 else os.path.join(os.envi
 shutil.rmtree(LAV, ignore_errors=True); os.makedirs(os.path.join(LAV, "ist"))
 os.makedirs(os.path.join(LAV, "ist", "_comp"))
 for f in os.listdir(os.path.join(ESEMPIO, "_comp")): os.symlink(os.path.abspath(os.path.join(ESEMPIO, "_comp", f)), os.path.join(LAV, "ist", "_comp", f))
-# campo per lotto `accesso_fermata_s` (deviazione 1/12) SIMULATO: il preparatore non l'ha ancora aggiunto. 600 + 25·l secondi:
-# oltre 1.200 s i lotti in posizione l >= 25; fra 850 e 1.200 s quelli con 11 <= l <= 24 [H-T3]
-ACC = 600.0 + 25 * np.arange(40); np.savez(os.path.join(LAV, "ist", "_comp", "fermate_simulate.npz"), accesso_fermata_s=ACC)
+# campo per lotto `accesso_fermata_s` (deviazione 1/12): quello dell'istanza d'esempio se c'è; altrimenti SIMULATO, 600 + 25·l secondi
+# (oltre 1.200 s le posizioni l >= 25; fra 850 e 1.200 s le 11…24) [H-T3]
+M0 = json.load(open(os.path.join(ESEMPIO, "PROVVISORIO_G2_base", "r000.json")))
+SIMULATO = not any("accesso_fermata_s" in np.load(os.path.join(ESEMPIO, "_comp", h + ".npz")).files for h in M0["componenti"].values())
+np.savez(os.path.join(LAV, "ist", "_comp", "fermate_simulate.npz"), accesso_fermata_s=600.0 + 25 * np.arange(40))
 for p in ("piccole", "piccole_q"): os.symlink(os.path.abspath(os.path.join(ESEMPIO, f"PROVVISORIO_{p}")), os.path.join(LAV, "ist", p))
 RED = ("S9_q05", "S9_q09", "S10_s0", "S10_s1"); V_SPINTE = ("spintaA0.1", "spintaA0.3", "spintaB0.5", "spintaB1.0")
 CELLE = (["G1_base", "G2_base", "G1_S5_conviventi", "G2_S5_conviventi", "G1_ris_senza_C", "G2_ris_senza_C", "G1_S5_ris_senza_C", "G2_S5_ris_senza_C"]
@@ -19,7 +21,7 @@ CELLE = (["G1_base", "G2_base", "G1_S5_conviventi", "G2_S5_conviventi", "G1_ris_
 for c in CELLE:  # tutte le celle sono l'istanza G2 d'esempio (3 repliche) più il campo simulato: solo per collaudare il codice [H-T1]
     os.makedirs(os.path.join(LAV, "ist", c))
     for r in range(3):
-        m = json.load(open(os.path.join(ESEMPIO, "PROVVISORIO_G2_base", f"r{r:03d}.json"))); m["componenti"]["fermate"] = "fermate_simulate"
+        m = json.load(open(os.path.join(ESEMPIO, "PROVVISORIO_G2_base", f"r{r:03d}.json"))); m["componenti"].update({"fermate": "fermate_simulate"} if SIMULATO else {})
         json.dump(m, open(os.path.join(LAV, "ist", c, f"r{r:03d}.json"), "w"))
 os.environ.update(PREP_REGISTRO=os.path.join(LAV, "registro"), PREP_ISTANZE=os.path.join(LAV, "ist"), CONFRONTO_LAVORO=os.path.join(LAV, "lavoro"), CONFRONTO_OUT=os.path.join(LAV, "out"))
 sys.path.insert(0, QUI)
@@ -146,10 +148,14 @@ def t05b_esposizione_fuori_milano():
 
 def t05c_fermate():
     ist = ns.istanza("G2_base", 0); N = 8000; rng = np.random.default_rng(5); e = casuale(ist, rng.permutation(N)[:800], rng); T = ist["in_T"]
-    a = T & (e >= 0); m = V.fermate(ist, e, T); senza = V.fermate(ns.istanza("piccole", 0), np.zeros(30, int), np.ones(30, bool))
-    esito("t05c_quote di assegnati a lotti con fermata > 1.200 s e in (850; 1.200] s (campo simulato); NaN se il campo manca",
-          m["fermata_oltre1200"] == np.mean(e[a] >= 25) and m["fermata_850_1200"] == np.mean((e[a] >= 11) & (e[a] <= 24))
-          and np.isnan(senza["fermata_oltre1200"]))
+    a = T & (e >= 0); m = V.fermate(ist, e, T); acc = ist["accesso_fermata_s"][e[a]]
+    print(f"  campo accesso_fermata_s {'SIMULATO' if SIMULATO else 'dell istanza d esempio'}: oltre 1.200 s {m['fermata_oltre1200']:.4f}, 850-1.200 s {m['fermata_850_1200']:.4f}")
+    senza = V.fermate({k: v for k, v in ist.items() if k != "accesso_fermata_s"}, e, T)
+    sim = V.fermate(dict(ist, accesso_fermata_s=600.0 + 25 * np.arange(40)), e, T)  # anche le due bande non vuote, con valori costruiti
+    esito("t05c_quote di assegnati a lotti con fermata > 1.200 s e in (850; 1.200] s; NaN se il campo manca",
+          m["fermata_oltre1200"] == np.mean(acc > 1200) and m["fermata_850_1200"] == np.mean((acc > 850) & (acc <= 1200))
+          and np.isnan(senza["fermata_oltre1200"]) and sim["fermata_oltre1200"] == np.mean(e[a] >= 25)
+          and sim["fermata_850_1200"] == np.mean((e[a] >= 11) & (e[a] <= 24)) and sim["fermata_850_1200"] > 0)
 
 
 def t06_controlli_riserve():

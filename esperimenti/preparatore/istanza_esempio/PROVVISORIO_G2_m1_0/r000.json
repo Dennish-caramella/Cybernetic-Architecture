@@ -4,7 +4,7 @@
  "componenti": {
   "lotti_cap": "2f525ca6cb77068f4e7a5b10be8115fc91433ffa57346803c184de4f3e22700b",
   "lotti_ris": "9ce13466e62c8ceb0b7b57816be7b168a89b48b3366f9b702d6a72e396878300",
-  "lotti_x": "e8bc7fe51d6d7d2643b180f6e6fc64aa4e3584a36f7ae710af45e7e8aa368fea",
+  "lotti_x": "2bc7adae6af3f5ee654a98c7bf542740fedffc92dba8b86afbca1d613f3d36b2",
   "nuclei": "da3a00b9090d110d312b39a9369595019ae50d65bddf36eeed908afcb946ffca",
   "segnali": "6cb0cbba92cd9be02e9462c0e6f42d963b8d67743297bab9a9e1007a0dfa0e25",
   "tbar": "dea3271c2cce73e41df3c264fe42a9580aacabfac387fb75836f237edad2ee53",
@@ -12,16 +12,16 @@
  },
  "hash_variante": {
   "B0": "38c5cc3decc803578e0fbe982693cc393993ae6c30f92bf47c99132723aedeb7",
-  "B1": "18ce58cdc10e9e7d57704bb48ebd92b56ac1a3d26d84645fb0b47c5c10a8b062",
-  "B2": "6c6a2f2d27f2cbaea2233e1dfc50189add6d2e4617bd3a49dea6b1ce16848ea7",
-  "B3-R": "72ded10606fca8b84d8b33e852409c96c32487c17502ad377a981a7da70abc00",
-  "B3-0": "78efcd84a886507337260b79d5de4385bc8df850533725c3bff035205a1deb36",
-  "B4-R": "d1451da5914875d167e46c8df0afc122e1fa12574090853a623c2768e853b7c4",
-  "B4-0": "3bc56218aee2069f405bcd0dfeddcfb4c642a63566f97a8c878684562b34e0b0",
-  "B5": "6a2aa1b43317420184378adf4f9003c18ed32a003f7be1d8e81100f63f323fd8",
-  "B6": "ebb6c96d292495d228dd9a0b73d30ec62db09d8d592937051c3b74c2220970ba",
-  "B6-placebo": "1c6c5b1d37eeeb34b8fd0b53fed1213d129653cba1c794c6c5a08fcf1743c852",
-  "B6-U": "f3f5dabfc67548958ccd3b698f0606d13139fd3f5e6122de54b4dbd1f98027a0"
+  "B1": "fe23eefded078f2af0f9aba999ee2c6b8733b98024ed6d21bf878cbc5b6cd978",
+  "B2": "0ddd75c2a6e0385a70b40c361c418a65c04b76cca12fe49acab4cced706ad915",
+  "B3-R": "346655b3e9e8a3a7fc26a98811b685cac86ef242422155643868393dfdd36519",
+  "B3-0": "8cfc02cdc601cebe56e54a0d53a936432611fdf4ef91972176109f690b044568",
+  "B4-R": "a8bcf754b652208a48a0134510ce82d120f1752a640247ee2f10b8428ebeba59",
+  "B4-0": "e6aa097242fde5ff6a5c60d3858cb8b12093fa1ab10d5e6798a0f8cd6e52a1ca",
+  "B5": "ad087e0eafbdfd0dab9db2d6d1244059b49a3c965786810f4b5bdfd61e4b1cf1",
+  "B6": "a118b0698abab62e9582cef7d7ed1be290f15cf8e3eb346a511efe0277ace42b",
+  "B6-placebo": "5a2f93262e9bf89820aa9620707655d82945bcaabfc6291527e3a6fd351f447a",
+  "B6-U": "b68849a3534f281e5a3ee49b637b8ea38de9f2cacddfb7f4b36a55da79bc3ad5"
  },
  "par": {
   "pop": "base",
@@ -35,6 +35,7 @@
   "pool": "principale",
   "cura": "lotto",
   "sup": 1.0,
+  "tbar_var": "",
   "riserve": "proporzionali",
   "ordine": "riservati_prima",
   "pesi": "IM",
