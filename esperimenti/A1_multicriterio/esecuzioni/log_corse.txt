@@ -190,3 +190,6 @@ corsa 1 inizio 2026-12-01T20:04:22Z
 /home/user/cybernetic-architecture/esperimenti/A1_multicriterio/run.py:44: Pandas4Warning: Starting with pandas version 4.0 all arguments of mean will be keyword-only.
   c3["t_medio_c3m"] = c3[["t_nido", "t_infanzia", "t_primaria", "t_sec1"]].mean(1)  # variante C3m [H], deviazione §4
 principale famiglie con figli minorenni
+principale anziani soli
+principale giovani soli e nuovi arrivati
+principale studenti fuori sede
