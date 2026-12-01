@@ -1,6 +1,8 @@
 """B4, consenso all'ingresso (congiunta §5.1, D12 b): B4-R (riserve di B6) e B4-0 (senza riserve).
 Uso: python3 -I metodo.py <cella> <r0> <r1> <cartella_uscita> [varianti, default B4-R,B4-0]   (repliche r0 <= r < r1)
-Scrive in <cartella_uscita>: esito_sigillato, deviazioni, b4_registro (.csv.gz, deviazione del 29/11), tempi.csv, SIGILLO.txt.
+Scrive in <cartella_uscita>: esito_sigillato, deviazioni, b4_registro (.csv.gz, deviazione del 29/11), b4_conteggi.csv, tempi.csv,
+SIGILLO.txt. b4_registro completo solo nelle 4 celle principali; b4_conteggi (veti, ingressi, deviazioni stabili) per ogni replica
+(decisione del coordinatore, esecuzioni/registro.txt, 1/12).
 Liste e veti solo da nuclei_sim.Corsa. Scelte di lettura [H]: esecuzioni/00_preregistrazione.txt. Nessuna casualità interna."""
 import hashlib, os, sys, time
 import numpy as np, pandas as pd
@@ -9,6 +11,7 @@ QUI = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(QUI, "..", "preparatore"))  # solo nuclei_sim
 import nuclei_sim as ns
 
+PRINCIPALI = {"G1_base", "G2_base", "G1_S5_conviventi", "G2_S5_conviventi"}  # registro completo (prefisso PROVVISORIO_ ignorato)
 TIPO = np.array([0, 0, 0, 0, 0, 1, 2])  # voce di R -> tipo_posto: 0-4 riserva categoria, 5 riserva C, 6 aperto
 
 
@@ -49,31 +52,34 @@ def esegui(corsa, variante, registro=False):
 
 def replica(cella, r, varianti):
     """Esito, registro, deviazioni (§3.6, D12 f), tempi e hash della replica r per le varianti richieste."""
-    es, rg, dv, tm, hs = [], [], [], [], []
+    es, rg, dv, tm, hs, nc = [], [], [], [], [], []
     for var in varianti:
         t0 = time.perf_counter(); c = ns.Corsa(cella, r, var)
         lotto, tipo, reg = esegui(c, var, registro=True)
         es.append(pd.DataFrame(dict(cella=cella, replica=r, variante=var, nucleo=np.arange(len(lotto)), lotto=lotto, tipo_posto=tipo)))
-        rg.append(pd.DataFrame(reg, columns=["nucleo", "lotto", "evento", "membro"]).assign(cella=cella, replica=r, variante=var))
+        ev = [x[2] for x in reg]; nc.append((cella, r, var, ev.count("veto"), int((lotto >= 0).sum()), ev.count("dev_stabile")))
+        if cella.removeprefix("PROVVISORIO_") in PRINCIPALI:
+            rg.append(pd.DataFrame(reg, columns=["nucleo", "lotto", "evento", "membro"]).assign(cella=cella, replica=r, variante=var))
         hs.append((var, hashlib.sha256(np.asarray(lotto, "<i4").tobytes() + np.asarray(tipo, "<i1").tobytes()).hexdigest()))
         if cella.endswith("G2_base") and r < 100:  # G2 base, repliche 0-99, 20 nuclei del flusso [6]
             for i in c.ist["dev"].astype(int).tolist():
                 for d in ("raddoppia", "tronca3", "scambia12"):
                     dv.append((cella, r, var, i, d, int(esegui(ns.Corsa(cella, r, var, devia=(i, d)), var)[0][i])))
         tm.append((cella, r, var, time.perf_counter() - t0))  # esecuzione, registro e deviazioni della variante [H-B4-10]
-    return es, rg, dv, tm, hs
+    return es, rg, dv, tm, hs, nc
 
 
 def main(cella, r0, r1, out, varianti="B4-R,B4-0"):
     os.makedirs(out, exist_ok=True); varianti = varianti.split(",")
     assert set(varianti) <= {"B4-R", "B4-0"}
-    ES, RG, DV, TM, HS = [], [], [], [], []
+    ES, RG, DV, TM, HS, NC = [], [], [], [], [], []
     for r in range(int(r0), int(r1)):
-        es, rg, dv, tm, hs = replica(cella, r, varianti)
-        ES += es; RG += rg; DV += dv; TM += tm; HS += [(cella, v, r, h) for v, h in hs]
+        es, rg, dv, tm, hs, nc = replica(cella, r, varianti)
+        ES += es; RG += rg; DV += dv; TM += tm; NC += nc; HS += [(cella, v, r, h) for v, h in hs]
     col = ["cella", "replica", "variante"]
     f = {"esito_sigillato.csv.gz": pd.concat(ES)[col + ["nucleo", "lotto", "tipo_posto"]],
-         "b4_registro.csv.gz": pd.concat(RG)[col + ["nucleo", "lotto", "evento", "membro"]],
+         "b4_registro.csv.gz": pd.concat(RG or [pd.DataFrame(columns=col + ["nucleo", "lotto", "evento", "membro"])])[col + ["nucleo", "lotto", "evento", "membro"]],
+         "b4_conteggi.csv": pd.DataFrame(NC, columns=col + ["veti", "ingressi", "dev_stabili"]),
          "deviazioni.csv.gz": pd.DataFrame(DV, columns=col + ["nucleo", "deviazione", "lotto"]),
          "tempi.csv": pd.DataFrame(TM, columns=col + ["secondi"])}
     righe = []

@@ -23,14 +23,16 @@ GEN = ["G1", "G2", "G3_S01", "G3_S03"]
 TBAR_BASE = {"base", "S5_conviventi", "S10_s0", "S10_s1", "S3_annunci"}  # stesse ancore della base [I, run.py; verificato a runtime]
 POP = os.path.join(ESP, "_cache", "preparatore", "popolazioni")  # richiedenti degli scenari, rigenerati con run.py congelato
 
-# Ingressi e SHA-256 (D5 della revisione): ogni lettura li controlla e si ferma se cambiano. PROVVISORI = A2 in riesecuzione (29/11 12:08Z)
-# e criterio 3 calcolato da A2; per l'esecuzione vera questo elenco si riscrive come deviazione datata.
+# Ingressi e SHA-256 dei FILE (D5): ogni lettura li controlla e si ferma se cambiano. Per l'esecuzione vera il coordinatore aggiorna i blocchi
+# marcati DA AGGIORNARE con le consegne finali (A1 secondo tempo, A2 accettata) e registra la modifica come deviazione datata.
+# Nota: per i t̄ A2 pubblica in esito_scenari.json l'hash dei byte dell'array; qui vale l'hash del file .npy.
+A1_PERCENTILE = "A1_multicriterio/tabelle/primo_tempo/percentile_per_bacino.csv"  # DA AGGIORNARE: consegna finale di A1 (con il criterio 3)
 INGRESSI = {
     "P_popolazione_v4/run.py": "a44573bb417b15e05d03ffa31924aae046b21c714ac332b9dc67f10cdbe58386",
     "P_popolazione_v4/tabelle/richiedenti_base.csv.gz": "5afda2b76720202d87db321f38c00f238978557fd12792cc53472f74a5cbd04e",
     "P_popolazione_v4/tabelle/ancore_richiedenti_base.csv.gz": "1c68512f65b834488f5690b7727f18c1e2aab27f9044339cc8b3a00736869c75",
     "L_lotti_v7/lotti_v7.gpkg": "5d464a3c9b3ac195c8f6a3146cff1a5619445a71250c2a9d9f11ab53768d22ac",
-    "A1_multicriterio/tabelle/percentile_per_bacino.csv": "5c08b0820e17d296be1765241e60a4310f2b0131fd9b4ec1e8834f8581d0a755",
+    A1_PERCENTILE: "5c08b0820e17d296be1765241e60a4310f2b0131fd9b4ec1e8834f8581d0a755",  # DA AGGIORNARE (A1 primo tempo)
     "A3_fattibilita/tabelle/A3_ingresso_metodi.csv": "e43282f4f7b6b28da403d5336621a4d1a0f2e7fddda29cc166e29d057ecb1d5c",
     "A4_raccomandazione/a4.py": "8059aaf1eb48366ba3fa9337e60b1e479c7b261701811e06b72e25837b7ea433",
     "A2_accessibilita/tabelle/lotti_ordine.csv": "122d83816c4d783670a5e941fa39a78312c2c9757b9e4d5a6955bb6a8bde5c66",  # PROVVISORIO
@@ -38,7 +40,18 @@ INGRESSI = {
     "_cache/A2_accessibilita/out/nuclei_ordine.csv.gz": "60aa24a19979857c2129d4e79a1668b196b3523a86872fefa078a72c069949c0",  # PROVVISORIO
     "_cache/A2_accessibilita/out/tbar_base.npy": "12760e73d0be843efa22494f0199fe666a3cec7358218ae01ea91f386b183705",  # PROVVISORIO
     "_cache/A2_accessibilita/out/tbar_S8_residenza.npy": "bf73112037b2f04052cc7a208f7ffd2e6654c01aaa9249a3f60c214071d4e7a6",  # PROVVISORIO
+    # A2, scenari (consegnati il 29/11, esito_scenari.json; DA AGGIORNARE se A2 li rifà)
+    "_cache/A2_accessibilita/out/tbar_S9_q05.npy": "5b811c5c1cdb17fbad630a1957b831b7c3a7c75d4b4305c5669fd940ac05ec4c",
+    "_cache/A2_accessibilita/out/tbar_S9_q09.npy": "8744dff78210e6687816c738c6dee84a3bc28b20d10274b304d954820637582d",
+    "_cache/A2_accessibilita/out/tbar_S2_stud50k.npy": "751ad3ecba2233cf00bf60e4a11145b797154c954e9bba72660b47b002c60c00",
+    "_cache/A2_accessibilita/out/tbar_S2_stud90k.npy": "abe7b573aa37226340df8a4902022760286fd7874f6acb7da4b019e0c3d5b47c",
+    "_cache/A2_accessibilita/out/nuclei_ordine_S9_q05.csv.gz": "07b23f65c9b502cd072d97f23ed18decbcc58193a0cfa184a38e1928d89a0f9a",
+    "_cache/A2_accessibilita/out/nuclei_ordine_S9_q09.csv.gz": "72c6b03be23828a6bd78eb2e30a57df4f1d7a6e548ef01391bd1930fbf0da4d0",
+    "_cache/A2_accessibilita/out/nuclei_ordine_S2_stud50k.csv.gz": "5c3bbb7cd2348b76323024297e0cef617843439b46f6d91a7febf4abe8bace24",
+    "_cache/A2_accessibilita/out/nuclei_ordine_S2_stud90k.csv.gz": "56aa76922470ae5beead1c38fb3d8d4e6b61a4015f419bc06450627eb3478516",
 }
+# Popolazioni di scenario generate dal preparatore con run.py congelato (C2): SHA-256 del file scritto; controllato a ogni lettura.
+POPOLAZIONI = json.load(open(os.path.join(QUI, "tabelle", "popolazioni_sha256.json"))) if os.path.exists(os.path.join(QUI, "tabelle", "popolazioni_sha256.json")) else {}
 _OK = set()
 def ingresso(rel):  # percorso assoluto di un ingresso, dopo il controllo dell'hash (una volta per processo)
     f = os.path.join(ESP, rel)
@@ -135,7 +148,7 @@ def lotti_tutti():  # 433 lotti in ordine di colonna di A2, con capacità (Base 
     return d.reset_index()
 
 def percentili(pool):  # A1: x_ricalcolato sul bacino della cella (DECISIONI 28/11 DA-2); criterio 3 PROVVISORIO se A1 non lo ha
-    p = pd.read_csv(ingresso("A1_multicriterio/tabelle/percentile_per_bacino.csv"), dtype={"criterio": str})
+    p = pd.read_csv(ingresso(A1_PERCENTILE), dtype={"criterio": str})
     p = p[p.variante == pool]
     x = p.pivot(index="id", columns="criterio", values="x_ricalcolato")
     if "3" not in x:
@@ -148,24 +161,35 @@ def popolazione(pop):  # richiedenti della popolazione della cella, nell'ordine 
     if pop == "base": t = pd.read_csv(ingresso(RICH), low_memory=False)
     else:
         f = os.path.join(POP, f"richiedenti_{pop}.csv.gz")
-        if not os.path.exists(f): genera_scenario(pop)
+        if pop not in POPOLAZIONI or not os.path.exists(f): genera_scenario(pop)
+        if sha_file(f) != POPOLAZIONI[pop]["richiedenti"]: sys.exit(f"SHA-256 della popolazione {pop} diverso dal registro: arresto")
+        if pop in TBAR_BASE: controlla_ancore(pop)  # C2: ricontrollo a ogni lettura
         t = pd.read_csv(f, low_memory=False)
     t["mq"] = t.mq.fillna(45.0)  # studenti a 45 m² (DD-2)
     return t
 
+def controlla_ancore(pop, f=None):  # le ancore dello scenario devono essere quelle della base, se si usa il t̄ della base
+    f = f or os.path.join(POP, f"ancore_{pop}.csv.gz")
+    if pop in POPOLAZIONI and sha_file(f) != POPOLAZIONI[pop]["ancore"]: sys.exit(f"SHA-256 delle ancore di {pop} diverso: arresto")
+    k = ["id", "tipo", "x", "y"]
+    a = pd.read_csv(f).sort_values(k)[k].reset_index(drop=True)
+    b = pd.read_csv(ingresso("P_popolazione_v4/tabelle/ancore_richiedenti_base.csv.gz")).sort_values(k)[k].reset_index(drop=True)
+    if not a.equals(b): sys.exit(f"ancore di {pop} diverse dalla base: serve t̄ da A2 [L]")
+
 def genera_scenario(pop):
     """Rigenera i richiedenti dello scenario con run.py congelato, con le stesse colonne e lo stesso arrotondamento (%.2f) di
-    richiedenti_base.csv.gz (run.esegui + completa); se le ancore devono essere quelle della base (TBAR_BASE), lo verifica."""
+    richiedenti_base.csv.gz (run.esegui + completa). Scrive in file temporanei; se le ancore devono essere quelle della base (TBAR_BASE)
+    le controlla PRIMA di rinominare; registra gli SHA-256 in tabelle/popolazioni_sha256.json (C2)."""
     ingresso("P_popolazione_v4/run.py"); sys.path.insert(0, P4); import run
     tt, anc = run.genera(run.SEME, False, **run.SCENARI[pop])[:2]; tt["tip"] = tt.tip.astype(int)
     tt = tt[[c for c in run.COL + run.EXTRA if c in tt.columns]]; ric = tt[tt.richiedente]
-    os.makedirs(POP, exist_ok=True); ric.to_csv(os.path.join(POP, f"richiedenti_{pop}.csv.gz"), index=False, float_format="%.2f")
-    a = anc[anc.id.isin(ric.id)]; a.to_csv(os.path.join(POP, f"ancore_{pop}.csv.gz"), index=False, float_format="%.1f")
-    if pop in TBAR_BASE:
-        b = pd.read_csv(ingresso("P_popolazione_v4/tabelle/ancore_richiedenti_base.csv.gz"))
-        a = pd.read_csv(os.path.join(POP, f"ancore_{pop}.csv.gz"))
-        k = ["id", "tipo", "x", "y"]; a = a.sort_values(k)[k].reset_index(drop=True); b = b.sort_values(k)[k].reset_index(drop=True)
-        if not a.equals(b): sys.exit(f"ancore di {pop} diverse dalla base: serve t̄ da A2 [L]")
+    os.makedirs(POP, exist_ok=True); fr, fa = (os.path.join(POP, f"{x}_{pop}.csv.gz") for x in ("richiedenti", "ancore"))
+    ric.to_csv(fr + ".tmp", index=False, float_format="%.2f", compression="gzip")
+    anc[anc.id.isin(ric.id)].to_csv(fa + ".tmp", index=False, float_format="%.1f", compression="gzip")
+    if pop in TBAR_BASE: controlla_ancore(pop, fa + ".tmp")  # si ferma prima di rinominare: nessun file valido resta in cache
+    os.replace(fr + ".tmp", fr); os.replace(fa + ".tmp", fa)
+    POPOLAZIONI[pop] = {"richiedenti": sha_file(fr), "ancore": sha_file(fa)}
+    json.dump(POPOLAZIONI, open(os.path.join(QUI, "tabelle", "popolazioni_sha256.json"), "w"), indent=1, sort_keys=True)
 
 def tbar_file(pop, cura, n_righe):
     if pop in TBAR_BASE: f = "tbar_base.npy" if cura == "lotto" else "tbar_S8_residenza.npy"
@@ -252,13 +276,15 @@ def scrivi_veri(cel, S, dove, vero):
     for pop in sorted({c["pop"] for c in cel.values()}):
         t = popolazione(pop); G = run.generatori(t, seme=S); k = g2_ricostruita(t, S)
         assert np.array_equal(k["W2"], G["W2"]) and np.array_equal(k["dich2"], G["dich2"]) and np.array_equal(k["tipo"], G["tipo2"])
-        sc = np.array([run.SCALA_ISEE[min(int(d), 5)] for d in t.dim]); neq = np.where(t.origine == "studente", np.nan, t.netto / sc)  # [H] scala ISEE
+        st = (t.origine == "studente").values; sc = np.array([run.SCALA_ISEE[min(int(d), 5)] for d in t.dim])
+        neq = np.where(st, np.nan, t.netto / sc)  # [H] scala ISEE della Base P
+        neo = np.where(st, np.nan, t.netto / (1 + 0.5 * (t.dim - t.minori - 1) + 0.3 * t.minori))  # m9: scala OCSE modificata (come run.py S8)
         par = {"G1": dict(W=G["W1"], A=G["A1"], Lam=G["L1"], segnale=G["W1"]),
                "G2": dict(W=G["W2"], tipo=G["tipo2"], kd=k["kd"], xs=k["xs"], thr=k["thr"], segnale=G["dich2"]),
                "G3_S01": dict(W=G["W3"], A=G["A3"], Lam=G["L3"], segnale=G["S01"]),
                "G3_S03": dict(W=G["W3"], A=G["A3"], Lam=G["L3"], segnale=G["S03"])}
         for g in sorted({c["gen"] for c in cel.values() if c["pop"] == pop}):
-            f = f"param_{pop}_{g}.npz"; np.savez(os.path.join(dove, f), id=t.id.values, netto_eq=neq, **par[g]); man[f] = sha_file(os.path.join(dove, f))
+            f = f"param_{pop}_{g}.npz"; np.savez(os.path.join(dove, f), id=t.id.values, netto_eq=neq, netto_eq_ocse=neo, **par[g]); man[f] = sha_file(os.path.join(dove, f))
     st = {str(r): [np.random.default_rng(x).bit_generator.state for x in np.random.SeedSequence([S, r]).spawn(3)] for r in range(R_MAX)}
     json.dump(st, open(os.path.join(dove, "stati.json"), "w"), default=str); man["stati.json"] = sha_file(os.path.join(dove, "stati.json"))
     man["seme_vero"] = bool(vero)  # M8: un booleano, mai S
@@ -325,7 +351,8 @@ def costruisci(c, r, B, veri):
     X, P, _ = ns.criteri(dict(**comp["lotti_x"], **comp["nuclei"], **comp["tbar"]))
     P = P * c["alpha_hat"]; ws = a4.proietta(comp["segnali"]["w"])
     g6 = a4.proponi(ws, X, c["K"], P)["gap"]; gu = a4.proponi(np.tile(ws.mean(0), (N, 1)), X, c["K"], P)["gap"]
-    par = dict({k: c[k] for k in BASE}, r=r, Q=int(Q), kappa=float(kappa), T_ist=int(T.sum()), vettore_riserve=[float(a) for a in v],
+    mv = os.path.join(veri, "MANIFEST.json")  # m5: il simulatore controlla di leggere gli stessi veri
+    par = dict({k: c[k] for k in BASE}, r=r, manifest_veri=sha_file(mv), seme_vero=json.load(open(mv))["seme_vero"], Q=int(Q), kappa=float(kappa), T_ist=int(T.sum()), vettore_riserve=[float(a) for a in v],
                soglia_veto=soglie_veto(ws), parita_B6=int((g6 == 0).sum()), parita_B6U=int((gu == 0).sum()),
                spareggio_B6="lotteria" if (g6 == 0).mean() > 0.01 else "indice", spareggio_B6U="lotteria" if (gu == 0).mean() > 0.01 else "indice")
     return comp, par  # spareggio deciso per istanza sul giro 1, vale per i tre giri (H-P24 rivista)

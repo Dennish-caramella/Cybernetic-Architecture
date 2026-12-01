@@ -21,7 +21,7 @@ Istanze `istanza_esempio/PROVVISORIO_G2_base` (3 repliche, 40 × 8.000) e `PROVV
 - Parità al giro 1: 6–12 su 8.000, uguali al manifest; lotteria mai attivata nelle istanze d'esempio. Nessuna metrica di qualità calcolata.
 
 ## 5. Esito
-Passa in sviluppo. **Da rifare i test** quando il preparatore avrà corretto il simulatore (revisione del preparatore, D1: con le proposte il simulatore aggiungeva 10 lotti casuali invece di 5, cioè 20 lotti considerati contro 15; D2: interfaccia ristretta e registro delle chiamate) e aggiunto istanze piccole con riserve (D8).
+Passa in sviluppo. Test rifatti il 1/12 sull'interfaccia 1-bis del simulatore (corretti D1, D2, D8): 11/11, rigioco senza veri identico, mutazioni rilevate 20/20; campagna circa 6,9 h [V misura, I stima].
 
 ## 6. Limiti
 - Ingressi provvisori, seme finto, un solo hardware.

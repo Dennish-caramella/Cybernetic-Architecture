@@ -55,7 +55,8 @@ def b4_0_completo(ist, li, lotto, reg):
 
 
 def deviazioni(r=0):  # D12 f: 20 nuclei × 3 deviazioni per variante; lotti coerenti con la lista deviata
-    _, _, dv, _, _ = m.replica(G2, r, ["B4-0"]); li = ns.Corsa(G2, r, "B4-0").lista()
+    _, rg, dv, _, _, nc = m.replica(G2, r, ["B4-0"])
+    assert len(rg) == 1 and nc[0][3] == (rg[0].evento == "veto").sum() and nc[0][5] == (rg[0].evento == "dev_stabile").sum()  # cella principale; li = ns.Corsa(G2, r, "B4-0").lista()
     assert len(dv) == 60
     for _, _, _, i, d, l in dv:
         if d == "tronca3": assert l == -1 or l in li[i][:3]
@@ -67,7 +68,9 @@ def riproducibile():  # §4.5 p.3: stessi file e stesso SIGILLO.txt (tranne temp
     with tempfile.TemporaryDirectory() as a, tempfile.TemporaryDirectory() as b:
         m.main(PIC, 0, 3, a); m.main(PIC, 0, 3, b)
         sa, sb = ([x for x in open(os.path.join(d, "SIGILLO.txt")) if not x.endswith("tempi.csv\n")] for d in (a, b))
-        assert sa == sb and sum(x.startswith("replica ") for x in sa) == 6 and len(sa) == 9
+        assert sa == sb and sum(x.startswith("replica ") for x in sa) == 6 and len(sa) == 10
+        import pandas as pd  # cella non principale: registro vuoto, conteggi per replica
+        assert len(pd.read_csv(os.path.join(a, "b4_registro.csv.gz"))) == 0 and len(pd.read_csv(os.path.join(a, "b4_conteggi.csv"))) == 6
 
 
 if __name__ == "__main__":
