@@ -1,4 +1,4 @@
-"""SECONDO TEMPO, PROVVISORIO (A2 non accettata). Invarianti I1–I10 e riproducibilità R1–R3 della pre-registrazione (§6). Uso: python3 -I test_a1.py (dopo run.py)."""
+"""SECONDO TEMPO (A2 accettata con limiti dichiarati, DECISIONI 1/12). Invarianti I1–I10 e riproducibilità R1–R3 della pre-registrazione (§6). Uso: python3 -I test_a1.py (dopo run.py)."""
 import json, os, sys
 import numpy as np, pandas as pd, geopandas as gpd
 from scipy.stats import spearmanr

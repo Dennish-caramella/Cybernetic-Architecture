@@ -1,4 +1,4 @@
-"""A1 multicriterio, SECONDO TEMPO (ticket #21) — PROVVISORIO: consegne di A2 non accettate (A2 NON PASSA), esito condizionato.
+"""A1 multicriterio, SECONDO TEMPO (ticket #21). Consegne di A2 accettate da Dennis con limiti dichiarati (DECISIONI 1/12).
 Criteri 2, 3, 4 dei lotti (C1), superficie dei NIL, SMAA completa sui criteri 0-4 per categoria con sensibilità (C2).
 Regole: esecuzioni/00_preregistrazione.txt (SHA-256 68e47177…a459) e esecuzioni/01_deviazione.txt (d702cb55…6eee).
 Uso: python3 -I run.py [--semi-extra] [--prova]   (--semi-extra: solo R3; --prova: M = 5.000, nulla di conservato)."""
@@ -12,7 +12,7 @@ TAB = os.path.join(QUI, "tabelle"); CACHE = os.path.join(ESP, "_cache", "A1_mult
 A2T, A2O = os.path.join(ESP, "A2_accessibilita", "tabelle"), os.path.join(ESP, "_cache", "A2_accessibilita", "out")
 PROVA = "--prova" in sys.argv
 SEME_A1, M, K, M_CONF = 2121, (5_000 if PROVA else 100_000), 10, 20_000              # [H] prereg §4
-STATO = "PROVVISORIO: consegne di A2 non accettate (A2 NON PASSA); esito condizionato alla decisione di Dennis"
+STATO = "A2 accettata con limiti dichiarati (DECISIONI 1/12, D1-D2): esito condizionato a quei limiti"
 H_DS964 = "780dfb9b3d18b11fd905e53c7faf634c2fdde76d057362da47e41505b66ccd4d"
 H_A2 = {"criterio3_servizi_piedi.csv": "29c96ba0c7f7d2e4000b1e83d48c41a91a82e907bc386288f731daa6293d7970",          # deviazione §1
         "lotti_ordine.csv": "122d83816c4d783670a5e941fa39a78312c2c9757b9e4d5a6955bb6a8bde5c66",
@@ -306,7 +306,7 @@ def figura(S):
     fig, ax = plt.subplots(figsize=(8, max(3, .25 * len(p)))); im = ax.imshow(p.values, aspect="auto", cmap="viridis", vmin=0, vmax=1)
     ax.set_xticks(range(len(CAT)), CAT, rotation=40, ha="right", fontsize=7); ax.set_yticks(range(len(p)), p.index, fontsize=6)
     fig.colorbar(im, label="accettabilità nei primi 10 (a10)")
-    ax.set_title("A1 secondo tempo PROVVISORIO (A2 non accettata): SMAA {0..4}, a10 ≥ 0,1", fontsize=8)
+    ax.set_title("A1 secondo tempo (A2 accettata con limiti): SMAA {0..4}, a10 ≥ 0,1", fontsize=8)
     fig.tight_layout(); fig.savefig(os.path.join(QUI, "fig", "a10_per_categoria.png"), dpi=130)
 
 
@@ -326,7 +326,7 @@ if __name__ == "__main__":
     c1.to_csv(os.path.join(TAB, "criteri_2_4.csv"), index=False, float_format="%.6f")
     nt.to_csv(os.path.join(TAB, "nil.csv"), index=False, float_format="%.6f")
     pv.to_csv(os.path.join(TAB, "percentile_per_bacino.csv"), index=False, float_format="%.6f")
-    S.insert(0, "stato", "PROVVISORIO")
+    S.insert(0, "stato", "A2 con limiti dichiarati")
     S.to_csv(os.path.join(TAB, "smaa.csv.gz"), index=False, float_format="%.6f", compression=dict(method="gzip", mtime=0))
     S = S.drop(columns="stato")
     dom.to_csv(os.path.join(TAB, "dominanza_V_media.csv"), index=False)
