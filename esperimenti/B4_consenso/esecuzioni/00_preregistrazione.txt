@@ -48,4 +48,18 @@ H-B4-9 Esecuzione: `python3 -I metodo.py <cella> <r0> <r1> <cartella> [B4-R,B4-0
 H-B4-10 tempi.csv: secondi per (cella, replica, variante) = esecuzione principale + registro + deviazioni della variante; esclusi la
        lettura dell'istanza e la lista.
 
-PREVISIONE DEI TEMPI: vedi sotto (misurata su 3 repliche PROVVISORIO_G2_base, veri finti, simulatore attuale).
+PREVISIONE DEI TEMPI (§5.4) [V misura, I estrapolazione]
+Misura: 3 repliche PROVVISORIO_G2_base (40 × 8.000), veri finti, nuclei_sim.Corsa del commit 2604c71 con registro attivo (celle PROVVISORIO_
+registrano tutto), Intel Xeon 2,10 GHz, 4 CPU CONDIVISE con altri agenti (carico medio 6–8): i tempi sono pessimistici.
+                         r=0      r=1      r=2      mediana
+B4-R esecuzione (s)      4,29     2,85     2,09     2,85     chiamate a veto: 69.502 / 77.654 / 72.240 (giri + deviazioni stabili)
+B4-0 esecuzione (s)      2,16     2,08     1,01     2,08     chiamate a veto: 46.933 / 53.398 / 34.011
+B4-R deviazione (s/es.)  2,65     2,23     1,53     2,23     chiamate per esecuzione deviata ≈ 46.000–52.000
+B4-0 deviazione (s/es.)  1,71     1,46     0,85     1,46     chiamate per esecuzione deviata ≈ 18.000–27.000
+(Esecuzione = giri + registro, senza costruzione della Corsa; deviazione = Corsa nuova + giri, senza registro.)
+Esecuzioni da conto_esecuzioni.csv (versione del commit 2604c71): B4-R 16.000 principali + 6.000 deviate; B4-0 13.400 + 6.000.
+Stima: B4-R 16.000 × 2,85 + 6.000 × 2,23 = 16,4 h; B4-0 13.400 × 2,08 + 6.000 × 1,46 = 10,2 h; costruzione delle Corse principali
+(0,2–0,4 s × 29.400) ≈ 2–3 h. Totale ≈ 29 h < 72 h: nessun ripiego. Il conto del preparatore dà 28,6 h.
+Registro del simulatore: ≈ 1,5 MB per corsa (B4-R principale 1,8 MB; 529 MB per le 3 repliche con 360 corse deviate). Con il registro
+obbligatorio nelle 4 celle principali (4.000 corse) e nelle 12.000 corse deviate di G2_base: ≈ 23 GB [I], contro 16 GB liberi sul disco
+il 29/11 [V, df]. Va risolto prima della campagna (compattazione in corso dal preparatore).

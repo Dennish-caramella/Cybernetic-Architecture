@@ -75,3 +75,21 @@ M1 proposte.csv.gz si scrive SOLO nelle 4 celle principali (G1_base, G2_base, G1
    Lettura delle metriche [I]: §3.9 (Ω, k*, γ̃) usa K_i di G2_base, che sono anche quelle delle celle con spinta (stessa istanza,
    controllo degli hash, H-B8); §3.11 non usa le proposte; §3.8 non indica celle (vedi la nota al coordinatore).
 M2 Colonna `risposta` di proposte: intero 1 (accetto), 0 (rifiuto), −1 al giro 3 (nessuna risposta), invece di bool con vuoto.
+
+7. ADATTAMENTO ALL'INTERFACCIA 1-bis (INTERFACCIA.md versione 1-bis, commit 2604c71; codice del 29/11, registrato il 2026-12-01;
+   prima di ogni istanza vera e di ogni esito; decisioni del coordinatore, non di Dennis)
+A1 Una ns.Corsa(cella, r, variante, devia) per corsa: c.risposte(1, K1), c.risposte(2, K2), c.lista(K3); raddoppia con
+   c.segnale_deviato(). Nessun accesso a nomi "_" del simulatore. γ e δ non sono più argomenti: li applica il simulatore alla sola B6.
+A2 Parità (deviazione (e) della congiunta): lo spareggio si decide per istanza (par["spareggio_B6"], par["spareggio_B6U"]) e vale nei tre
+   giri; i conteggi dei giri 1–3 restano in parita.csv.gz come descrittivi. Sostituisce la regola "per giro" di H-B4.
+A3 Nelle celle α la variante resta "B6" (la cella dice α): sostituisce il suffisso _alpha di H-B7.
+A4 Celle con spinta, comprese quelle delle popolazioni di reddito (G2_<pop>_spinta…): solo B6, controllo degli hash dei componenti
+   contro la cella senza spinta della stessa popolazione (G2_base, G2_S9_q05, …). Il conto 1-bis vi dà già 0 esecuzioni al placebo.
+A5 Deviazioni: la corsa base di ogni replica gira prima delle deviate (il simulatore lo controlla sul registro).
+A6 Con le proposte i lotti casuali di C_i sono max(0, m − K) (deviazione (b)): lo fa il simulatore, B6 non cambia.
+A7 Proposte: oltre alle 4 celle principali (M1), proposte.csv.gz completo (3 giri) della sola variante B6 anche in G2_S9_q05, G2_S9_q09,
+   G2_S10_s0, G2_S10_s1, tutte le repliche (richiesta del valutatore per l'etichetta di reddito di H-K4a; coordinatore).
+   Volume [I]: circa 2.000 corse × 0,42 MB ≈ 0,8 GB in più.
+A8 Limite di prova: con il simulatore 1-bis (SHA-256 dfb6dd3a…1040) B6 non gira sulle istanze piccole in modalità registro
+   (risposte bool 2-D con N·K ≤ 256: ValueError in Corsa._chiama). Sulle piccole e piccole_q si provano la DA e la funzione di scelta
+   sulle liste di riferimento; B6 completo si prova a 40 × 8.000. Le celle vere (N·K ≥ 24.000) non ne sono toccate [I].
