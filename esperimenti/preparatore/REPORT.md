@@ -130,3 +130,11 @@ Testo completo in `REVISIONE_1ter.md` (`revisore-metodologico`, 1/12). **Esito p
 - m1 non cambia la sostanza di DD-7 (a); in `G2_m0` il contrasto B6–B5 va etichettato "raccomandati contro i migliori propri".
 - Disco: 0,62 MB per (cella, replica), circa 1,3–2,1 GB in tutto; liberi 15 GB [V/I]. Celle nuove del 1/12 corrette [V].
 - Effetto collaterale: la prova del revisore aveva scritto 80 file di registro (veri finti) in `_cache/preparatore/registro/`; spostati dal coordinatore nello scratchpad prima di ogni corsa vera.
+
+## Fase 1-quater — correzioni dopo la revisione 1-ter (1/12)
+Testo preparato dal preparatore e scritto nel file dal coordinatore. Revisione 1-ter: "passa con correzioni" (R1, R2 e minori). Registrate in `esecuzioni/03_fase1quater.txt`, prima di ogni istanza vera. Seme finto.
+- **R1.** Il veto registra numero e hash dei membri: lo scambio di membri a pari numero è rilevato dal controllo e rifiutato nel rigioco [V, t25].
+- **R2.** `controlla_registro.py` verifica che ci siano esattamente i file attesi e nessun altro (una cartella vuota non è conforme); le variabili del simulatore si leggono all'import; `rigioco_pulito.sh` esegue il rigioco da git, in un ambiente nuovo e senza veri; elenco per la lettura del codice allargato (INTERFACCIA, difesa 3) [V, t25].
+- **Minori.** Veti sempre in linea; rigenerazioni delle popolazioni confrontate con il contenuto registrato; `PREP_REGISTRO` obbligatoria (niente cartella predefinita nel repo); procedura di ripartenza; test a mano della regola "richiedenti" [V, t26]; `G2_m0` etichettata "raccomandati contro i migliori propri".
+- **Esito.** 25 test su 25 passano. Hash finali: `nuclei_sim.py` 3fdb8c90…, `controlla_registro.py` f304c6c1….
+- **Restano.** A1 secondo tempo; secondo giro di B4 non misurato [L]; tempi per esecuzione [S]; seme vero non verificato.

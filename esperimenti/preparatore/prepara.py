@@ -5,7 +5,7 @@ esecuzioni/00_preregistrazione.txt). Non esegue metodi. Uso (sempre python3 -I):
   prepara.py conto                                                                 conto_esecuzioni.csv (stima, §5.4)
   PREP_VERI=<scratch> prepara.py esempio                                           istanza_esempio/ con seme FINTO 12345
 Il seme vero si accetta solo se SHA-256(str(S)) = HASH_S; PREP_FINTO=1 ammette un seme finto (le uscite lo dichiarano)."""
-import hashlib, json, os, sqlite3, sys
+import gzip, hashlib, json, os, sqlite3, sys, tempfile
 import numpy as np, pandas as pd
 sys.dont_write_bytecode = True  # niente __pycache__ nelle cartelle congelate
 QUI = os.path.dirname(os.path.abspath(__file__)); ESP = os.path.dirname(QUI)
@@ -185,8 +185,12 @@ def genera_scenario(pop):
     ric.to_csv(fr + ".tmp", index=False, float_format="%.2f", compression="gzip")
     anc[anc.id.isin(ric.id)].to_csv(fa + ".tmp", index=False, float_format="%.1f", compression="gzip")
     if pop in TBAR_BASE: controlla_ancore(pop, fa + ".tmp")  # si ferma prima di rinominare: nessun file valido resta in cache
+    cont = {k: hashlib.sha256(gzip.open(f + ".tmp").read()).hexdigest() for k, f in (("contenuto_richiedenti", fr), ("contenuto_ancore", fa))}
+    vecchio = POPOLAZIONI.get(pop, {})
+    if any(k in vecchio and vecchio[k] != v for k, v in cont.items()):  # m2: una rigenerazione diversa da quella registrata si ferma
+        sys.exit(f"rigenerazione di {pop} diversa da quella registrata: arresto")
     os.replace(fr + ".tmp", fr); os.replace(fa + ".tmp", fa)
-    POPOLAZIONI[pop] = {"richiedenti": sha_file(fr), "ancore": sha_file(fa)}
+    POPOLAZIONI[pop] = dict(cont, richiedenti=sha_file(fr), ancore=sha_file(fa))
     json.dump(POPOLAZIONI, open(os.path.join(QUI, "tabelle", "popolazioni_sha256.json"), "w"), indent=1, sort_keys=True)
 
 def tbar_file(pop, cura, n_righe, var=""):
@@ -447,6 +451,7 @@ def main(a):
 
 def esempio():  # istanza_esempio/ con seme FINTO 12345 e ingressi PROVVISORI (vedi LEGGIMI)
     os.environ.update(PREP_FINTO="1", PREP_SEME="12345", PREP_PROVVISORIO="1"); veri = os.environ["PREP_VERI"]
+    os.environ.setdefault("PREP_REGISTRO", tempfile.mkdtemp(prefix="registro_esempio_"))  # m3: mai un registro implicito nel repo
     C = celle(); S, vero = seme(); E = os.path.join(QUI, "istanza_esempio"); os.environ["PREP_ISTANZE"] = E
     scrivi_veri({"G2_base": C["G2_base"]}, S, veri, vero); B = Basi()
     for r in range(3): scrivi_istanza("PROVVISORIO_G2_base", C["G2_base"], r, B, veri, E)

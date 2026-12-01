@@ -50,7 +50,7 @@ def _motore():  # verità della sola coppia (cella, r) corrente, chiusa qui dent
         if st.get("k") != (cella, r):
             import veri
             ist = istanza(cella, r); p = ist["par"]; N, L = ist["tbar"].shape
-            mv = os.path.join(os.environ["PREP_VERI"], "MANIFEST.json")  # m5: stessi veri usati per costruire l'istanza
+            mv = os.path.join(_AMB["PREP_VERI"], "MANIFEST.json")  # m5: stessi veri usati per costruire l'istanza
             if "manifest_veri" in p and (hashlib.sha256(open(mv, "rb").read()).hexdigest() != p["manifest_veri"] or json.load(open(mv))["seme_vero"] != p["seme_vero"]):
                 raise RuntimeError("PREP_VERI non corrisponde ai veri con cui è stata costruita l'istanza")
             _, gb, gc = veri.flussi(r)

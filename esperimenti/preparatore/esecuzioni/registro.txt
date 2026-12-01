@@ -17,3 +17,4 @@ Registro del preparatore (fase 1, 2026-11-29). Solo seme FINTO 12345 e ingressi 
 14. Registro misurato su 3 repliche di G2_base con tutte le varianti: 2,17 MB (0,72 MB per replica).
 15. test_prepara.py: 23 test su 23 passano (t03 tolto: Independent Markets non è più nel codice del preparatore; le prove del §5.7 restano a B2).
 2026-12-01T20:04:11Z coordinatore: §5.2 p.2 della congiunta: esperimenti/_cache/P_popolazione_v4/out/G3_veri_astratti.csv (SHA-256 60ad875d4b117990f2faf1c09a32e839c03c3cf90686c172f7729d38091fc70c) spostato fuori dall'albero del repo, in un percorso non comunicato agli agenti dei metodi; si rimette dov'era quando tutti i sigilli sono chiusi.
+16. Fase 1-quater (1/12): R1, R2 e minori (esecuzioni/03_fase1quater.txt); 25 test su 25.

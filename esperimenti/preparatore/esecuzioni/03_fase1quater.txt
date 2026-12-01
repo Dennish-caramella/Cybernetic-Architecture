@@ -1,0 +1,17 @@
+PREPARATORE — FASE 1-QUATER: correzioni dopo la revisione 1-ter (REVISIONE_1ter.md, "passa con correzioni"). 2026-12-01, prima di
+ogni istanza vera; seme FINTO 12345; S non usato. Marche: [V] verificato in sessione; [I] inferenza; [H] scelta; [L] lacuna.
+
+R1  Il record del veto contiene numero E hash dei membri usati (SHA-256 troncato a 16 cifre); la chiave del rigioco li include;
+    controlla_registro confronta l'hash con i membri ricostruiti dalle `ammetti`. Test t25: scambio di membri a pari numero →
+    "non ricostruibili" [V].
+R2  controlla_registro.py: esattamente i file attesi per (agente, celle principali o --celle, r < R, varianti dell'agente); file
+    mancanti, file in più in qualunque punto della cartella dell'agente (non solo _blob/) e cartella vuota sono problemi.
+    Le variabili PREP_* del simulatore si leggono all'import (cambiarle dopo non ha effetto; impostarle prima produce file non
+    attesi, rilevati). rigioco_pulito.sh: rigioco da git in cartella nuova, HOME e TMPDIR nuovi, ambiente vuoto. Test t25 [V].
+    Elenco allargato per la lettura del codice: INTERFACCIA (testa, difesa 3) — da inoltrare al valutatore.
+m1  Veti sempre in linea nel registro. m2  Una rigenerazione di una popolazione con contenuto diverso da quello registrato si ferma
+    (hash del contenuto decompresso in tabelle/popolazioni_sha256.json). m3  PREP_REGISTRO obbligatoria; `prepara.py esempio`
+    usa una cartella temporanea. m4  Procedura di ripartenza in INTERFACCIA §2.5. m5  Test a mano della regola "richiedenti"
+    (t26: il minimo vincola). m6  G2_m0 etichettata "raccomandati contro i migliori propri" (INTERFACCIA §2.3). m7, m8, m9: note
+    per il confronto (t̄ con esclusione non sempre più basso, 305 coppie; disco 0,62–0,72 MB per replica; tempi [S]).
+Esito: test_prepara.py 25 su 25 [V].

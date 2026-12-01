@@ -1,11 +1,18 @@
-# Interfaccia del preparatore — istanze pubbliche, simulatore, sigillo, file dei veri (versione 1-ter)
+# Interfaccia del preparatore — istanze pubbliche, simulatore, sigillo, file dei veri (versione 1-quater)
 
-Documento per gli agenti dei metodi B0–B6 (§1–§3, §5–§6) e per il valutatore (anche §4). Basta da solo. Regole vincolanti: `esperimenti/prereg/00_preregistrazione_congiunta.md` (la "congiunta"), §5.1–§5.7 e "Deviazioni"; interpretazioni del preparatore: `esecuzioni/00_preregistrazione.txt` (H-P1…) `esecuzioni/01_fase1bis.txt` e `esecuzioni/02_fase1ter.txt`. **Cosa cambia per i metodi dalla 1-bis**: §7. Termini: `CONTEXT.md`.
+Documento per gli agenti dei metodi B0–B6 (§1–§3, §5–§6) e per il valutatore (anche §4). Basta da solo. Regole vincolanti: `esperimenti/prereg/00_preregistrazione_congiunta.md` (la "congiunta"), §5.1–§5.7 e "Deviazioni"; interpretazioni del preparatore: `esecuzioni/00_preregistrazione.txt` (H-P1…) `esecuzioni/01_fase1bis.txt`, `esecuzioni/02_fase1ter.txt` e `esecuzioni/03_fase1quater.txt`. **Cosa cambia per i metodi dalla 1-bis**: §7. Termini: `CONTEXT.md`.
 
 **Gli agenti dei metodi** leggono solo: le basi congelate, `esperimenti/prereg/`, questo file, le istanze pubbliche e `nuclei_sim.py`. **Non** importano `veri.py`, `prepara.py` né `P_popolazione_v4/run.py`; non accedono a nomi che iniziano con `_` di `nuclei_sim` (né a `__closure__`, `gc`, `inspect` sul simulatore); non leggono `$PREP_VERI` né `esperimenti/prereg_pilota/` (§5.2 p.9). Non scrivono sotto `$PREP_REGISTRO`. **Le corse vere le lancia il coordinatore**, con `PREP_VERI` e `PREP_AGENTE` impostati nel suo comando: gli agenti consegnano codice. **Attenzione: il codice del metodo gira nello stesso processo del simulatore e quindi vede `PREP_VERI`.** La separazione dal vero resta procedurale (congiunta §5.2 p.7) e ha tre difese:
 1. il **rigioco** (§2.5): la riesecuzione pulita del §5.2 p.6 (a) gira senza `PREP_VERI` e rileva gli usi *ingenui* della verità (un metodo che la legge e non la conserva non si riproduce);
 2. il **controllo del registro** (`controlla_registro.py`, §2.5): catena di hash, contratto d'uso, membri dei veti ricostruibili dalle `ammetti`, blob citati e integri, nessun file estraneo;
-3. il **controllo del codice** del §5.2 p.6 (b), per gli usi *deliberati*: cerca nel codice del metodo nomi con `_` di `nuclei_sim` o di `Corsa`, `__closure__`, `gc`, `inspect`, `import veri`, `PREP_VERI`, `PREP_REGISTRO` e scritture sotto quella cartella.
+3. il **controllo del codice** del §5.2 p.6 (b), per gli usi *deliberati*. Elenco da cercare nel codice del metodo (e nei moduli che importa):
+   - nomi che iniziano con `_` di `nuclei_sim` o di una `Corsa` (per esempio `_vero`, `_membri`, `_AMB`, `_righe`, `_reg`, `_fatte`, `_ok`); `__closure__`, `__dict__`, `vars(`, `getattr(` su oggetti del simulatore;
+   - `gc`, `inspect`, `weakref` / `finalize`, `sys.modules`, `importlib`, `ctypes`;
+   - `import veri`, `prepara`, `P_popolazione_v4/run.py`;
+   - `os.environ` (lettura o scrittura), in particolare `PREP_VERI`, `PREP_REGISTRO`, `PREP_REGISTRA`, `PREP_AGENTE`, `PREP_ISTANZE`; `os.putenv`;
+   - `os._exit`, `sys.exit` dentro una Corsa, `signal` (chiusure anomale che impediscono di scrivere il blocco);
+   - ogni scrittura su file (`open(..., "w"/"a")`, `np.save`, `to_csv`, `pickle`, `shutil`, `os.replace`/`rename`) fuori dalla cartella d'uscita del metodo (`sigillo/`), in particolare sotto `$PREP_REGISTRO`, `$PREP_ISTANZE`, `/tmp`, `$HOME`;
+   - letture di file fuori da istanze, basi congelate, `esperimenti/prereg/` e cartella del metodo.
 
 Convenzioni: indici **0-based**. Un lotto è la sua **posizione** `l ∈ {0…L−1}` nell'istanza; un nucleo la sua posizione `i ∈ {0…N−1}`. `-1` = nessun lotto.
 
@@ -100,7 +107,7 @@ Ripetere una chiamata **identica** è ammesso (stessa risposta). γ e δ non son
 ### 2.3 Funzioni
 - **`c.lista(proposte=None)`** → int16 (N, kmax), −1 = vuoto. $C_i$:
   - senza proposte (B1, B4, B5): i `m1` migliori per $\hat u$ più `m` casuali (primi di `perm4[i]` non già inclusi);
-  - con proposte (N,K) (B6 con $K^{(3)}$, placebo, B6-U): $|C_i| = \max(K, m'+m)$ (al massimo L): i K proposti, poi i migliori per $\hat u$ non proposti (fino a m′), poi casuali non già inclusi fino al totale. Così $|C_i|$ è uguale a B5 in **tutte** le celle (15 nella base; 15 con K = 3 e K = 10; 10 con m′ = 0; 40 con m = L; 5 in `G2_m0`, dove B6 considera solo i K proposti).
+  - con proposte (N,K) (B6 con $K^{(3)}$, placebo, B6-U): $|C_i| = \max(K, m'+m)$ (al massimo L): i K proposti, poi i migliori per $\hat u$ non proposti (fino a m′), poi casuali non già inclusi fino al totale. Così $|C_i|$ è uguale a B5 in **tutte** le celle (15 nella base; 15 con K = 3 e K = 10; 10 con m′ = 0; 40 con m = L; 5 in `G2_m0`, dove B6 considera solo i K proposti). **Etichetta della cella `G2_m0`: "raccomandati contro i migliori propri"**: lì il contrasto B6–B5 confronta i 5 lotti raccomandati con i 5 migliori della ricerca propria, non "raccomandati contro casuali"; il contrasto B6–placebo resta 5 contro 5.
   - Lista = primi `kmax` per $\hat u$ (in `*spintaB*`: +δ ai proposti). In `*spintaA*`: con l'uniforme del nucleo < γ, $k^\star_i$ (migliore dei proposti per $\hat u$) va in testa; se non era in lista si toglie l'ultimo.
 - **`c.risposte(giro, proposte)`** → bool (N,K). P(accetto) = $\sigma(\beta(z_{i\ell}-\mathrm{med}_{\ell'}z_{i\ell'}))$; uniformi del flusso [3](c), uguali per B6, placebo, B6-U e per ogni γ, δ.
 - **`c.veto(lotto, i)`** → bool, uno per membro presente nel lotto (ordine d'ingresso). Il simulatore conosce i membri dalle `ammetti` della corsa. Omofilo: vieta se i è di un'altra categoria e la quota della propria categoria con l'ingresso è < 0,5; altri: distanza ℓ1 tra segnali proiettati > `par['soglia_veto'][str(par['veto'])]`. Lotto vuoto: array vuoto.
@@ -116,10 +123,13 @@ Ripetere una chiamata **identica** è ammesso (stessa risposta). γ e δ non son
 Nelle corse deviate di B6 e placebo le proposte possono differire dalla corsa base **solo nella riga i** (controllato contro il registro della corsa base, che va eseguita e chiusa prima). Le corse deviate **non si registrano e non si rigiocano**: non servono alla riesecuzione pulita. Le altre combinazioni sono "non applicabile" ($G_i = 0$).
 
 ### 2.5 Registro e rigioco
-- **Con `PREP_VERI`** (corse del coordinatore): risponde dai veri. Ogni Corsa scrive, quando viene chiusa (raccolta dal garbage collector o a fine processo), **un blocco gzip** in coda a `$PREP_REGISTRO/<agente>/<cella>/<variante>/r<rrr>.reg.gz`. Il blocco contiene intestazione, una riga per chiamata (`lista`, `risposte1`, `risposte2`, `v` = veto con lotto, entrante, numero di membri e risposte in bit, `a` = ammetti) e una riga finale con lo SHA-256 del blocco; l'intestazione cita l'hash del blocco precedente (catena). Liste, risposte e (solo in `G2_base`, r < 100, B6) le proposte stanno in `_blob/` come `.npz` compressi, nominati con l'hash del contenuto, con forma e tipo. Più Corse sulla stessa replica non si sovrascrivono: aggiungono blocchi, e il controllo le segnala. Si registrano le 4 celle principali e le `PROVVISORIO_*`; `PREP_REGISTRA=tutte` per tutte. Prima di una corsa il coordinatore svuota `$PREP_REGISTRO/<agente>`; dopo, ne registra lo SHA-256.
+- **Con `PREP_VERI`** (corse del coordinatore): risponde dai veri. Ogni Corsa scrive, quando viene chiusa (raccolta dal garbage collector o a fine processo), **un blocco gzip** in coda a `$PREP_REGISTRO/<agente>/<cella>/<variante>/r<rrr>.reg.gz`. Il blocco contiene intestazione, una riga per chiamata (`lista`, `risposte1`, `risposte2`, `v` = veto con lotto, entrante, numero e hash dei membri e risposte in bit (sempre in linea), `a` = ammetti) e una riga finale con lo SHA-256 del blocco; l'intestazione cita l'hash del blocco precedente (catena). Liste, risposte e (solo in `G2_base`, r < 100, B6) le proposte stanno in `_blob/` come `.npz` compressi, nominati con l'hash del contenuto, con forma e tipo. Più Corse sulla stessa replica non si sovrascrivono: aggiungono blocchi, e il controllo le segnala. Si registrano le 4 celle principali e le `PROVVISORIO_*`; `PREP_REGISTRA=tutte` per tutte. Prima di una corsa il coordinatore svuota `$PREP_REGISTRO/<agente>`; dopo, ne registra lo SHA-256.
+- `PREP_VERI`, `PREP_REGISTRO`, `PREP_REGISTRA`, `PREP_AGENTE` si leggono **una volta, all'import** di `nuclei_sim`: cambiarli dopo non ha effetto. `PREP_REGISTRO` è obbligatoria (nessun registro implicito nel repo).
+- **Ripartenza** (processo interrotto): il coordinatore svuota la cartella dell'agente e rilancia tutta la corsa dell'agente (oppure sposta i file delle repliche interessate e le rilancia), e lo annota nel registro di laboratorio; un blocco in più resta visibile come "2 Corse".
 - **Senza `PREP_VERI`** (riesecuzione pulita): la k-esima Corsa del processo su una replica legge il k-esimo blocco, solo se la catena è integra; legge solo i blob citati, e controlla che l'hash sia uguale al nome; una chiamata o un'`ammetti` non registrate sollevano `PermissionError`; `veri.py` non viene importato.
 - `PREP_AGENTE` (impostato dal coordinatore): una Corsa di una variante di un altro agente solleva `PermissionError`.
-- **Controllo**: `python3 -I controlla_registro.py $PREP_REGISTRO/<agente>` (per il confronto).
+- **Controllo**: `python3 -I controlla_registro.py $PREP_REGISTRO/<agente> [--celle …] [--R 500]` (per il confronto): esattamente i file attesi (4 celle principali × R repliche × varianti dell'agente), nessun file in più, cartella vuota non conforme; catena; contratto; numero **e hash** dei membri di ogni veto ricostruiti dalle `ammetti`; blob integri e tutti citati.
+- **Rigioco in ambiente pulito**: `rigioco_pulito.sh <commit> <istanze> <registro> <agente> <comando> <percorsi git…>` estrae dal commit solo il codice indicato in una cartella nuova, con `HOME` e `TMPDIR` nuovi e ambiente vuoto (niente `PREP_VERI`), ed esegue il comando lì.
 - **Costi misurati** (40 × 8.000, veri finti): stato della replica ≈ 0,2–0,4 s; `veto` ≈ 0,03–0,04 ms per chiamata; registro per (cella, replica) con tutte le varianti ≈ 0,72 MB (B4 ≈ 0,33 MB per due varianti; B6 ≈ 0,28 MB per tre). Sulle 2.000 (cella, replica) principali ≈ 1,5 GB [I].
 
 ---
@@ -174,3 +184,9 @@ Ordine delle estrazioni nel flusso [3]: (a) `standard_normal((N,L))` rumore di G
 5. Nuovi campi: `accesso_fermata_s` (`lotti_x`); in `par`: `tbar_var`, `manifest_veri`, `seme_vero`.
 6. Celle: `G2_ris_votate` si chiama ora `G2_ris_proporzionali_richiedenti` (stesso vettore, senza IM); nuove `G1_tbar_raggiungibili`, `G2_tbar_raggiungibili` (R = 200, tutti i metodi).
 7. Sigillo in `.csv.gz`.
+
+## 8. Cosa cambia dalla 1-ter (firme pubbliche invariate)
+1. Il record del veto contiene anche l'hash dei membri; nel rigioco un veto con membri diversi da quelli delle `ammetti` registrate è rifiutato.
+2. `PREP_REGISTRO` obbligatoria; le variabili `PREP_*` del simulatore si leggono all'import.
+3. `controlla_registro.py` richiede l'insieme completo dei file attesi e rifiuta file in più e cartelle vuote.
+4. Veti sempre in linea nel registro (anche con più di 256 membri).

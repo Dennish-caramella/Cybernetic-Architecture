@@ -34,7 +34,7 @@ def giri(cella, r, v, P, devia=None):  # una corsa B6 completa nell'ordine del c
 
 
 def registro_nuovo(nome):  # cartella di registro vuota per un test (le Corse in più sulla stessa replica aggiungono blocchi)
-    d = os.path.join(REG0, nome); shutil.rmtree(d, ignore_errors=True); os.environ["PREP_REGISTRO"] = d; return d
+    d = os.path.join(REG0, nome); shutil.rmtree(d, ignore_errors=True); os.environ["PREP_REGISTRO"] = d; ns._AMB["PREP_REGISTRO"] = d; return d
 
 
 def chiudi(): gc.collect()  # i blocchi del registro si scrivono quando la Corsa viene raccolta (o a fine processo)
@@ -216,7 +216,8 @@ def t14_D2_contratto():
 
 def t15_D2_registro_e_rigioco():
     d = registro_nuovo("t15"); I = ns.istanza(CE, 0); A = I["spareggio"][:, :5].astype(int)
-    l = B6(CE, 0, "B5").lista(); g = giri(CE, 0, "B6", [A, A, A])
+    l = B6(CE, 0, "B5").lista(); g = giri(CE, 0, "B6", [A, A, A]); P = [I["placebo"][j][:, :5].astype(int) for j in range(3)]
+    giri(CE, 0, "B6-placebo", P); giri(CE, 0, "B6-U", [A, A, A]); B6(CE, 0, "B4-0").lista()
     k = B6(CE, 0, "B4-R"); k.lista(); v1 = k.veto(2, 11)
     if not v1.any(): k.ammetti(2, 11)
     v2 = k.veto(2, 12); del k; chiudi()
@@ -237,27 +238,27 @@ print('veri' in sys.modules)""", d)
     assert o == ["seconda_corsa_rifiutata", "rifiutata", "deviata_rifiutata", "False"], o
     for n, x in (("_l", l), ("_a1", g[0]), ("_a2", g[1]), ("_lb", g[2]), ("_v2", v2)): assert np.array_equal(np.load(f"{d}/{n}.npy"), x), n
     for f in glob.glob(f"{d}/_*.npy"): os.remove(f)
-    for ag in ("B4", "B5", "B6"): assert pp_controlla(os.path.join(d, ag)) == [], (ag, pp_controlla(os.path.join(d, ag)))
+    for ag in ("B4", "B5", "B6"): assert pp_controlla(os.path.join(d, ag), [CE], 1) == [], (ag, pp_controlla(os.path.join(d, ag), [CE], 1))
 
 
-def pp_controlla(d):
-    import controlla_registro; return controlla_registro.controlla(d)
+def pp_controlla(d, celle=(CE,), R=1):
+    import controlla_registro; return controlla_registro.controlla(d, list(celle), R)
 
 
 def t22_C1_manomissioni():  # più Corse visibili; ammetti registrate; membri forzati, righe e blob depositati rilevati
     d = registro_nuovo("t22"); I = ns.istanza(CE, 1)
     B6(CE, 1, "B5").lista(); B6(CE, 1, "B5").lista(); chiudi()  # due Corse sulla stessa replica: due blocchi
-    assert any("2 Corse" in x for x in pp_controlla(os.path.join(d, "B5")))
+    assert any("2 Corse" in x for x in pp_controlla(os.path.join(d, "B5"), [CE], 2))
     k = B6(CE, 1, "B4-0"); k.lista(); om = ns._vero(CE, 1)["om"]; a, b, c = [int(x) for x in np.flatnonzero(~om)[:3]]
     k.veto(4, a); k.ammetti(4, a); k._membri[4] = [a, b]; k.veto(4, c); del k; chiudi()  # membri forzati (manomissione)
-    assert any("non ricostruibili" in x for x in pp_controlla(os.path.join(d, "B4")))
+    assert any("non ricostruibili" in x for x in pp_controlla(os.path.join(d, "B4"), [CE], 2))
     open(os.path.join(d, "B5", "_blob", "deposito.npz"), "wb").write(b"x")
-    assert any("estraneo" in x or "non citato" in x for x in pp_controlla(os.path.join(d, "B5")))
+    assert any("estraneo" in x or "non citato" in x for x in pp_controlla(os.path.join(d, "B5"), [CE], 2))
     f = os.path.join(d, "B5", CE, "B5", "r001.reg.gz"); t = gzip.open(f, "rt").read().replace('"f":"lista"', '"f":"lista","x":1', 1)
     open(f, "wb").write(gzip.compress(t.encode())); deve_fallire(lambda: ns._leggi_blocchi(f))  # riga alterata: catena rotta
-    os.environ["PREP_AGENTE"] = "B5"
+    ns._AMB["PREP_AGENTE"] = "B5"
     try: deve_fallire(lambda: B6(CE, 1, "B6"))  # un agente non apre Corse di altri
-    finally: del os.environ["PREP_AGENTE"]
+    finally: ns._AMB["PREP_AGENTE"] = None
     rec = []; k = B6(CE, 1, "B4-R"); k.lista(); k.veto(3, a); k.ammetti(3, a); rec = k._righe; assert [x["f"] for x in rec][-1] == "a"
 
 
@@ -267,15 +268,16 @@ def t23_B6_piccole_con_registro():  # segnalazione di B6: risposte (N,K) piccole
         for r in range(3):
             P = [ns.istanza(nome, r)["placebo"][g][:, :5].astype(int) for g in range(3)]
             for v in ("B6", "B6-placebo"): att[(nome, r, v)] = giri(nome, r, v, P)
+            att[(nome, r, "B6-U")] = giri(nome, r, "B6-U", [P[0], P[0], P[0]])
     chiudi()
     codice = "import pickle\nout = {}\n"
-    for nome, r, v in att: codice += f"P = [ns.istanza({nome!r}, {r})['placebo'][g][:, :5].astype(int) for g in range(3)]\nc = ns.Corsa({nome!r}, {r}, {v!r}); out[({nome!r}, {r}, {v!r})] = (c.risposte(1, P[0]), c.risposte(2, P[1]), c.lista(P[2]))\n"
+    for nome, r, v in att: codice += f"P = [ns.istanza({nome!r}, {r})['placebo'][g][:, :5].astype(int) for g in range(3)]\nP = [P[0]] * 3 if {v!r} == 'B6-U' else P\nc = ns.Corsa({nome!r}, {r}, {v!r}); out[({nome!r}, {r}, {v!r})] = (c.risposte(1, P[0]), c.risposte(2, P[1]), c.lista(P[2]))\n"
     codice += f"pickle.dump(out, open('{d}/_out.pkl', 'wb')); print('ok')"
     assert rigioca(codice, d) == ["ok"]
     import pickle; out = pickle.load(open(f"{d}/_out.pkl", "rb")); os.remove(f"{d}/_out.pkl")
     for k, x in att.items():
         for a, b in zip(x, out[k]): assert a.shape == b.shape and a.dtype == b.dtype and np.array_equal(a, b), k
-    assert pp_controlla(os.path.join(d, "B6")) == []
+    assert pp_controlla(os.path.join(d, "B6"), [CP, CQ], 3) == [], pp_controlla(os.path.join(d, "B6"), [CP, CQ], 3)
 
 
 def t16_D3_costo_veto():
@@ -314,6 +316,37 @@ def t19_D7_popolazioni_scenario():
     a = gzip.open(f).read(); b = gzip.open(pp.ingresso(pp.RICH)).read(); assert a == b  # genera + arrotondamento = file congelato
     for p in ("S5_conviventi", "S9_q05"):
         t = pp.popolazione(p); assert len(t) > 300000 and list(t.columns)[:5] == ["id", "origine", "nil", "categoria", "isee_14_16"]
+
+
+def t25_R1_R2():  # R1: scambio di membri a pari numero; R2: completezza, file in più, cartella vuota, ambiente letto all'import
+    d = registro_nuovo("t25"); k = B6(CE, 2, "B4-0"); k.lista(); om = ns._vero(CE, 2)["om"]; a, b, c, x = [int(z) for z in np.flatnonzero(~om)[:4]]
+    for n in (a, b):
+        if k.veto(6, n).any(): raise AssertionError("caso di prova: veto inatteso")
+        k.ammetti(6, n)
+    vero = list(k._membri[6]); k._membri[6] = [a, x]; k.veto(6, c); k._membri[6] = vero  # scambio a pari numero (manomissione)
+    del k; chiudi(); B6(CE, 2, "B4-R").lista(); chiudi()
+    pr = controlla_r(d, "B4", [CE], 3); assert any("non ricostruibili" in z for z in pr), pr
+    vuota = os.path.join(d, "B1"); os.makedirs(vuota); assert any("mancante" in z for z in controlla_r(d, "B1", [CE], 1))
+    B6(CE, 2, "B5").lista(); B6(CE, 0, "B5").lista(); B6(CE, 1, "B5").lista(); chiudi(); assert controlla_r(d, "B5", [CE], 3) == []
+    open(os.path.join(d, "B5", "appunti.txt"), "w").write("x"); assert any("non atteso" in z for z in controlla_r(d, "B5", [CE], 3))
+    os.remove(os.path.join(d, "B5", "appunti.txt")); B6("PROVVISORIO_G2_K3", 0, "B5").lista(); chiudi()
+    assert any("non atteso" in z and "G2_K3" in z for z in controlla_r(d, "B5", [CE], 3))  # cella fuori dall'elenco atteso
+    os.environ["PREP_REGISTRA"] = "tutte"; assert ns._AMB["PREP_REGISTRA"] != "tutte"; del os.environ["PREP_REGISTRA"]
+    s = subprocess.run(["bash", os.path.join(QUI, "rigioco_pulito.sh"), "HEAD", "/x", "/y", "B5", "env; pwd", "esperimenti/preparatore/nuclei_sim.py"],
+                       env=dict(os.environ, PREP_VERI="/segreto"), capture_output=True, text=True)
+    assert s.returncode == 0 and "PREP_VERI" not in s.stdout and "PREP_AGENTE=B5" in s.stdout, s.stdout + s.stderr
+    shutil.rmtree(s.stdout.strip().split("cartella del rigioco: ")[-1])
+
+
+def controlla_r(d, ag, celle, R):
+    import controlla_registro; return controlla_registro.controlla(os.path.join(d, ag), celle, R)
+
+
+def t26_m5_riserve_richiedenti_a_mano():  # caso costruito a mano: il minimo di livello 0 vincola
+    cat = np.array([1] * 4 + [5] * 6); bnd = np.zeros(10, int); T = np.ones(10, bool)
+    ci = np.array([1] + [5] * 19); bi = np.zeros(20, int)
+    assert np.allclose(pp.vettore_riserve(cat, bnd, T, "richiedenti", ci, bi), [0, 0.2, 0, 0, 0, 0, 0.8])
+    ci = np.array([1] * 10 + [5] * 10); assert np.allclose(pp.vettore_riserve(cat, bnd, T, "richiedenti", ci, bi), [0, 0.5, 0, 0, 0, 0, 0.5])
 
 
 def t24_C2_cache_popolazioni():  # le ancore si controllano prima di scrivere in cache e a ogni lettura; SHA-256 registrato
@@ -368,7 +401,7 @@ for f in [t01_hamilton_capacita, t02_riserve, t04_flussi_appaiati, t05_parita, t
           t07_nessuno_stato_esposto, t08_deviazioni_solo_dev, t09_veto_e_ammetti, t10_istanze_piccole_B5, t11_determinismo,
           t12_utilita_omofili_con_esito, t13_D1_stessa_dimensione_di_C, t14_D2_contratto, t15_D2_registro_e_rigioco, t16_D3_costo_veto,
           t17_D5_ingressi, t18_D6_hash_per_variante, t19_D7_popolazioni_scenario, t20_minori, t21_aggiunte_coordinatore,
-          t22_C1_manomissioni, t23_B6_piccole_con_registro, t24_C2_cache_popolazioni]:
+          t22_C1_manomissioni, t23_B6_piccole_con_registro, t25_R1_R2, t26_m5_riserve_richiedenti_a_mano, t24_C2_cache_popolazioni]:
     test(f)
 os.makedirs(os.path.join(QUI, "tabelle"), exist_ok=True); json.dump(esito, open(os.path.join(QUI, "tabelle", "test_esito.json"), "w"), indent=1)
 sys.exit(0 if all(v == "passa" for k, v in esito.items() if k.startswith("t")) else 1)
