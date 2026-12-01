@@ -207,7 +207,17 @@ Con la regola della cura base, t̄ degli anziani soli è un attributo del lotto:
 - Incidenti: memoria condivisa, interruzioni per limite d'uso e riavvii della macchina (registro, punti 8–12, 16, 23, 26). Nessuno ha toccato le esecuzioni valide.
 
 ## 7. Revisione indipendente
-*(da riscrivere a cura del `revisore-metodologico` per le esecuzioni 4–5; la revisione delle esecuzioni 1–3 è in `REVISIONE_esec1-3.md`)*
+Testo completo in `REVISIONE.md` (`revisore-metodologico`, esecuzioni 4–5; altra istanza dello stesso sistema, non una verifica umana); la revisione delle esecuzioni 1–3 è in `REVISIONE_esec1-3.md`. **Esito proposto: NON PASSA, confermato**; regola di arresto, decide Dennis.
+- **Ordine dei fatti [V].** La deviazione 01 (ddba084, 09:33:37Z) precede la modifica di `run.py` (09:37:55Z) e l'esecuzione 4 (09:39:24Z); soglie invariate; nessun id di lotto nel codice. Il codice è stato committato a esecuzione in corso (24c4197) e da lì non è cambiato (M1).
+- **Riprodotti dalla cache [V]:** hash di T1, `tbar_base`, S8 e del grafo rifatto da zero; I1 0,740% (0,079% senza i 4 lotti); I2a 0; D5 0; hash dei 4 scenari; Spearman cura/`t_mmg` 0,994; A-V1 coerente su 1.000 coppie.
+- **D1–D5 e M1, M2, M4 della revisione precedente risolti come prescritto**, senza adattamenti ex post; M3 in parte.
+- **Distorsioni delle correzioni modeste:** punto d'accesso spostato di 37 m in mediana (massimo 394 m), aggancio +0,45 min in mediana; l'elenco dei lotti di I1 dipende dalla regola di camminabilità, il fatto robusto è l'area.
+- **I1:** i 4 lotti sono davvero a 20–21 min di cammino da una fermata servita (mediana del bacino 173 s), ma t̄ = 150 è una **censura** che esagera lo svantaggio (x̃₀ medio 0,06–0,21 contro 0,66; con "escluso" 0,15–0,30). Valgono il 2,6–2,8% della capacità a FAR 1. Da segnalare anche i lotti fra 850 e 1.200 s (R00001, E00171, E00185, E00371).
+- **A-V1:** "peggiora per l'aggancio" regge (11,3 → 13,5 p.p. sullo stesso sottocampione); il cambio di classe mediana è un effetto di confine (30,0 → 30,28 min). Fallirebbe comunque.
+- **D1, grave per il confronto:** dichiarare il 150 come censura; pre-registrare per ogni metodo la quota di nuclei assegnati ai 4 lotti e una cella con i non raggiungibili esclusi, senza togliere i lotti dall'istanza.
+- **D2, grave per A1:** con la cura (b) i 74.324 nuclei solo-cura (21,7%, tutti gli anziani soli) hanno t̄ uguale a `t_mmg`: doppio conteggio del medico e nessuna personalizzazione del criterio 0 per loro. A1 deve decidere prima di girare (la sua deviazione 01 tiene `t_mmg` e aggiunge la variante C3m senza medico).
+- **Raccomandazione:** (a) accettare con limiti dichiarati è legittimo come decisione di Dennis, alle condizioni D1 e D2; A-V1 resta "non passa" e A-V2 informa la decisione senza trasformare A2 in "passa". (b) Altre strade legittime: A2-bis pre-registrata con H5 su una griglia; verifica delle barriere per i lotti oltre 850 s. (c) Adattamento ex post, da respingere: H5 a 25 min, escludere lotti, toccare soglie o classi, usare "escluso" come base, cambiare la regola della cura dopo gli esiti.
+- **Scenari coerenti.** Negli S2 gli id degli studenti sono riusati con ancore diverse: a valle non vanno uniti alla base per id (M7).
 
 ## 8. Cosa passa alla prova successiva
 Niente, finché Dennis non decide. Se le consegne vengono accettate, A1 e il preparatore leggono:

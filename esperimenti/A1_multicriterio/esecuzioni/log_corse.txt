@@ -5,3 +5,5 @@ corsa 1 inizio 2026-12-01T07:33:38Z
 principale famiglie con figli minorenni
 principale anziani soli
 principale giovani soli e nuovi arrivati
+principale studenti fuori sede
+principale giovani coppie
