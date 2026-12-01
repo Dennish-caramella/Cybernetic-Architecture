@@ -121,3 +121,12 @@ Testo preparato dal preparatore e scritto nel file dal coordinatore. Revisione 1
 **Restano.** A1 secondo tempo (consegna da collegare in `prepara.py`, blocco DA AGGIORNARE); tempi veri di B4 con il secondo giro [L]; `G3_veri_astratti.csv` da spostare fuori dal repo.
 
 **Non verificato.** Seme vero; rigioco su 20 repliche per tutte le varianti dei metodi veri.
+
+### Revisione della fase 1-ter
+Testo completo in `REVISIONE_1ter.md` (`revisore-metodologico`, 1/12). **Esito proposto: passa con correzioni.**
+- Riprodotti esempio (identico) e test (23/23); ricalcolati i κ di S3, S9_q05 e S2_stud50k [V]. C2 e C3 risolti [V].
+- C1 risolto in parte: il registro rileva più Corse sulla stessa replica, membri forzati con un numero diverso e depositi in `_blob/` [V]. **Restano due vie** che passano controllo e rigioco: membri del veto scambiati a parità di numero (tipo omofilo indovinato sul 99,3% di 300 nuclei) e depositi fuori da `_blob/` [V]. `controlla_registro` dà "conforme" anche su una cartella vuota.
+- Correzioni prima delle istanze vere: **R1** hash dei membri nel record del veto, confrontato con le `ammetti`; **R2** controllo dei file attesi (tutti e nessuno in più), elenco della lettura del codice allargato (`os.environ`, `os._exit`, `weakref`, scritture su file), rigioco in ambiente pulito.
+- m1 non cambia la sostanza di DD-7 (a); in `G2_m0` il contrasto B6–B5 va etichettato "raccomandati contro i migliori propri".
+- Disco: 0,62 MB per (cella, replica), circa 1,3–2,1 GB in tutto; liberi 15 GB [V/I]. Celle nuove del 1/12 corrette [V].
+- Effetto collaterale: la prova del revisore aveva scritto 80 file di registro (veri finti) in `_cache/preparatore/registro/`; spostati dal coordinatore nello scratchpad prima di ogni corsa vera.

@@ -230,3 +230,4 @@ F5_con_GFU giovani soli e nuovi arrivati
 F5_con_GFU studenti fuori sede
 F5_con_GFU giovani coppie
 F5_con_GFU nessuna categoria
+F5_con_GFU tutti
