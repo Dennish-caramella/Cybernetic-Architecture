@@ -357,7 +357,7 @@ def t21_aggiunte_coordinatore():  # celle ris_senza_C e spinte nel reddito (R = 
     cat, bnd = t.categoria.map({k: i for i, k in enumerate(pp.CAT)}).values, pp.banda(t); T = pp.in_tstar(t, "b")  # riserve "richiedenti"
     v = pp.vettore_riserve(cat, bnd, T, "richiedenti", I["cat"], I["banda"]); q = np.bincount(pp.voce(I["cat"], I["banda"]), minlength=7) / 8000
     pT = pp.vettore_riserve(cat, bnd, T, "proporzionali"); assert abs(v.sum() - 1) < 1e-12 and np.allclose(v[:6], np.maximum(q[:6], np.r_[0.5 * pT[:5], 0]))
-    assert pp.celle()["G1_tbar_na_escluso"]["tbar_var"] == "na_escluso" and "G2_ris_richiedenti" in pp.celle() and "G2_ris_votate" not in pp.celle()
+    assert pp.celle()["G1_tbar_raggiungibili"]["tbar_var"] == "na_escluso" and "G2_ris_proporzionali_richiedenti" in pp.celle() and "G2_ris_votate" not in pp.celle()
 
 
 for f in [t01_hamilton_capacita, t02_riserve, t04_flussi_appaiati, t05_parita, t06_ricostruzione_g2,

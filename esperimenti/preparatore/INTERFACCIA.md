@@ -172,5 +172,5 @@ Ordine delle estrazioni nel flusso [3]: (a) `standard_normal((N,L))` rumore di G
 3. Registro: un blocco per Corsa, scritto alla chiusura della Corsa; cartella per agente; nel rigioco la k-esima Corsa su una replica legge il k-esimo blocco (aprire **una** Corsa per variante e replica); le corse deviate non si registrano né si rigiocano; per le deviazioni di B6 la corsa base deve essere chiusa prima (basta che l'oggetto sia raccolto: `del c` o fine della funzione).
 4. `ammetti` è registrata e, nel rigioco, deve coincidere con quella registrata.
 5. Nuovi campi: `accesso_fermata_s` (`lotti_x`); in `par`: `tbar_var`, `manifest_veri`, `seme_vero`.
-6. Celle: `G2_ris_votate` si chiama ora `G2_ris_richiedenti` (stesso vettore, senza IM); nuove `G1_tbar_na_escluso`, `G2_tbar_na_escluso` (R = 200, tutti i metodi).
+6. Celle: `G2_ris_votate` si chiama ora `G2_ris_proporzionali_richiedenti` (stesso vettore, senza IM); nuove `G1_tbar_raggiungibili`, `G2_tbar_raggiungibili` (R = 200, tutti i metodi).
 7. Sigillo in `.csv.gz`.

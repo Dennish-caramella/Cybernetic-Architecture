@@ -47,10 +47,10 @@ A2  Ingressi con hash del file per i t̄ e nuclei_ordine di S9_q05, S9_q09, S2_s
     marche PROVVISORIO tolte; aggiunto accesso_fermate.csv (1ef0dd52…).
 
 3. DECISIONI DI DENNIS DEL 1/12 APPLICATE
-- celle G1_tbar_na_escluso e G2_tbar_na_escluso (popolazione base, R = 200, tutti i metodi) con tbar_na_escluso.npy di A2:
+- celle G1_tbar_raggiungibili e G2_tbar_raggiungibili (popolazione base, R = 200, tutti i metodi) con tbar_na_escluso.npy di A2:
   ingresso dichiarato con hash None ("DA AGGIORNARE"): il preparatore si ferma finché A2 non lo consegna e il coordinatore non
   ne scrive l'hash;
-- cella G2_ris_votate → G2_ris_richiedenti, regola "richiedenti" (quote della partizione tra i nuclei dell'istanza, minimo 50%
+- cella G2_ris_votate → G2_ris_proporzionali_richiedenti, regola "richiedenti" (quote della partizione tra i nuclei dell'istanza, minimo 50%
   della quota su T* per le 5 categorie, eccesso tolto agli aperti); IM tolto dal codice del preparatore;
 - accesso_fermata_s per lotto nell'istanza pubblica.
 

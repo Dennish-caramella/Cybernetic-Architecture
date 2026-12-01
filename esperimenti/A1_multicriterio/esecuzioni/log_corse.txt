@@ -38,3 +38,4 @@ F4_senza_riuso giovani coppie
 F4_senza_riuso nessuna categoria
 F4_senza_riuso tutti
 F5_con_GFU famiglie con figli minorenni
+F5_con_GFU anziani soli
