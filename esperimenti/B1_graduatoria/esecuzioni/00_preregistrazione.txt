@@ -54,3 +54,15 @@ AGGIORNAMENTO 2026-11-29 (interfaccia del preparatore 1-bis, commit 2604c71; pri
   replica principale 0,592 / 0,296 / 0,203 s (mediana 0,296 s); 40 deviazioni 4,886 / 3,911 / 3,911 s (mediana 0,098 s per
   esecuzione: ogni Corsa ricarica l'istanza e scrive il registro). conto_esecuzioni.csv: 13.000 principali + 4.000 deviazioni.
   Stima [I]: 13.000 × 0,296 + 4.000 × 0,098 ≈ 4.237 s ≈ 1,18 h (con i massimi ≈ 2,27 h). Budget 72 h: nessun ripiego dovuto a B1.
+
+AGGIORNAMENTO 2026-12-01 (simulatore definitivo 1-ter, nuclei_sim.py SHA-256 54c3532d…; prima di ogni istanza vera e di ogni sigillo vero)
+- Firme invariate; una sola Corsa base per (cella, replica), come chiede il rigioco a blocchi (INTERFACCIA 1-ter §7 p.3).
+- H-B1-14 (nuova): le corse deviate non si registrano né si rigiocano. Per questo metodo.py calcola le deviazioni solo se
+  PREP_VERI è nell'ambiente: legge solo la presenza del nome, non il contenuto della cartella. Senza PREP_VERI (riesecuzione
+  pulita) scrive solo l'esito, e deviazioni.csv.gz resta vuoto. Alternativa: un'opzione esplicita sulla riga di comando.
+- Test: il rigioco gira ora in un processo separato senza PREP_VERI, con un registro nuovo, su 43 repliche. Deve dare
+  esito_sigillato identico byte per byte e nessuna deviazione. PREP_AGENTE=B1 nei test.
+- Esiti invariati rispetto alla 1-bis (stessi hash per replica e stessi file) [V].
+- Tempi [V], 3 repliche PROVVISORIO_G2_base: replica principale 0,543 / 0,313 / 0,316 s (mediana 0,316 s); 40 deviazioni
+  5,489 / 5,326 / 5,403 s (mediana 0,135 s per esecuzione). conto_esecuzioni.csv 1-ter: 13.400 principali + 4.000 deviazioni.
+  Stima [I]: ≈ 4.771 s ≈ 1,33 h (con i massimi ≈ 2,17 h). Budget 72 h: nessun ripiego dovuto a B1.

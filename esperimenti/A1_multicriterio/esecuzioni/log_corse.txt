@@ -193,3 +193,5 @@ principale famiglie con figli minorenni
 principale anziani soli
 principale giovani soli e nuovi arrivati
 principale studenti fuori sede
+principale giovani coppie
+principale nessuna categoria

@@ -115,9 +115,9 @@ def t_deviazioni():  # la corsa base prima (contratto 1-bis §2.4); ogni deviazi
 def t_rigioco():  # riesecuzione pulita (§5.2 p.6 a): main senza veri, dal registro, stessi hash per replica; deviate saltate
     leggi = pd.read_csv; veri = os.environ["PREP_VERI"]; os.environ["PREP_REGISTRO"] = tempfile.mkdtemp()  # registro nuovo: blocco 0 = questa corsa
     try:
-        d1, d2 = tempfile.mkdtemp(), tempfile.mkdtemp(); M.main(G2, 99, 100, d1)  # r = 99: con le 120 deviate (B6 e placebo)
+        d1, d2 = tempfile.mkdtemp(), tempfile.mkdtemp(); M.main(G2, 2, 3, d1)  # r = 2 < 100: con le 120 deviate (B6 e placebo)
         assert len(leggi(os.path.join(d1, "deviazioni.csv.gz"))) == 120
-        del os.environ["PREP_VERI"]; M.main(G2, 99, 100, d2)
+        del os.environ["PREP_VERI"]; M.main(G2, 2, 3, d2)
         h1, h2 = ([x for x in open(os.path.join(d, "SIGILLO.txt")) if x.startswith("replica")] for d in (d1, d2))
         assert h1 == h2 and len(h1) == 3 and not os.path.exists(os.path.join(d2, "deviazioni.csv.gz"))
     finally:
