@@ -90,3 +90,22 @@ Tempi 1-bis, PROVVISORIO_G2_base r = 0, 1, 2, un processo, registro in una carte
   deviazione 1,60 s (0,56–2,47) → 9,1 h con le mediane, 19,9 h con i massimi.
 Gli hash per replica delle due misure coincidono. Registro delle deviazioni: ≈ 0,75 MB per 3 repliche.
 Previsione: fra 9 e 27 h secondo il carico della macchina, sotto le 72 h del §5.4. Per B3 non scatta nessun ripiego.
+
+4. AGGIORNAMENTO 2026-12-01 (sera): SIMULATORE DEFINITIVO 1-ter (nuclei_sim.py SHA-256 54c3532d…, commit 5af6da3) e regola --rigioco del coordinatore. Prima di ogni istanza vera e di ogni esito.
+Letti: INTERFACCIA §7 (1-ter) e il costruttore di Corsa [V]. Firme pubbliche invariate. Le corse deviate non si registrano
+né si rigiocano: senza i veri, Corsa(..., devia=...) solleva PermissionError.
+Cambi (le letture H-B3-1…H-B3-10 restano invariate):
+- metodo.py accetta l'opzione --rigioco (regola comune del coordinatore). Con --rigioco salta le corse deviate e
+  deviazioni.csv.gz contiene solo l'intestazione. deviazioni.csv.gz si scrive sempre: anche fuori da G2_base, r < 100,
+  ha solo l'intestazione, ed è sempre in SIGILLO.txt.
+  Nessuna riga di metodo.py o di test_metodo.py nomina la variabile dei veri: la modalità la sceglie solo l'opzione.
+- test_rigioco: prima una corsa con i veri finti, con registro in una cartella temporanea. Poi un processo separato con
+  --rigioco e un ambiente pulito, dove delle variabili PREP_* restano solo PREP_ISTANZE e PREP_REGISTRO.
+  Atteso: esiti e hash per replica identici; 40 righe di deviazione nella prima corsa, 0 nel rigioco.
+- Conto 1-ter: B3 = 30.600 esecuzioni, cioè 26.600 principali (nuove celle G1/G2_tbar_raggiungibili a R = 200) + 4.000 di deviazione [V].
+Tempi (PROVVISORIO_G2_base r = 0, 1, 2; 01/12 sera; carico medio 8,3–8,8 su 4 CPU) [V]:
+- principale: mediana 3,20 s (2,36–3,70); deviazione: mediana 3,08 s (2,53–3,58);
+- stima: 27,1 h con le mediane, 31,3 h con i massimi;
+- con i tempi del mattino, a carico basso: 9,4 h con le mediane, 20,5 h con i massimi.
+Stima: fra 9 e 31 h, sotto le 72 h. Per B3 non scatta nessun ripiego.
+Hash per replica invariati rispetto alla 1-bis (stessi esiti).

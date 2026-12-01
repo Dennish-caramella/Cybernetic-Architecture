@@ -68,3 +68,11 @@ il 29/11 [V, df]. Va risolto prima della campagna (compattazione in corso dal pr
        b4_registro.csv.gz completo solo nelle 4 celle principali (G1/G2 × base/S5; il prefisso PROVVISORIO_ si ignora); nelle altre celle
        il file ha solo l'intestazione. Nuovo b4_conteggi.csv, per ogni cella, replica e variante: veti (tentativi vietati, come le righe
        "veto" di H-B4-5), ingressi (nuclei con un lotto), dev_stabili (righe di H-B4-4). Test rifatti: tutti OK.
+
+2026-12-01 (agente B4, simulatore definitivo 1-ter, nuclei_sim.py SHA 54c3532d…, prima di ogni istanza vera): metodo.py accetta
+       `--rigioco` (regola comune del coordinatore): salta le corse deviate, che non si rigiocano; deviazioni.csv.gz con la sola intestazione.
+       Una Corsa per variante e replica, nello stesso ordine con e senza i veri. Test di rigioco in processo separato senza i veri: OK.
+       Tempi rifatti con il registro compatto (3 repliche PROVVISORIO_G2_base, CPU condivise, carico medio ≈ 7): mediane B4-R 2,19 s
+       per esecuzione e 1,11 s per deviazione; B4-0 1,60 s e 0,88 s. Con conto_esecuzioni.csv attuale (B4-R 16.400 + 6.000, B4-0 13.800
+       + 6.000) e 0,3 s per Corsa principale: 11,8 + 7,6 + 2,5 ≈ 21,9 h < 72 h [I]. Registro: ≈ 0,2 MB per Corsa principale
+       (1,2 MB per 6 corse) [V], ≈ 0,8 GB per le 4.000 corse principali [I].

@@ -1,6 +1,6 @@
-"""Test di B3 (congiunta §4.5 punti 2 e 3; regole del §5.1). Uso: PREP_ISTANZE=... PREP_VERI=<veri finti> python3 -I test_metodo.py (il registro di prova va in una cartella temporanea)"""
+"""Test di B3 (congiunta §4.5 punti 2 e 3; regole del §5.1). Uso: python3 -I test_metodo.py con PREP_ISTANZE e la cartella dei veri finti nell'ambiente (INTERFACCIA §5); registro di prova in una cartella temporanea"""
 import os, subprocess, sys, tempfile
-import numpy as np
+import numpy as np, pandas as pd
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import metodo as m
 ns = m.ns
@@ -60,8 +60,8 @@ def test_proprieta():
                     proprieta(ist, v, l, t)
 
 
-def sigillo(cella, r1, out, env):
-    subprocess.run([sys.executable, "-I", m.__file__, cella, "0", str(r1), out], check=True, env=env)
+def sigillo(cella, r1, out, env, *opz):
+    subprocess.run([sys.executable, "-I", m.__file__, cella, "0", str(r1), out, *opz], check=True, env=env)
     return [x for x in open(os.path.join(out, "SIGILLO.txt")).read().splitlines() if "tempi" not in x]
 
 
@@ -72,14 +72,16 @@ def test_riproducibile():
 
 
 def test_rigioco():
-    """§5.2 p.6 a: corsa con i veri (registro in una cartella temporanea), poi riesecuzione senza PREP_VERI: si rigioca solo ciò che
-    è registrato (le corse deviate no, INTERFACCIA 1-ter §7.3), quindi esiti con hash identici e deviazioni solo nella corsa con i veri.
-    Richiede PREP_VERI (veri finti) nell'ambiente; ~2 minuti."""
+    """§5.2 p.6 a: corsa con i veri finti dell'ambiente (registro in una cartella temporanea), poi riesecuzione in un processo separato
+    con --rigioco e ambiente pulito (delle variabili PREP_* restano solo istanze e registro): esiti con hash identici; deviazioni con
+    righe solo nella prima corsa, solo intestazione nel rigioco. Circa 2 minuti."""
     d = tempfile.mkdtemp(); env = dict(os.environ, PREP_REGISTRO=os.path.join(d, "registro"))
     a = sigillo("PROVVISORIO_G2_base", 0, os.path.join(d, "vivo"), env)
-    env.pop("PREP_VERI"); b = sigillo("PROVVISORIO_G2_base", 0, os.path.join(d, "rigioco"), env)
-    assert any("deviazioni" in x for x in a) and not any("deviazioni" in x for x in b)
-    assert [x for x in a if "deviazioni" not in x] == b
+    pulito = {k: v for k, v in env.items() if not k.startswith("PREP_") or k in ("PREP_ISTANZE", "PREP_REGISTRO")}
+    b = sigillo("PROVVISORIO_G2_base", 0, os.path.join(d, "rigioco"), pulito, "--rigioco")
+    nd = [len(pd.read_csv(os.path.join(d, k, "deviazioni.csv.gz"))) for k in ("vivo", "rigioco")]
+    assert nd == [40, 0], nd
+    assert [x for x in a if "deviazioni" not in x] == [x for x in b if "deviazioni" not in x]
 
 
 def test_proietta():

@@ -1,6 +1,7 @@
 """B3, cluster per somiglianza: varianti B3-R e B3-0 (congiunta §5.1 D12 a; regole comuni sulle riserve morbide; §5.5; INTERFACCIA.md).
-Uso: python3 -I metodo.py <cella> <r0> <r1> <cartella_uscita>   (repliche r0…r1 comprese).
-Scrive in <cartella_uscita>: esito_sigillato.csv.gz, deviazioni.csv.gz (solo G2_base, r < 100, e solo con il simulatore sui veri), tempi.csv, SIGILLO.txt.
+Uso: python3 -I metodo.py <cella> <r0> <r1> <cartella_uscita> [--rigioco]   (repliche r0…r1 comprese).
+Scrive in <cartella_uscita>: esito_sigillato.csv.gz, deviazioni.csv.gz (righe solo per G2_base, r < 100; con --rigioco solo
+intestazione, perché le corse deviate non si rigiocano: INTERFACCIA 1-ter §7.3), tempi.csv, SIGILLO.txt.
 Scelte [H] di lettura: esecuzioni/00_preregistrazione.txt."""
 import hashlib, os, sys, time, warnings
 import numpy as np, pandas as pd
@@ -63,7 +64,7 @@ def hash_replica(lotto, tipo):
     return hashlib.sha256(np.asarray(lotto, "<i4").tobytes() + np.asarray(tipo, "<i1").tobytes()).hexdigest()
 
 
-def replica(cella, r):
+def replica(cella, r, rigioco=False):
     """Esiti, deviazioni e tempi di una replica per le due varianti."""
     ist = ns.istanza(cella, r); p = ist["par"]  # B3 non chiama il simulatore (contratto §2.2), salvo segnale_deviato nelle deviazioni
     X = ns.criteri(ist)[0]; w = proietta(ist["w"])
@@ -75,7 +76,7 @@ def replica(cella, r):
         t = time.perf_counter(); lotto, tipo = assegna(w, *a, rng(), **kw)
         tempi.append((cella, r, v, time.perf_counter() - t))
         esiti.append(pd.DataFrame(dict(cella=cella, replica=r, variante=v, nucleo=np.arange(len(lotto)), lotto=lotto, tipo_posto=tipo)))
-        if cella in CELLE_DEV and r < 100 and "PREP_VERI" in os.environ:  # le corse deviate non si rigiocano (INTERFACCIA 1-ter §7.3) [H-B3-11]
+        if cella in CELLE_DEV and r < 100 and not rigioco:  # le corse deviate non si rigiocano (INTERFACCIA 1-ter §7.3)
             t = time.perf_counter()
             for i in ist["dev"]:
                 wd = w.copy(); wd[i] = ns.Corsa(cella, r, v, devia=(int(i), "raddoppia")).segnale_deviato()
@@ -84,17 +85,16 @@ def replica(cella, r):
     return esiti, dev, tempi
 
 
-def main(cella, r0, r1, out):
+def main(cella, r0, r1, out, rigioco=False):
     os.makedirs(out, exist_ok=True); gz = dict(method="gzip", mtime=0)  # mtime fisso: stesso file, stesso hash
     E, D, T = [], [], []
     for r in range(r0, r1 + 1):
-        e, d, t = replica(cella, r); E += e; D += d; T += t
+        e, d, t = replica(cella, r, rigioco); E += e; D += d; T += t
     E = pd.concat(E, ignore_index=True)
     E.to_csv(os.path.join(out, "esito_sigillato.csv.gz"), index=False, compression=gz)
-    file = ["esito_sigillato.csv.gz", "tempi.csv"]
-    if D:
-        pd.DataFrame(D, columns=["cella", "replica", "variante", "nucleo", "deviazione", "lotto"]).to_csv(
-            os.path.join(out, "deviazioni.csv.gz"), index=False, compression=gz); file.insert(1, "deviazioni.csv.gz")
+    file = ["esito_sigillato.csv.gz", "deviazioni.csv.gz", "tempi.csv"]
+    pd.DataFrame(D, columns=["cella", "replica", "variante", "nucleo", "deviazione", "lotto"]).to_csv(
+        os.path.join(out, "deviazioni.csv.gz"), index=False, compression=gz)
     pd.DataFrame(T, columns=["cella", "replica", "variante", "secondi"]).to_csv(os.path.join(out, "tempi.csv"), index=False)
     with open(os.path.join(out, "SIGILLO.txt"), "w") as f:
         for n in file: f.write(f"{hashlib.sha256(open(os.path.join(out, n), 'rb').read()).hexdigest()}  {n}\n")
@@ -103,4 +103,4 @@ def main(cella, r0, r1, out):
 
 
 if __name__ == "__main__":
-    c, r0, r1, o = sys.argv[1:5]; main(c, int(r0), int(r1), o)
+    c, r0, r1, o = sys.argv[1:5]; main(c, int(r0), int(r1), o, sys.argv[5:] == ["--rigioco"])

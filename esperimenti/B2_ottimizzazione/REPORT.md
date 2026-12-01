@@ -19,8 +19,10 @@ Istanze `PROVVISORIO_G2_base` (3 repliche, 40 × 8.000) e `PROVVISORIO_piccole` 
 - Posti riservati coperti da nuclei distinti: 544/544, 536/536, 534/534 (prima 474, 465, 466) [V].
 - Tempi: 8,9–10,9 s per replica; campagna 34,6–36,6 h, caso peggiore circa 44,6 h, contro 72 h [V misura, I stima]. La stima del preparatore (10,95 h, dal pilota) va aggiornata.
 
+- **1/12, simulatore definitivo 1-ter e `--rigioco`:** 7/7; rilassamento intero 38/38; esiti identici alla 1-bis; rigioco in processo separato senza veri identico. Tempi 8,1–9,3 s per replica a carico basso, 11,1–15,8 s a carico alto: campagna circa 36 h a carico basso, 57,6–64,2 h a carico alto [V misura, I stima]. La corsa base di B2 non apre una `Corsa` e non scrive blocchi nel registro (contratto §2.2).
+
 ## 5. Esito
-Passa sui test e sui tempi; il ripiego non scatta. In sospeso: le deviazioni vanno adattate alla nuova interfaccia del simulatore (in correzione dopo la revisione del preparatore), poi test e tempi da rifare.
+Passa sui test e sui tempi; il ripiego non scatta. Deviazioni adattate al simulatore definitivo (1/12). **Condizione:** la campagna di B2 gira con un core riservato (margine sulle 72 h circa 2 volte a carico basso, circa 1,1 a carico alto).
 
 ## 6. Limiti
 - Tre repliche con utilità e ingressi PROVVISORI; un hardware condiviso, tempi variabili fino al 20%.

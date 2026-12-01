@@ -206,3 +206,26 @@ F1_con_E00170 tutti
 F2_con_riuso_cap0 famiglie con figli minorenni
 F2_con_riuso_cap0 anziani soli
 F2_con_riuso_cap0 giovani soli e nuovi arrivati
+F2_con_riuso_cap0 studenti fuori sede
+F2_con_riuso_cap0 giovani coppie
+F2_con_riuso_cap0 nessuna categoria
+F2_con_riuso_cap0 tutti
+F3_senza_AdP famiglie con figli minorenni
+F3_senza_AdP anziani soli
+F3_senza_AdP giovani soli e nuovi arrivati
+F3_senza_AdP studenti fuori sede
+F3_senza_AdP giovani coppie
+F3_senza_AdP nessuna categoria
+F3_senza_AdP tutti
+F4_senza_riuso famiglie con figli minorenni
+F4_senza_riuso anziani soli
+F4_senza_riuso giovani soli e nuovi arrivati
+F4_senza_riuso studenti fuori sede
+F4_senza_riuso giovani coppie
+F4_senza_riuso nessuna categoria
+F4_senza_riuso tutti
+F5_con_GFU famiglie con figli minorenni
+F5_con_GFU anziani soli
+F5_con_GFU giovani soli e nuovi arrivati
+F5_con_GFU studenti fuori sede
+F5_con_GFU giovani coppie

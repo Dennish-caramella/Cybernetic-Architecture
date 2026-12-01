@@ -1,1 +1,2 @@
 2026-11-29T14:49:45Z coordinatore (scelte del coordinatore, non di Dennis): accettate H-B2-1…11 e M-1…3; riserva C 'un nucleo, un posto' (decisione del 29/11). Deviazioni da adattare all'interfaccia del simulatore corretto.
+2026-12-01T20:18:13Z coordinatore: B2 sul simulatore definitivo con --rigioco (7/7); accettate M-1…M-7, compresa M-2 (etichettatura del tipo di posto secondo la copertura del programma) [H del coordinatore]. Campagna di B2 con un core riservato: nella pianificazione B2 gira da solo o con processi leggeri.

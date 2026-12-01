@@ -103,3 +103,21 @@ Tempi rifatti con le deviazioni (istanza_esempio rigenerata; veri finti; un core
   (altri agenti attivi): la stessa replica, a carico minore, impiegava circa 9 s (misura del pomeriggio).
   Stima [I]: 12.600 × 11,78 s + 2.000 × 6,58 s = 44,9 h; tutto a 11,78 s = 47,8 h; caso peggiore a 15,25 s = 61,9 h. Sotto le 72 h,
   ma con margine stretto se la macchina resta così carica: la campagna di B2 va lanciata con un core libero.
+
+MODIFICA DEL 2026-12-01 (simulatore definitivo 1-ter, nuclei_sim.py SHA-256 54c3532d…; regola comune del coordinatore sul rigioco;
+prima di ogni istanza vera)
+M-6 Opzione --rigioco: salta le corse deviate, che nel rigioco non si rigiocano (INTERFACCIA 1-ter §2.4, §7 p.3); deviazioni.csv.gz
+    resta con la sola intestazione. Senza l'opzione, una corsa deviata rifiutata dal simulatore ferma lo script con un messaggio
+    (nessun salto silenzioso in una corsa vera). La corsa base di B2 non apre una Corsa (contratto §2.2: B2 usa solo ist e criteri),
+    quindi non lascia blocchi nel registro; ogni deviazione apre una Corsa nuova, che non si registra. Nessuna riga del codice nomina
+    la variabile dei veri; il test di rigioco usa un ambiente scritto per elenco [V: grep].
+M-7 Test sul simulatore 1-ter: 7 su 7. Nuovo controllo: lo script, in un processo separato senza veri e con --rigioco, dà lo stesso
+    hash per replica del calcolo in processo e deviazioni.csv.gz con la sola intestazione; senza --rigioco si ferma.
+Tempi sul simulatore 1-ter [V misura; carico medio circa 8 su 4 CPU, altri agenti attivi]: base 15,83 / 15,34 / 11,11 s (solutore
+  8,99-15,22 s); 60 deviazioni: 25 riusi, media 7,06 s, massimo 15,73 s; 38 programmi su 38 con rilassamento intero, milp mai
+  chiamato, nessun ripiego; deviazioni di r0 identiche in due processi. Hash per replica e dei file d'esito e delle deviazioni identici
+  a quelli della 1-bis (r0 8808c9f8…, r1 f3fbc6d6…, r2 20723193…): il passaggio a 1-ter non cambia l'esito di B2.
+  Con carico basso (circa 2, misura del 2026-12-01 mattina sulla 1-bis, stesso calcolo): 8,91 / 9,27 / 8,05 s.
+  Stima [I]: a carico basso circa 9 s per esecuzione -> circa 36 h; con il carico di questa misura 57,6 h (base mediana + deviazioni
+  medie), caso peggiore 64,2 h. Sotto le 72 h in entrambi i casi, ma con il carico attuale il margine è circa 1,1×: la campagna di B2
+  va lanciata con un core riservato.
