@@ -235,3 +235,4 @@ F6_senza_E00205 famiglie con figli minorenni
 F6_senza_E00205 anziani soli
 F6_senza_E00205 giovani soli e nuovi arrivati
 F6_senza_E00205 studenti fuori sede
+F6_senza_E00205 giovani coppie

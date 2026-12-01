@@ -10,6 +10,7 @@ SOLO_LISTA = {"B1", "B4-R", "B4-0", "B5"}
 B6F = {"B6", "B6-placebo", "B6-U"}
 PRINCIPALI = {"G1_base", "G2_base", "G1_S5_conviventi", "G2_S5_conviventi"}  # registro obbligatorio (riesecuzione pulita, §5.2 p.6 a)
 AGENTE = {"B0": "B0", "B1": "B1", "B2": "B2", "B3-R": "B3", "B3-0": "B3", "B4-R": "B4", "B4-0": "B4", "B5": "B5", "B6": "B6", "B6-placebo": "B6", "B6-U": "B6"}
+_AMB = {k: os.environ.get(k) for k in ("PREP_VERI", "PREP_REGISTRO", "PREP_REGISTRA", "PREP_AGENTE")}  # letti all'import: il metodo non li cambia dopo
 _NBLOCCO = {}  # quante Corse sulla stessa chiave (file di registro) in questo processo: il rigioco legge il blocco corrispondente
 VARIANTI = SOLO_LISTA | B6F | {"B0", "B2", "B3-R", "B3-0"}
 DEVIAZIONI = {"raddoppia": {"B2", "B3-R", "B3-0", "B4-R", "B4-0", "B6"}, "tronca3": {"B1", "B4-R", "B4-0", "B5", "B6", "B6-placebo"},
@@ -99,13 +100,14 @@ class Corsa:
             i, d = devia
             if not (d in DEVIAZIONI and variante in DEVIAZIONI[d] and cella.endswith("G2_base") and r < 100 and i in set(self.ist["dev"].tolist())):
                 raise PermissionError("deviazione fuori dal contratto (§3.6): nucleo, cella, replica o variante non ammessi")
-        ag = os.environ.get("PREP_AGENTE")
+        ag = _AMB["PREP_AGENTE"]
         if ag and AGENTE[variante] != ag: raise PermissionError(f"variante {variante} non dell'agente {ag}")
-        self.vivo = "PREP_VERI" in os.environ
-        reg = os.path.join(os.environ.get("PREP_REGISTRO", os.path.join(QUI, "..", "_cache", "preparatore", "registro")), AGENTE[variante])
+        self.vivo = _AMB["PREP_VERI"] is not None
+        if not _AMB["PREP_REGISTRO"]: raise RuntimeError("PREP_REGISTRO non impostata: il coordinatore indica la cartella del registro")  # m3
+        reg = os.path.join(_AMB["PREP_REGISTRO"], AGENTE[variante])
         self._blob = os.path.join(reg, "_blob")
         self._file = os.path.join(reg, cella, variante, f"r{r:03d}.reg.gz")  # corsa base (le deviate leggono le sue proposte)
-        registra = os.environ.get("PREP_REGISTRA", "principali") == "tutte" or cella in PRINCIPALI or cella.startswith("PROVVISORIO_")
+        registra = (_AMB["PREP_REGISTRA"] or "principali") == "tutte" or cella in PRINCIPALI or cella.startswith("PROVVISORIO_")
         self._righe = [] if (self.vivo and registra and devia is None) else None
         self._fatte = {}; self._membri = {}; self._ok = None; self._P = []; self._reg = {}
         if self._righe is not None:
@@ -130,7 +132,7 @@ class Corsa:
     def _scrivi(self, rec, out=None):
         if self._righe is None: return
         if out is not None:
-            if out.dtype == bool and out.ndim == 1 and out.size <= 256: rec["b"] = "".join("1" if x else "0" for x in out)  # veti: in linea
+            if out.dtype == bool and out.ndim == 1: rec["b"] = "".join("1" if x else "0" for x in out)  # veti: sempre in linea (m1)
             else: rec["o"] = self._salva(out)  # tutto il resto come blob, con forma e tipo
         self._righe.append(rec)
 
@@ -216,9 +218,9 @@ class Corsa:
             d = np.abs(wp[mem] - wp[entrante]).sum(1) > ist["par"]["soglia_veto"][str(ist["par"]["veto"])]
             cm = ist["cat"][mem]; quota = (cm[:, None] == cm[None, :]).sum(1) / (len(mem) + 1)
             return np.where(s["om"][mem], (cm != ist["cat"][entrante]) & (quota < 0.5), d)
-        k = ("v", lotto, entrante, len(mem))  # i membri sono quelli delle `ammetti` registrate prima: bastano il loro numero e il lotto
+        mh = _h({"m": mem})[:16]; k = ("v", lotto, entrante, len(mem), mh)  # R1: numero e hash dei membri usati
         if k in self._fatte: out = self._fatte[k]
-        elif self.vivo: out = calc(); self._scrivi({"f": "v", "l": lotto, "e": entrante, "n": len(mem)}, out)
+        elif self.vivo: out = calc(); self._scrivi({"f": "v", "l": lotto, "e": entrante, "n": len(mem), "m": mh}, out)
         elif k in self._reg: out = np.array([c == "1" for c in self._reg[k].get("b", "")], bool)
         else: raise PermissionError(f"veto non registrato in {self._file}")
         self._fatte[k] = out; self._ok = (lotto, entrante, not out.any())
@@ -243,7 +245,7 @@ class Corsa:
 
 
 def _chiave(x):
-    return ("v", x["l"], x["e"], x["n"]) if x["f"] == "v" else ("a", x["l"], x["e"], x["n"]) if x["f"] == "a" else (x["f"], x["in"])
+    return ("v", x["l"], x["e"], x["n"], x["m"]) if x["f"] == "v" else ("a", x["l"], x["e"], x["n"]) if x["f"] == "a" else (x["f"], x["in"])
 
 
 def _riga(d): return json.dumps(d, separators=(",", ":"), sort_keys=True)
