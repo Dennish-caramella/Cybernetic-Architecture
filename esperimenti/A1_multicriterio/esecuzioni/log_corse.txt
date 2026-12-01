@@ -39,3 +39,107 @@ F4_senza_riuso nessuna categoria
 F4_senza_riuso tutti
 F5_con_GFU famiglie con figli minorenni
 F5_con_GFU anziani soli
+F5_con_GFU giovani soli e nuovi arrivati
+F5_con_GFU studenti fuori sede
+F5_con_GFU giovani coppie
+F5_con_GFU nessuna categoria
+F5_con_GFU tutti
+F6_senza_E00205 famiglie con figli minorenni
+F6_senza_E00205 anziani soli
+F6_senza_E00205 giovani soli e nuovi arrivati
+F6_senza_E00205 studenti fuori sede
+F6_senza_E00205 giovani coppie
+F6_senza_E00205 nessuna categoria
+F6_senza_E00205 tutti
+N1_minmax famiglie con figli minorenni
+N1_minmax anziani soli
+N1_minmax giovani soli e nuovi arrivati
+N1_minmax studenti fuori sede
+N1_minmax giovani coppie
+N1_minmax nessuna categoria
+N1_minmax tutti
+D1_densita_costo famiglie con figli minorenni
+D1_densita_costo anziani soli
+D1_densita_costo giovani soli e nuovi arrivati
+D1_densita_costo studenti fuori sede
+D1_densita_costo giovani coppie
+D1_densita_costo nessuna categoria
+D1_densita_costo tutti
+P1_con_arrivi famiglie con figli minorenni
+P1_con_arrivi anziani soli
+P1_con_arrivi giovani soli e nuovi arrivati
+P1_con_arrivi studenti fuori sede
+P1_con_arrivi giovani coppie
+P1_con_arrivi nessuna categoria
+P1_con_arrivi tutti
+T1_target famiglie con figli minorenni
+T1_target anziani soli
+T1_target giovani soli e nuovi arrivati
+T1_target studenti fuori sede
+T1_target giovani coppie
+T1_target nessuna categoria
+T1_target tutti
+C_cubo famiglie con figli minorenni
+C_cubo anziani soli
+C_cubo giovani soli e nuovi arrivati
+C_cubo studenti fuori sede
+C_cubo giovani coppie
+C_cubo nessuna categoria
+C_cubo tutti
+C_bandi_deserti famiglie con figli minorenni
+C_bandi_deserti anziani soli
+C_bandi_deserti giovani soli e nuovi arrivati
+C_bandi_deserti studenti fuori sede
+C_bandi_deserti giovani coppie
+C_bandi_deserti nessuna categoria
+C_bandi_deserti tutti
+C_tarata_q05 famiglie con figli minorenni
+C_tarata_q05 anziani soli
+C_tarata_q05 giovani soli e nuovi arrivati
+C_tarata_q05 studenti fuori sede
+C_tarata_q05 giovani coppie
+C_tarata_q05 nessuna categoria
+C_tarata_q05 tutti
+C_tarata_q95 famiglie con figli minorenni
+C_tarata_q95 anziani soli
+C_tarata_q95 giovani soli e nuovi arrivati
+C_tarata_q95 studenti fuori sede
+C_tarata_q95 giovani coppie
+C_tarata_q95 nessuna categoria
+C_tarata_q95 tutti
+V_media famiglie con figli minorenni
+V_media anziani soli
+V_media giovani soli e nuovi arrivati
+V_media studenti fuori sede
+V_media giovani coppie
+V_media nessuna categoria
+V_media tutti
+W1_dirichlet1 famiglie con figli minorenni
+W1_dirichlet1 anziani soli
+W1_dirichlet1 giovani soli e nuovi arrivati
+W1_dirichlet1 studenti fuori sede
+W1_dirichlet1 giovani coppie
+W1_dirichlet1 nessuna categoria
+W1_dirichlet1 tutti
+F7_senza_mal_serviti famiglie con figli minorenni
+F7_senza_mal_serviti anziani soli
+F7_senza_mal_serviti giovani soli e nuovi arrivati
+F7_senza_mal_serviti studenti fuori sede
+F7_senza_mal_serviti giovani coppie
+F7_senza_mal_serviti nessuna categoria
+F7_senza_mal_serviti tutti
+C3m_servizi_senza_medico famiglie con figli minorenni
+C3m_servizi_senza_medico anziani soli
+C3m_servizi_senza_medico giovani soli e nuovi arrivati
+C3m_servizi_senza_medico studenti fuori sede
+C3m_servizi_senza_medico giovani coppie
+C3m_servizi_senza_medico nessuna categoria
+C3m_servizi_senza_medico tutti
+S8_medico_residenza famiglie con figli minorenni
+S8_medico_residenza anziani soli
+S8_medico_residenza giovani soli e nuovi arrivati
+S8_medico_residenza studenti fuori sede
+S8_medico_residenza giovani coppie
+S8_medico_residenza nessuna categoria
+S8_medico_residenza tutti
+V0_senza_criterio0 famiglie con figli minorenni

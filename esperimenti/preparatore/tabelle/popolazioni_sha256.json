@@ -1,6 +1,34 @@
 {
+ "S10_s0": {
+  "ancore": "651be57b6b340b7e5f1f954d5175ccf0851579e59d23b019262435bbf11d48b5",
+  "richiedenti": "1a12e571b910b7e95443a5034fd3f326d2ad10e61a0234007c6bfbbc65cddd30"
+ },
+ "S10_s1": {
+  "ancore": "44c7f9dbff507ce2b6184310a483ca2ae5c9d9d39d0ca8986251521538b2a377",
+  "richiedenti": "4939742cb880e5fc06fa5b23edcf22330003884e6221267b47ad2c120d89df3f"
+ },
+ "S2_stud50k": {
+  "ancore": "19d3d90c01dc822a16294354cef517fc57157d8db4e231d7b7c0eb0fe2c6eb40",
+  "richiedenti": "aaefc51baf8d2af29dc1800fe60bfd61b4e6a78a13f76ad49d72a8c38f8ff4b4"
+ },
+ "S2_stud90k": {
+  "ancore": "3f3c39fa6fa256a2d4dd0dbdfefd0be42bb6716c530002ab05a6cb5b906def54",
+  "richiedenti": "f6b2ba5700000a2623fb2b4bab326fd8d4e8e3fdfb743d25c995c2c294e28ef1"
+ },
+ "S3_annunci": {
+  "ancore": "552e51bfbaed396ae197fcc2cdc19b8d7673de19301e633e9f80473d3ed5f50e",
+  "richiedenti": "be8a7fdc2d8b51f078ba84f88c5eb4d0ad2c4053c65bb25304ce0680fc809eae"
+ },
  "S5_conviventi": {
   "ancore": "59d2428b05dcfb0228f00aee05febe5cee723c16cbb20b6bc6c75ffa877242f3",
   "richiedenti": "f0afc575680c123882b0f026e4f69407501940f2ea7af988f48c0a5285d7361c"
+ },
+ "S9_q05": {
+  "ancore": "256db73db564f7fbfb558e5d3fe661ed3a0695d591717442265b03ffd8d7175c",
+  "richiedenti": "17c580f7729dc14f0207c19cc4d10f0436f903ddec43a1623d7571497a6bec56"
+ },
+ "S9_q09": {
+  "ancore": "641a36fbebd9ea18a3a013f288ccf8c5f49dc218432c66e86c1670d880c31b00",
+  "richiedenti": "ee6482e1a2fa1c5cbf37b8ef6bd28476c25ff22157b236fa9968f27687dc93b8"
  }
 }

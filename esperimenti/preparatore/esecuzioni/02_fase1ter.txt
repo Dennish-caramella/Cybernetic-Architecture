@@ -47,9 +47,8 @@ A2  Ingressi con hash del file per i t̄ e nuclei_ordine di S9_q05, S9_q09, S2_s
     marche PROVVISORIO tolte; aggiunto accesso_fermate.csv (1ef0dd52…).
 
 3. DECISIONI DI DENNIS DEL 1/12 APPLICATE
-- celle G1_tbar_raggiungibili e G2_tbar_raggiungibili (popolazione base, R = 200, tutti i metodi) con tbar_na_escluso.npy di A2:
-  ingresso dichiarato con hash None ("DA AGGIORNARE"): il preparatore si ferma finché A2 non lo consegna e il coordinatore non
-  ne scrive l'hash;
+- celle G1_tbar_raggiungibili e G2_tbar_raggiungibili (popolazione base, R = 200, tutti i metodi) con tbar_na_escluso.npy di A2 (consegnato il 1/12, hash in INGRESSI; hash dei byte uguale a esito_aggiunte.json [V]);
+  test t21: l'istanza della cella usa esattamente quel file e differisce dalla base;
 - cella G2_ris_votate → G2_ris_proporzionali_richiedenti, regola "richiedenti" (quote della partizione tra i nuclei dell'istanza, minimo 50%
   della quota su T* per le 5 categorie, eccesso tolto agli aperti); IM tolto dal codice del preparatore;
 - accesso_fermata_s per lotto nell'istanza pubblica.
@@ -68,7 +67,10 @@ A2  Ingressi con hash del file per i t̄ e nuclei_ordine di S9_q05, S9_q09, S2_s
     casuali. B6, B6-placebo e B6-U considerano tanti lotti quanti B5 in ogni cella; in G2_m0 B6 considera i soli K proposti."
 (c) "§2.4 e §5.4, κ_T. κ_T = |T*_cella| / capacità del bacino principale al FAR della cella, calcolato e non arrotondato
     (base 4,8566 invece di 4,86; ≈ 1 posto su Q ≈ 825). Nelle celle di popolazione (S2, S3, S5, S9, S10) e DD-1 la capacità dei
-    lotti resta quella della base e κ_T segue la T* della cella, quindi Q resta ≈ N · capacità / bacino: KAPPA_POPOLAZIONI.
+    lotti resta quella della base e κ_T segue la T* della cella, quindi Q resta ≈ N · capacità / bacino. Valori [V, 1/12]: base e S5 4,8566 (T* 171.806); S9_q05 5,0573 (178.906);
+    S9_q09 4,6392 (164.116); S10_s0 5,0583 (178.944); S10_s1 5,0009 (176.913); S3_annunci 7,3615 (260.419); S2_stud50k 4,6852
+    (165.742); S2_stud90k 5,0287 (177.894); DD-1 (a) 6,02 e (c) 4,36 come nella tabella del §2.4. Con 4,86 fisso, Q sarebbe invece
+    del 4% più alto in S9_q05 e S10_s0 e del 51% più alto in S3 (la scarsità non cambierebbe con la popolazione).
     Nelle celle κ ∈ {2; 4,7; 8,6; 10,4} il valore letterale; nelle celle 'lotti' il κ della base."
 (e) "Decisione 29/11 p.3, parità: il preparatore conta le parità del giro 1 e lo spareggio si decide per istanza (lotteria se
     > 1% di N) e vale per tutti e tre i giri. È una scelta tra due letture ammesse ('lo spareggio per quell'istanza'): con essa
@@ -76,5 +78,5 @@ A2  Ingressi con hash del file per i t̄ e nuclei_ordine di S9_q05, S9_q09, S2_s
 (h) nuova, per m1: "§5.6, cella m = 0: B6 considera i soli K proposti (|C_i| = max(K, m′ + m) = 5), come B5 (5 lotti); prima
     della 1-ter considerava 10 lotti (K + m′)."
 
-5. RESTA [L]: tbar_na_escluso.npy di A2 (hash); A1 secondo tempo (criterio 3); D4 superata dalla decisione di Dennis (cella
+5. RESTA [L]: A1 secondo tempo (criterio 3); D4 superata dalla decisione di Dennis (cella
 "richiedenti"); G3_veri_astratti.csv ancora in _cache/P_popolazione_v4/out/ (coordinatore); tempi veri di B4 (secondo giro).

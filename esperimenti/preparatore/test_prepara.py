@@ -357,6 +357,10 @@ def t21_aggiunte_coordinatore():  # celle ris_senza_C e spinte nel reddito (R = 
     cat, bnd = t.categoria.map({k: i for i, k in enumerate(pp.CAT)}).values, pp.banda(t); T = pp.in_tstar(t, "b")  # riserve "richiedenti"
     v = pp.vettore_riserve(cat, bnd, T, "richiedenti", I["cat"], I["banda"]); q = np.bincount(pp.voce(I["cat"], I["banda"]), minlength=7) / 8000
     pT = pp.vettore_riserve(cat, bnd, T, "proporzionali"); assert abs(v.sum() - 1) < 1e-12 and np.allclose(v[:6], np.maximum(q[:6], np.r_[0.5 * pT[:5], 0]))
+    comp, _ = pp.costruisci(dict(pp.celle()["G2_tbar_raggiungibili"]), 0, pp.Basi(), os.environ["PREP_VERI"])  # t̄ con i non raggiungibili esclusi
+    T = np.load(pp.ingresso("_cache/A2_accessibilita/out/tbar_na_escluso.npy"), mmap_mode="r"); B = pp.Basi()
+    assert np.array_equal(comp["tbar"]["tbar"], np.asarray(T[np.ix_(comp["nuclei"]["riga"], B.lotti.set_index("id").index.get_indexer(comp["lotti_cap"]["lotto_id"]))], np.float32))
+    assert not np.array_equal(comp["tbar"]["tbar"], ns.istanza(CE, 0)["tbar"])
     assert pp.celle()["G1_tbar_raggiungibili"]["tbar_var"] == "na_escluso" and "G2_ris_proporzionali_richiedenti" in pp.celle() and "G2_ris_votate" not in pp.celle()
 
 

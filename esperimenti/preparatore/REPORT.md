@@ -103,3 +103,21 @@ Testo completo in `REVISIONE_1bis.md` (`revisore-metodologico`, revisione del so
 - Deviazioni (a)–(g): letture fedeli, nessuna cambia un'ipotesi primaria.
 - Tempi: B4 circa 39 h (simulatore 1,4–2,2 s per replica); B2 supera le 72 h solo sopra 15,8 s per esecuzione; **registro di B4 circa 21 GB** se registra anche le deviazioni [I]: troppo per il disco.
 - Minori: ingresso di A1 spostato in `primo_tempo/` (oggi `prepara.py` si ferma), t̄ di S9 e S2 da aggiungere agli ingressi con hash, INTERFACCIA §3 dice ancora parquet, il simulatore non controlla quali veri legge.
+
+## Fase 1-ter — correzioni dopo la revisione del diff (1/12)
+Testo preparato dal preparatore e scritto nel file dal coordinatore. Revisione 1-bis: "passa con correzioni" (C1–C3 e minori). Correzioni registrate in `esecuzioni/02_fase1ter.txt`, prima di ogni istanza vera. Seme finto.
+
+**Correzioni.**
+- **C1.** Registro a blocchi per Corsa (gzip in coda, mai sovrascritto), con catena di hash e cartella per agente; `ammetti` registrate. Il rigioco legge solo blocchi integri e blob citati. `controlla_registro.py` per il confronto. Il testo dichiara che la separazione dal vero è procedurale e indica le tre difese: rigioco, controllo del registro, lettura del codice [V, t15, t22, t23].
+- **C2.** Controllo delle ancore prima di scrivere in cache e a ogni lettura, con gli hash delle popolazioni (`tabelle/popolazioni_sha256.json`). Le 8 popolazioni di scenario rigenerate (circa 170 s e 1,5 GB ciascuna) [V, t24].
+- **C3.** Deviazione (c) completa, con κ per popolazione: base e S5 4,8566; S9_q05 5,0573; S9_q09 4,6392; S10_s0 5,0583; S10_s1 5,0009; **S3 7,3615**; S2_stud50k 4,6852; S2_stud90k 5,0287 [V].
+- **Disco.** Registro di circa 0,72 MB per replica principale con tutte le varianti; circa 1,5–2,1 GB in tutto [V su 3 repliche; I sul totale].
+- **Difetto segnalato da B6** (registro su array piccoli): risposte (N, K) ora nei blob con forma e tipo [V, t23].
+- **Minori m1–m10.** |C_i| con proposte = max(K, m′ + m), che toglie l'eccezione `G2_m0`; ordine dei giri imposto; il simulatore controlla di leggere i veri con cui è stata costruita l'istanza; ingressi di A1 e A2 aggiornati (A2 accettata, marche PROVVISORIO tolte); `netto_eq_ocse` nei veri.
+- **Decisioni di Dennis del 1/12.** Celle `G1_tbar_raggiungibili` e `G2_tbar_raggiungibili` (con `tbar_na_escluso.npy`); `G2_ris_proporzionali_richiedenti`; campo `accesso_fermata_s`.
+
+**Esito.** 23 test su 23 passano. Conto: 92 celle, 29.200 repliche-cella; ore stimate B0 0,1; B1 0,7; B2 42; B3 15,8; B4 29,1; B5 1,3; B6 10,6 [I]. Hash finale del simulatore `54c3532d…`.
+
+**Restano.** A1 secondo tempo (consegna da collegare in `prepara.py`, blocco DA AGGIORNARE); tempi veri di B4 con il secondo giro [L]; `G3_veri_astratti.csv` da spostare fuori dal repo.
+
+**Non verificato.** Seme vero; rigioco su 20 repliche per tutte le varianti dei metodi veri.

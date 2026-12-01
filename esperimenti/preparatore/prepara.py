@@ -41,7 +41,7 @@ INGRESSI = {
     "_cache/A2_accessibilita/out/tbar_base.npy": "12760e73d0be843efa22494f0199fe666a3cec7358218ae01ea91f386b183705",  # A2 accettata (Dennis, 1/12; esito.json)
     "_cache/A2_accessibilita/out/tbar_S8_residenza.npy": "bf73112037b2f04052cc7a208f7ffd2e6654c01aaa9249a3f60c214071d4e7a6",  # A2 accettata (Dennis, 1/12; esito.json)
     "A2_accessibilita/tabelle/accesso_fermate.csv": "1ef0dd52e252b269baf44aa1515d22a784c59684b58ceeb00e4b3b9cd8b61ce0",  # A2 accettata (esito.json)
-    "_cache/A2_accessibilita/out/tbar_na_escluso.npy": None,  # DA AGGIORNARE: A2 lo sta consegnando (decisione di Dennis 1/12)
+    "_cache/A2_accessibilita/out/tbar_na_escluso.npy": "42555596e8001ebbfe75ccdf9ecbdd835c34d444fe1b5e287cd4e013c744d280",  # A2 1/12 (esito_aggiunte.json: hash dei byte e6681d1c… verificato)
     # A2, scenari (accettati 1/12; esito_scenari.json riporta l'hash dei byte dell'array, verificato uguale per i file qui sotto)
     "_cache/A2_accessibilita/out/tbar_S9_q05.npy": "5b811c5c1cdb17fbad630a1957b831b7c3a7c75d4b4305c5669fd940ac05ec4c",
     "_cache/A2_accessibilita/out/tbar_S9_q09.npy": "8744dff78210e6687816c738c6dee84a3bc28b20d10274b304d954820637582d",

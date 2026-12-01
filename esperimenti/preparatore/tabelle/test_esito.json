@@ -1,7 +1,6 @@
 {
  "t01_hamilton_capacita": "passa",
  "t02_riserve": "passa",
- "t03_independent_markets": "passa",
  "t04_flussi_appaiati": "passa",
  "t05_parita": "passa",
  "t06_ricostruzione_g2": "passa",
@@ -14,12 +13,15 @@
  "t13_D1_stessa_dimensione_di_C": "passa",
  "t14_D2_contratto": "passa",
  "t15_D2_registro_e_rigioco": "passa",
- "costo_veto_ms": 0.0303,
+ "costo_veto_ms": 0.0276,
  "membri_nel_lotto": 15,
  "t16_D3_costo_veto": "passa",
  "t17_D5_ingressi": "passa",
  "t18_D6_hash_per_variante": "passa",
  "t19_D7_popolazioni_scenario": "passa",
  "t20_minori": "passa",
- "t21_aggiunte_coordinatore": "passa"
+ "t21_aggiunte_coordinatore": "passa",
+ "t22_C1_manomissioni": "passa",
+ "t23_B6_piccole_con_registro": "passa",
+ "t24_C2_cache_popolazioni": "passa"
 }
