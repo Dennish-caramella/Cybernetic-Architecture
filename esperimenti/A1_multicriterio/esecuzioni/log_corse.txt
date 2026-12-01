@@ -205,3 +205,4 @@ F1_con_E00170 nessuna categoria
 F1_con_E00170 tutti
 F2_con_riuso_cap0 famiglie con figli minorenni
 F2_con_riuso_cap0 anziani soli
+F2_con_riuso_cap0 giovani soli e nuovi arrivati
