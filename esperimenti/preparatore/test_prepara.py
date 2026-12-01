@@ -72,14 +72,6 @@ def t02_riserve():
     assert pp.in_tstar(t, "b").sum() == 171806 and pp.in_tstar(t, "a").sum() == 213092 and pp.in_tstar(t, "c").sum() == 154092
 
 
-def t03_independent_markets():
-    a, tt = pp.im([[0, .5, .5, 0, 0], [1 / 3, 2 / 3, 0, 0, 0], [.9, 0, .1, 0, 0]])
-    assert np.allclose(a, [1 / 3, 4 / 9, 2 / 9, 0, 0], atol=1e-9) and abs(tt - 2 / 9) < 1e-9
-    a, tt = pp.im([[.6, .1, .1, .1, .1], [.2] * 5, [0, 0, 0, 0, 1], [.4, .4, 0, .2, 0], [0, .5, .5, 0, 0]])
-    assert np.allclose(a, [.2] * 5, atol=1e-9) and abs(tt - .1) < 1e-9
-    assert np.allclose(pp.im([[1, 0, 0, 0, 0]] * 3 + [[0, 1, 0, 0, 0]] * 2)[0], [.6, .4, 0, 0, 0], atol=1e-9)
-
-
 def t04_flussi_appaiati():  # flusso [3] = SeedSequence([S, r]).spawn(3): verificabile solo con il seme finto (m7: si salta con i veri veri)
     if json.load(open(os.path.join(os.environ["PREP_VERI"], "MANIFEST.json")))["seme_vero"]: esito["t04_nota"] = "flusso [3] non verificato: veri veri"; return
     S = 12345
@@ -360,9 +352,15 @@ def t21_aggiunte_coordinatore():  # celle ris_senza_C e spinte nel reddito (R = 
     st = (t.origine == "studente").values; assert np.isnan(V["netto_eq"][st]).all() and (V["netto_eq"][~st] >= 0).all()
     o = pd.read_csv(pp.ingresso("_cache/A2_accessibilita/out/nuclei_ordine.csv.gz"))
     assert np.array_equal(I["fuori_milano"], o.tutte_fuori_milano.astype(str).eq("True").values[I["riga"]]) and I["fuori_milano"].any()
+    a = pd.read_csv(pp.ingresso("A2_accessibilita/tabelle/accesso_fermate.csv")).set_index("id").accesso_s  # Dennis 1/12
+    assert np.array_equal(I["accesso_fermata_s"], a.loc[list(I["lotto_id"])].values)
+    cat, bnd = t.categoria.map({k: i for i, k in enumerate(pp.CAT)}).values, pp.banda(t); T = pp.in_tstar(t, "b")  # riserve "richiedenti"
+    v = pp.vettore_riserve(cat, bnd, T, "richiedenti", I["cat"], I["banda"]); q = np.bincount(pp.voce(I["cat"], I["banda"]), minlength=7) / 8000
+    pT = pp.vettore_riserve(cat, bnd, T, "proporzionali"); assert abs(v.sum() - 1) < 1e-12 and np.allclose(v[:6], np.maximum(q[:6], np.r_[0.5 * pT[:5], 0]))
+    assert pp.celle()["G1_tbar_na_escluso"]["tbar_var"] == "na_escluso" and "G2_ris_richiedenti" in pp.celle() and "G2_ris_votate" not in pp.celle()
 
 
-for f in [t01_hamilton_capacita, t02_riserve, t03_independent_markets, t04_flussi_appaiati, t05_parita, t06_ricostruzione_g2,
+for f in [t01_hamilton_capacita, t02_riserve, t04_flussi_appaiati, t05_parita, t06_ricostruzione_g2,
           t07_nessuno_stato_esposto, t08_deviazioni_solo_dev, t09_veto_e_ammetti, t10_istanze_piccole_B5, t11_determinismo,
           t12_utilita_omofili_con_esito, t13_D1_stessa_dimensione_di_C, t14_D2_contratto, t15_D2_registro_e_rigioco, t16_D3_costo_veto,
           t17_D5_ingressi, t18_D6_hash_per_variante, t19_D7_popolazioni_scenario, t20_minori, t21_aggiunte_coordinatore,

@@ -7,13 +7,20 @@ import numpy as np, pandas as pd
 QUI = os.path.dirname(os.path.abspath(__file__)); ESEMPIO = os.path.join(QUI, "..", "preparatore", "istanza_esempio")
 LAV = os.path.abspath(sys.argv[1] if len(sys.argv) > 1 else os.path.join(os.environ.get("TMPDIR", "/tmp"), "test_valuta"))
 shutil.rmtree(LAV, ignore_errors=True); os.makedirs(os.path.join(LAV, "ist"))
-os.symlink(os.path.abspath(os.path.join(ESEMPIO, "_comp")), os.path.join(LAV, "ist", "_comp"))
+os.makedirs(os.path.join(LAV, "ist", "_comp"))
+for f in os.listdir(os.path.join(ESEMPIO, "_comp")): os.symlink(os.path.abspath(os.path.join(ESEMPIO, "_comp", f)), os.path.join(LAV, "ist", "_comp", f))
+# campo per lotto `accesso_fermata_s` (deviazione 1/12) SIMULATO: il preparatore non l'ha ancora aggiunto. 600 + 25·l secondi:
+# oltre 1.200 s i lotti in posizione l >= 25; fra 850 e 1.200 s quelli con 11 <= l <= 24 [H-T3]
+ACC = 600.0 + 25 * np.arange(40); np.savez(os.path.join(LAV, "ist", "_comp", "fermate_simulate.npz"), accesso_fermata_s=ACC)
 for p in ("piccole", "piccole_q"): os.symlink(os.path.abspath(os.path.join(ESEMPIO, f"PROVVISORIO_{p}")), os.path.join(LAV, "ist", p))
 RED = ("S9_q05", "S9_q09", "S10_s0", "S10_s1"); V_SPINTE = ("spintaA0.1", "spintaA0.3", "spintaB0.5", "spintaB1.0")
 CELLE = (["G1_base", "G2_base", "G1_S5_conviventi", "G2_S5_conviventi", "G1_ris_senza_C", "G2_ris_senza_C", "G1_S5_ris_senza_C", "G2_S5_ris_senza_C"]
-         + [f"{g}_{s}" for g in ("G1", "G2") for s in RED] + [f"{p}_{z}" for p in ["G2"] + [f"G2_{s}" for s in RED] for z in V_SPINTE])
-for c in CELLE:  # tutte le celle puntano all'istanza G2 d'esempio (3 repliche): solo per collaudare il codice [H-T1]
-    os.symlink(os.path.abspath(os.path.join(ESEMPIO, "PROVVISORIO_G2_base")), os.path.join(LAV, "ist", c))
+         + [f"{g}_{s}" for g in ("G1", "G2") for s in RED + ("tbar_raggiungibili",)] + [f"{p}_{z}" for p in ["G2"] + [f"G2_{s}" for s in RED] for z in V_SPINTE])
+for c in CELLE:  # tutte le celle sono l'istanza G2 d'esempio (3 repliche) più il campo simulato: solo per collaudare il codice [H-T1]
+    os.makedirs(os.path.join(LAV, "ist", c))
+    for r in range(3):
+        m = json.load(open(os.path.join(ESEMPIO, "PROVVISORIO_G2_base", f"r{r:03d}.json"))); m["componenti"]["fermate"] = "fermate_simulate"
+        json.dump(m, open(os.path.join(LAV, "ist", c, f"r{r:03d}.json"), "w"))
 os.environ.update(PREP_REGISTRO=os.path.join(LAV, "registro"), PREP_ISTANZE=os.path.join(LAV, "ist"), CONFRONTO_LAVORO=os.path.join(LAV, "lavoro"), CONFRONTO_OUT=os.path.join(LAV, "out"))
 sys.path.insert(0, QUI)
 import valuta as V, nuclei_sim as ns, veri
@@ -137,6 +144,14 @@ def t05b_esposizione_fuori_milano():
           not np.isnan(ist["netto_eq"][~st]).any() and abs(E - np.corrcoef(xs, ys)[0, 1]) < 1e-12 and "fuori_milano" in g)
 
 
+def t05c_fermate():
+    ist = ns.istanza("G2_base", 0); N = 8000; rng = np.random.default_rng(5); e = casuale(ist, rng.permutation(N)[:800], rng); T = ist["in_T"]
+    a = T & (e >= 0); m = V.fermate(ist, e, T); senza = V.fermate(ns.istanza("piccole", 0), np.zeros(30, int), np.ones(30, bool))
+    esito("t05c_quote di assegnati a lotti con fermata > 1.200 s e in (850; 1.200] s (campo simulato); NaN se il campo manca",
+          m["fermata_oltre1200"] == np.mean(e[a] >= 25) and m["fermata_850_1200"] == np.mean((e[a] >= 11) & (e[a] <= 24))
+          and np.isnan(senza["fermata_oltre1200"]))
+
+
 def t06_controlli_riserve():
     ist = ns.istanza("G2_base", 0); N = 8000; e = np.full(N, -1); t = np.full(N, -1)
     non_c = np.flatnonzero(ist["banda"] != 1)[:1]; e[non_c] = 0; t[non_c] = 1  # non della banda C su un posto della riserva C
@@ -229,6 +244,15 @@ def t08_fine_a_fine():
                    - met[(met.cella == V.SENZA_C[z]) & (met.variante == "q7")].sort_values("replica").q10_A.values) for z in V.PRINCIPALI]
     esito("t08j_H-D condizione 4 sulle 4 celle principali appaiate alle celle senza riserva C (registro 29/11 p.1)",
           len(x) == 4 and np.allclose(x.set_index("cella").loc[V.PRINCIPALI].stima.values, att) and any(abs(a) > 0 for a in att))
+    rie = pd.read_csv(os.path.join(LAV, "out", "riepilogo.csv")).set_index(["cella", "variante"])
+    sk = pd.read_csv(os.path.join(LAV, "sig", "altri", "esito_sigillato.csv.gz"), dtype={"variante": str}).query("cella == 'G2_base' and variante == 'k2'")
+    att = [V.fermate(ns.istanza("G2_base", r), g.sort_values("nucleo").lotto.values, ns.istanza("G2_base", r)["in_T"])["fermata_oltre1200"] for r, g in sk.groupby("replica")]
+    sg = pd.read_csv(os.path.join(LAV, "out", "sottogruppi.csv.gz"))
+    esito("t08l_quote delle fermate nel riepilogo per metodo e cella e nei sottogruppi (deviazione 1/12 p.1)",
+          abs(rie.loc[("G2_base", "B2"), "fermata_oltre1200"] - np.mean(att)) < 1e-12 and sg.fermata_oltre1200.notna().any())
+    st = {h: D[h].get("sensibilita_tbar", {}) for h in ("H-K1a", "H-K1b", "H-K1c", "H-K2", "H-K3", "H-D", "H-S")}
+    esito("t08m_cella t̄ senza i non raggiungibili: sensibilità riportata per primaria e secondarie, stessa decisione su dati identici",
+          all(v.get("uguale") for v in st.values()) and st["H-K1a"]["decisione"] == "passa")
     ctr = D["_controllo_riuso"]
     esito("t08k_nessun riuso fuori da 'cambia input' = 0", ctr["riuso_non_ammesso"] == [])
     # rovescio: stessi dati, chiave scambiata (B6 <-> B2): la primaria non deve passare
@@ -304,7 +328,7 @@ def t12_controlli_5_2():
 
 
 if __name__ == "__main__":
-    t01_ranghi(); t02_t03_invidia_ottenibili(); t04_considerati_autovalutazione(); t05_metriche_a_mano(); t05b_esposizione_fuori_milano()
+    t01_ranghi(); t02_t03_invidia_ottenibili(); t04_considerati_autovalutazione(); t05_metriche_a_mano(); t05b_esposizione_fuori_milano(); t05c_fermate()
     t06_controlli_riserve(); t07_p_holm(); t11_guadagni()
     tv, td = t08_fine_a_fine(); t12_controlli_5_2(); t09_hk4a_iniettato(); pot = t10_taglia_potenza()
     json.dump(dict(esiti=ESITI, secondi_per_valutazione=tv, secondi_decidi=td, potenza={k: list(v) for k, v in pot.items()}),

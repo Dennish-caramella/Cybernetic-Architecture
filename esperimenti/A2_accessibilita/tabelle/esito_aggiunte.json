@@ -1,0 +1,20 @@
+{
+ "sha_tbar_na_escluso": "e6681d1cc5f23de0943c6c2ecc00fcc0ce55ffdfd2fb17c51650c804d6cf7ce5",
+ "coppie_nucleo_lotto_tutte_non_raggiungibili": 454153,
+ "nuclei_con_almeno_un_lotto_tutte_non_raggiungibili": 177050,
+ "di_cui_nel_bacino": 453209,
+ "n_lotti_con_casi": 424,
+ "lotti_con_piu_casi": {
+  "E00187": 146630,
+  "E00188": 146403,
+  "E00169": 119207,
+  "E00366": 37163,
+  "E00243": 19,
+  "E00245": 19,
+  "E00250": 19,
+  "E00256": 19,
+  "E00260": 19,
+  "E00273": 19
+ },
+ "sha_lotti_accesso_oltre_850s": "7a7f5b798a5299488e33bbd263936317698d91718818ac32f01a42f7d7676d8b"
+}

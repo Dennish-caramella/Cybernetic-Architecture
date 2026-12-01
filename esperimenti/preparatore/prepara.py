@@ -35,12 +35,14 @@ INGRESSI = {
     A1_PERCENTILE: "5c08b0820e17d296be1765241e60a4310f2b0131fd9b4ec1e8834f8581d0a755",  # DA AGGIORNARE (A1 primo tempo)
     "A3_fattibilita/tabelle/A3_ingresso_metodi.csv": "e43282f4f7b6b28da403d5336621a4d1a0f2e7fddda29cc166e29d057ecb1d5c",
     "A4_raccomandazione/a4.py": "8059aaf1eb48366ba3fa9337e60b1e479c7b261701811e06b72e25837b7ea433",
-    "A2_accessibilita/tabelle/lotti_ordine.csv": "122d83816c4d783670a5e941fa39a78312c2c9757b9e4d5a6955bb6a8bde5c66",  # PROVVISORIO
-    "A2_accessibilita/tabelle/criterio3_servizi_piedi.csv": "29c96ba0c7f7d2e4000b1e83d48c41a91a82e907bc386288f731daa6293d7970",  # PROVVISORIO
-    "_cache/A2_accessibilita/out/nuclei_ordine.csv.gz": "60aa24a19979857c2129d4e79a1668b196b3523a86872fefa078a72c069949c0",  # PROVVISORIO
-    "_cache/A2_accessibilita/out/tbar_base.npy": "12760e73d0be843efa22494f0199fe666a3cec7358218ae01ea91f386b183705",  # PROVVISORIO
-    "_cache/A2_accessibilita/out/tbar_S8_residenza.npy": "bf73112037b2f04052cc7a208f7ffd2e6654c01aaa9249a3f60c214071d4e7a6",  # PROVVISORIO
-    # A2, scenari (consegnati il 29/11, esito_scenari.json; DA AGGIORNARE se A2 li rifà)
+    "A2_accessibilita/tabelle/lotti_ordine.csv": "122d83816c4d783670a5e941fa39a78312c2c9757b9e4d5a6955bb6a8bde5c66",  # A2 accettata (Dennis, 1/12; esito.json)
+    "A2_accessibilita/tabelle/criterio3_servizi_piedi.csv": "29c96ba0c7f7d2e4000b1e83d48c41a91a82e907bc386288f731daa6293d7970",  # A2 accettata (Dennis, 1/12; esito.json)
+    "_cache/A2_accessibilita/out/nuclei_ordine.csv.gz": "60aa24a19979857c2129d4e79a1668b196b3523a86872fefa078a72c069949c0",  # A2 accettata (Dennis, 1/12; esito.json)
+    "_cache/A2_accessibilita/out/tbar_base.npy": "12760e73d0be843efa22494f0199fe666a3cec7358218ae01ea91f386b183705",  # A2 accettata (Dennis, 1/12; esito.json)
+    "_cache/A2_accessibilita/out/tbar_S8_residenza.npy": "bf73112037b2f04052cc7a208f7ffd2e6654c01aaa9249a3f60c214071d4e7a6",  # A2 accettata (Dennis, 1/12; esito.json)
+    "A2_accessibilita/tabelle/accesso_fermate.csv": "1ef0dd52e252b269baf44aa1515d22a784c59684b58ceeb00e4b3b9cd8b61ce0",  # A2 accettata (esito.json)
+    "_cache/A2_accessibilita/out/tbar_na_escluso.npy": None,  # DA AGGIORNARE: A2 lo sta consegnando (decisione di Dennis 1/12)
+    # A2, scenari (accettati 1/12; esito_scenari.json riporta l'hash dei byte dell'array, verificato uguale per i file qui sotto)
     "_cache/A2_accessibilita/out/tbar_S9_q05.npy": "5b811c5c1cdb17fbad630a1957b831b7c3a7c75d4b4305c5669fd940ac05ec4c",
     "_cache/A2_accessibilita/out/tbar_S9_q09.npy": "8744dff78210e6687816c738c6dee84a3bc28b20d10274b304d954820637582d",
     "_cache/A2_accessibilita/out/tbar_S2_stud50k.npy": "751ad3ecba2233cf00bf60e4a11145b797154c954e9bba72660b47b002c60c00",
@@ -57,6 +59,7 @@ def ingresso(rel):  # percorso assoluto di un ingresso, dopo il controllo dell'h
     f = os.path.join(ESP, rel)
     if rel not in _OK:
         if rel not in INGRESSI: sys.exit(f"ingresso non dichiarato in INGRESSI: {rel}")
+        if INGRESSI[rel] is None: sys.exit(f"[L] SHA-256 di {rel} non ancora dichiarato in INGRESSI: arresto")
         h = hashlib.sha256()
         with open(f, "rb") as fh:
             for b in iter(lambda: fh.read(1 << 24), b""): h.update(b)
@@ -66,7 +69,7 @@ def ingresso(rel):  # percorso assoluto di un ingresso, dopo il controllo dell'h
 
 # ------------------------------------------------------------------ celle (§5.6 + deviazioni del 29/11)
 BASE = dict(pop="base", gen="G2", R=500, tstar="b", kappa=None, far="1", regione="tarata", q="q50", pool="principale", cura="lotto",
-            sup=1.0, riserve="proporzionali", ordine="riservati_prima", pesi="IM", sigma=0.3, m1=5, m=10, kmax=10, K=5, beta=5.0,
+            sup=1.0, tbar_var="", riserve="proporzionali", ordine="riservati_prima", pesi="IM", sigma=0.3, m1=5, m=10, kmax=10, K=5, beta=5.0,
             passo=0.1, veto=75, alpha_hat=1.0, gamma=0.0, delta=0.0, L=40, N=8000, Q_fisso=None)
 
 def celle():
@@ -93,7 +96,8 @@ def celle():
     for v in (1.0, 20.0): c(f"G2_beta{v}", beta=v, **s)
     for v in (0.02, 0.5): c(f"G2_passo{v}", passo=v, **s)
     for v in (90, 95): c(f"G2_veto{v}", veto=v, **s)
-    for v in ("votate", "fisse10"): c(f"G2_ris_{v}", riserve=v, **s)
+    for v in ("richiedenti", "fisse10"): c(f"G2_ris_{v}", riserve=v, **s)  # "richiedenti" = ex "votate" (Dennis 1/12)
+    for g in ("G1", "G2"): c(f"{g}_tbar_na_escluso", gen=g, tbar_var="na_escluso", **s)  # t̄ con i non raggiungibili esclusi (Dennis 1/12)
     for g, pp_ in (("G1", "base"), ("G2", "base"), ("G1", "S5_conviventi"), ("G2", "S5_conviventi")):  # H-D cond. 4, R = 500 (coordinatore 29/11)
         c(f"{g}_ris_senza_C" if pp_ == "base" else f"{g}_S5_ris_senza_C", gen=g, pop=pp_, riserve="senza_C")
     c("G2_ris_aperti_prima", ordine="aperti_prima", **s)
@@ -111,13 +115,6 @@ def celle():
 def hamilton(w, tot):  # resti maggiori; a parità di resto vince la posizione più bassa [H]
     w = np.asarray(w, float); x = tot * w / w.sum(); f = np.floor(x).astype(int)
     f[np.argsort(-(x - f), kind="stable")[:tot - f.sum()]] += 1; return f
-
-def im(P, it=200):  # Independent Markets (Freeman et al. Def. 4.2, 5.1), ricerca binaria su t
-    P = np.asarray(P, float); n = len(P); f = lambda t: np.minimum(t * (n - np.arange(n + 1)), 1)
-    A = lambda t: np.median(np.r_[np.tile(f(t)[:, None], (1, P.shape[1])), P], 0)
-    lo, hi = 0.0, 1.0
-    for _ in range(it): mid = (lo + hi) / 2; lo, hi = (mid, hi) if A(mid).sum() < 1 else (lo, mid)
-    return A(hi), hi
 
 def sha_arr(d):  # hash di contenuto di un componente (indipendente dal formato zip)
     h = hashlib.sha256()
@@ -141,6 +138,7 @@ def lotti_tutti():  # 433 lotti in ordine di colonna di A2, con capacità (Base 
                     sqlite3.connect(ingresso("L_lotti_v7/lotti_v7.gpkg"))).set_index("id")
     a3 = pd.read_csv(ingresso("A3_fattibilita/tabelle/A3_ingresso_metodi.csv")).set_index("id")
     d = o.set_index("id").join(g.drop(columns="classe")).join(a3[["canone_omi_P"] + [c for c in a3 if c.startswith("cstar_")]])
+    d = d.join(pd.read_csv(ingresso("A2_accessibilita/tabelle/accesso_fermate.csv")).set_index("id")[["accesso_s"]])  # secondi a piedi alla fermata servita
     nuovo = a3[a3.classe == "lotto edificabile"].iloc[0]  # c* uguale per tutti i lotti della stessa variante (A3, I3)
     gfu = ~d.classe.isin(["lotto edificabile", "lotto da riusare"])
     for c in [c for c in a3 if c.startswith("cstar_")]: d.loc[gfu, c] = nuovo[c]  # GFU = nuovo [H]; canone OMI GFU: NaN [L]
@@ -172,7 +170,7 @@ def controlla_ancore(pop, f=None):  # le ancore dello scenario devono essere que
     f = f or os.path.join(POP, f"ancore_{pop}.csv.gz")
     if pop in POPOLAZIONI and sha_file(f) != POPOLAZIONI[pop]["ancore"]: sys.exit(f"SHA-256 delle ancore di {pop} diverso: arresto")
     k = ["id", "tipo", "x", "y"]
-    a = pd.read_csv(f).sort_values(k)[k].reset_index(drop=True)
+    a = pd.read_csv(f, compression="gzip").sort_values(k)[k].reset_index(drop=True)
     b = pd.read_csv(ingresso("P_popolazione_v4/tabelle/ancore_richiedenti_base.csv.gz")).sort_values(k)[k].reset_index(drop=True)
     if not a.equals(b): sys.exit(f"ancore di {pop} diverse dalla base: serve t̄ da A2 [L]")
 
@@ -191,8 +189,9 @@ def genera_scenario(pop):
     POPOLAZIONI[pop] = {"richiedenti": sha_file(fr), "ancore": sha_file(fa)}
     json.dump(POPOLAZIONI, open(os.path.join(QUI, "tabelle", "popolazioni_sha256.json"), "w"), indent=1, sort_keys=True)
 
-def tbar_file(pop, cura, n_righe):
-    if pop in TBAR_BASE: f = "tbar_base.npy" if cura == "lotto" else "tbar_S8_residenza.npy"
+def tbar_file(pop, cura, n_righe, var=""):
+    if var: assert pop == "base" and cura == "lotto"; f = f"tbar_{var}.npy"
+    elif pop in TBAR_BASE: f = "tbar_base.npy" if cura == "lotto" else "tbar_S8_residenza.npy"
     else: f = f"tbar_{pop}.npy" if cura == "lotto" else f"tbar_{pop}_S8_residenza.npy"
     rel = "_cache/A2_accessibilita/out/" + f
     if not os.path.exists(os.path.join(ESP, rel)): sys.exit(f"[L] manca {rel} (A2 non lo consegna): arresto")
@@ -221,8 +220,8 @@ def vettore_riserve(cat, bnd, T, regola, cat_ist=None, bnd_ist=None):
     if regola == "proporzionali": return p
     if regola == "senza_C": v = p.copy(); v[6] += v[5]; v[5] = 0; return v
     if regola == "fisse10": v = p.copy(); v[:5] = 0.10; v[6] = 1 - v[:6].sum(); return v  # [H] C resta proporzionale
-    if regola == "votate":  # [H] voto a una sola voce dei nuclei dell'istanza, IM, minimo = 50% della quota proporzionale (DD-3)
-        v = im(np.eye(7)[voce(cat_ist, bnd_ist)])[0]; v[:5] = np.maximum(v[:5], 0.5 * p[:5]); v[6] = max(0.0, 1 - v[:6].sum())
+    if regola == "richiedenti":  # proporzionali ai richiedenti dell'istanza (ex H-P15, senza IM), minimo = 50% della quota su T* (DD-3)
+        v = np.bincount(voce(cat_ist, bnd_ist), minlength=7) / len(cat_ist); v[:5] = np.maximum(v[:5], 0.5 * p[:5]); v[6] = max(0.0, 1 - v[:6].sum())
         return v / v.sum()
     raise ValueError(regola)
 
@@ -329,13 +328,13 @@ def costruisci(c, r, B, veri):
     plac = np.stack([np.argsort(f[5].random((N, L)), 1) for _ in range(3)]).astype(np.int16)
     dev = np.sort(f[6].choice(N, min(20, N), replace=False))
     spar = np.argsort(np.argsort(np.random.default_rng(np.random.SeedSequence([SEME_PUB, r, 10])).random((N, L)), 1), 1).astype(np.int16)
-    tb = np.asarray(tbar_file(c["pop"], c["cura"], len(t))[np.ix_(ni, B.lotti.set_index("id").index.get_indexer(l.index))], np.float32)
+    tb = np.asarray(tbar_file(c["pop"], c["cura"], len(t), c["tbar_var"])[np.ix_(ni, B.lotti.set_index("id").index.get_indexer(l.index))], np.float32)
     V = B.V(c["pop"], c["gen"], veri); assert np.array_equal(V["id"][ni], n.id.values)
     comp = dict(
         lotti_cap=dict(lotto_id=np.array(l.index.tolist(), dtype="U8"), classe=l.k.values.astype(np.int8), q=q.astype(np.int32)),
         lotti_ris=dict(R=R.astype(np.int32)),
         lotti_x=dict(x2=x.loc[l.index, "2"].values, x3=x.loc[l.index, "3"].values, x4=x.loc[l.index, "4"].values,
-                     cstar=l[f"cstar_{c['regione']}_{c['q']}"].values.astype(float), canone_omi=l.canone_omi_P.values.astype(float)),
+                     cstar=l[f"cstar_{c['regione']}_{c['q']}"].values.astype(float), canone_omi=l.canone_omi_P.values.astype(float), accesso_fermata_s=l.accesso_s.values.astype(float)),
         nuclei=dict(riga=ni.astype(np.int32), nucleo_id=n.id.values.astype(np.int64), cat=cat.astype(np.int8),
                     origine=n.origine.map({k: i for i, k in enumerate(ORIG)}).values.astype(np.int8), eta=n.eta.values.astype(np.int8),
                     tip=n.tip.values.astype(np.int8), dim=n.dim.values.astype(np.int8), minori=n.minori.values.astype(np.int8),
@@ -391,7 +390,7 @@ USA_P = {"B0": [], "B1": LISTE_P, "B2": ["pesi"], "B3-R": ["ordine"], "B3-0": []
          "B6-placebo": LISTE_P + ["ordine", "K", "beta"], "B6-U": LISTE_P + ["ordine", "K", "beta", "alpha_hat"]}
 # campi di cella da cui dipende ogni componente (per il conto prima di costruire le istanze)
 CAMPI = {"lotti_cap": ["pop", "tstar", "kappa", "far", "pool", "L", "N", "Q_fisso"], "lotti_ris": ["pop", "tstar", "kappa", "far", "pool", "L", "N", "riserve"],
-         "lotti_x": ["pool", "regione", "q", "L"], "nuclei": ["pop", "tstar", "sup", "N"], "segnali": ["pop", "gen", "N"], "tbar": ["pop", "cura", "pool", "L", "N"],
+         "lotti_x": ["pool", "regione", "q", "L"], "nuclei": ["pop", "tstar", "sup", "N"], "segnali": ["pop", "gen", "N"], "tbar": ["pop", "cura", "tbar_var", "pool", "L", "N"],
          "casuali": ["L", "N"]}
 USA = {v: sorted(set(sum((CAMPI[k] for k in USA_C[v]), [])) | set(USA_P[v])) for v in USA_C}
 DEV = {"raddoppia": ["B2", "B3-R", "B3-0", "B4-R", "B4-0", "B6"], "tronca3": ["B1", "B4-R", "B4-0", "B5", "B6", "B6-placebo"],

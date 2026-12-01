@@ -25,6 +25,18 @@ SPINTE = ("spintaA0.1", "spintaA0.3", "spintaB0.5", "spintaB1.0")  # celle <pre>
 SENZA_C = {"G1_base": "G1_ris_senza_C", "G2_base": "G2_ris_senza_C", "G1_S5_conviventi": "G1_S5_ris_senza_C", "G2_S5_conviventi": "G2_S5_ris_senza_C"}
 
 
+CELLA_TBAR = "tbar_raggiungibili"  # suffisso della cella "t̄ con i non raggiungibili esclusi" (G1_…, G2_…; deviazione 1/12) [H-V25: nome da confermare]
+
+
+def fermate(ist, e, msk):
+    """Deviazione 1/12 (1): quota dei nuclei di msk assegnati a lotti con accesso a una fermata servita > 1.200 s e (descrittiva) in
+    (850; 1.200] s, campo per lotto `accesso_fermata_s`; denominatore = assegnati di msk [H-V24]. NaN se il campo manca."""
+    a = msk & (e >= 0)
+    if "accesso_fermata_s" not in ist or not a.any(): return dict(fermata_oltre1200=np.nan, fermata_850_1200=np.nan)
+    s = np.asarray(ist["accesso_fermata_s"], float)[e[a]]
+    return dict(fermata_oltre1200=float(np.mean(s > 1200)), fermata_850_1200=float(np.mean((s > 850) & (s <= 1200))))
+
+
 def base_spinta(cella):
     """Cella senza spinta (corsa gamma = delta = 0) di una cella con spinta; None se la cella non ha spinta."""
     if "_spinta" not in cella: return None
@@ -152,6 +164,7 @@ def metriche(ist, u, e, t, X, P, c, omofilo):
     q = np.where(a, ncat[np.maximum(e, 0), ist["cat"]] / np.maximum(nl[np.maximum(e, 0)], 1), 1)
     esce = (cA > 1.1 * B) | (rk > 0.75 * L) | (omofilo & (q < 0.2))
     m["Ten"] = 1 - esce[A].mean() if A.any() else np.nan
+    m.update(fermate(ist, e, T))
     return m, rk
 
 
@@ -168,7 +181,7 @@ def sottogruppi(ist, rk, e, c):
         g_T = T & msk; g_A = g_T & a; nA = int(g_A.sum())
         out.append(dict(gruppo=g, nT=int(g_T.sum()), nA=nA, rbar=np.mean((rk[g_A] - 1) / (L - 1)) if nA else np.nan,
                         T3=np.mean(rk[g_A] <= 3) if nA else np.nan, e=1 - nA / g_T.sum() if g_T.any() else np.nan,
-                        Scoop=np.nan if (msk & st).all() or not nA else sost[g_A].mean()))
+                        Scoop=np.nan if (msk & st).all() or not nA else sost[g_A].mean(), **fermate(ist, e, g_T)))
     return out
 
 
@@ -425,16 +438,19 @@ def fase_decidi(chiave_file):
         dett += [dict(ipotesi="H-K4a", **{k: v for k, v in r.items() if k != "boot"}) for r in r4]
     except KeyError as ex: esiti["H-K4a"] = dict(p=np.nan, esito=f"non calcolabile: {ex}")
     # etichetta di reddito (§4.3) [H-V15]: stessa regola e stessa soglia raggiunta, celle G1/G2 dello scenario al posto delle principali
+    def ricalcola(h, sp, suff):  # stessa regola, stessa comparabilità e stessa soglia raggiunta, celle G1/G2_<suff> al posto delle principali
+        mp = lambda z: None if "S5" in z else f"{z.split('_')[0]}_{suff}"
+        try:
+            pH, _ = valuta_ipotesi(dict(sp, cond=[c for c in sp["cond"] if not c[0].startswith("quota <=10k")]), M, mp)  # H-V15
+            comp = comparabile(M, sp["comp"], [mp(z) for z in sp["cond"][0][1] if mp(z)]) if "comp" in sp else {}
+            return pH, (("passa" if pH <= esiti[h]["alfa"] else "non passa") if all(v >= -0.02 for v in comp.values()) else "non interpretabile")
+        except KeyError: return np.nan, "manca"
     for h, sp in spec.items():
-        if not sp.get("reddito", True) or "alfa" not in esiti[h]: continue
-        dec = []
-        for sc in REDDITO:
-            mp = lambda z, sc=sc: None if "S5" in z else f"{z.split('_')[0]}_{sc}"
-            try:
-                pH, _ = valuta_ipotesi(dict(sp, cond=[c for c in sp["cond"] if not c[0].startswith("quota <=10k")]), M, mp)  # H-V15
-                comp = comparabile(M, sp["comp"], [mp(z) for z in sp["cond"][0][1] if mp(z)]) if "comp" in sp else {}
-                dec.append(("passa" if pH <= esiti[h]["alfa"] else "non passa") if all(v >= -0.02 for v in comp.values()) else "non interpretabile")
-            except KeyError: dec.append("manca")
+        if "alfa" not in esiti[h]: continue
+        p_t, d_t = ricalcola(h, sp, CELLA_TBAR)  # deviazione 1/12 (2): sensibilità riportata, non decide [H-V25]
+        esiti[h]["sensibilita_tbar"] = dict(p=p_t, decisione=d_t, uguale=d_t == esiti[h]["esito"])
+        if not sp.get("reddito", True): continue
+        dec = [ricalcola(h, sp, sc)[1] for sc in REDDITO]
         esiti[h]["reddito_decisioni"] = dec
         esiti[h]["reddito"] = "manca una cella" if "manca" in dec else ("regge al reddito" if all(x == esiti[h]["esito"] for x in dec) else "non regge al reddito")
     os.makedirs(OUT(), exist_ok=True)
