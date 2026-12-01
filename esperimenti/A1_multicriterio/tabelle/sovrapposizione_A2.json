@@ -1,0 +1,199 @@
+{
+ "stato": "PROVVISORIO: consegne di A2 non accettate (A2 NON PASSA); esito condizionato alla decisione di Dennis",
+ "spearman_cura_t_mmg_A2": 0.994356417704577,
+ "quota_solo_cura": {
+  "anziani soli": 1.0,
+  "famiglie con figli minorenni": 0.0,
+  "giovani coppie": 0.0,
+  "giovani soli e nuovi arrivati": 0.0,
+  "nessuna categoria": 0.2334224313054635,
+  "studenti fuori sede": 0.0,
+  "tutti": 0.21661983981720043
+ },
+ "quota_tutte_fuori_milano": {
+  "anziani soli": 0.00019241870309794111,
+  "famiglie con figli minorenni": 0.0,
+  "giovani coppie": 0.08741522230595328,
+  "giovani soli e nuovi arrivati": 0.19060000658262843,
+  "nessuna categoria": 0.13087422930254108,
+  "studenti fuori sede": 0.0
+ },
+ "max_scarto_x3_contro_A2": 0.0048255813953488325,
+ "spearman_x3_t_medio": -1.0,
+ "lotti_F7": [
+  "E00169",
+  "E00187",
+  "E00188",
+  "E00366"
+ ],
+ "a10_b1_lotti_F7_principale": [
+  {
+   "categoria": "famiglie con figli minorenni",
+   "id": "E00169",
+   "b1": 0.0,
+   "a10": 1e-05
+  },
+  {
+   "categoria": "famiglie con figli minorenni",
+   "id": "E00187",
+   "b1": 0.0,
+   "a10": 0.0
+  },
+  {
+   "categoria": "famiglie con figli minorenni",
+   "id": "E00188",
+   "b1": 0.0,
+   "a10": 0.0
+  },
+  {
+   "categoria": "famiglie con figli minorenni",
+   "id": "E00366",
+   "b1": 0.0,
+   "a10": 0.0
+  },
+  {
+   "categoria": "anziani soli",
+   "id": "E00169",
+   "b1": 0.0,
+   "a10": 0.0
+  },
+  {
+   "categoria": "anziani soli",
+   "id": "E00187",
+   "b1": 0.0,
+   "a10": 0.0
+  },
+  {
+   "categoria": "anziani soli",
+   "id": "E00188",
+   "b1": 0.0,
+   "a10": 0.0
+  },
+  {
+   "categoria": "anziani soli",
+   "id": "E00366",
+   "b1": 0.0,
+   "a10": 0.0
+  },
+  {
+   "categoria": "giovani soli e nuovi arrivati",
+   "id": "E00169",
+   "b1": 2e-05,
+   "a10": 0.0001
+  },
+  {
+   "categoria": "giovani soli e nuovi arrivati",
+   "id": "E00187",
+   "b1": 0.0,
+   "a10": 5e-05
+  },
+  {
+   "categoria": "giovani soli e nuovi arrivati",
+   "id": "E00188",
+   "b1": 0.0,
+   "a10": 4e-05
+  },
+  {
+   "categoria": "giovani soli e nuovi arrivati",
+   "id": "E00366",
+   "b1": 0.0,
+   "a10": 0.0
+  },
+  {
+   "categoria": "studenti fuori sede",
+   "id": "E00169",
+   "b1": 0.0,
+   "a10": 0.0
+  },
+  {
+   "categoria": "studenti fuori sede",
+   "id": "E00187",
+   "b1": 0.0,
+   "a10": 0.0
+  },
+  {
+   "categoria": "studenti fuori sede",
+   "id": "E00188",
+   "b1": 0.0,
+   "a10": 0.0
+  },
+  {
+   "categoria": "studenti fuori sede",
+   "id": "E00366",
+   "b1": 0.0,
+   "a10": 0.0
+  },
+  {
+   "categoria": "giovani coppie",
+   "id": "E00169",
+   "b1": 0.0,
+   "a10": 0.0
+  },
+  {
+   "categoria": "giovani coppie",
+   "id": "E00187",
+   "b1": 0.0,
+   "a10": 1e-05
+  },
+  {
+   "categoria": "giovani coppie",
+   "id": "E00188",
+   "b1": 0.0,
+   "a10": 1e-05
+  },
+  {
+   "categoria": "giovani coppie",
+   "id": "E00366",
+   "b1": 0.0,
+   "a10": 0.0
+  },
+  {
+   "categoria": "nessuna categoria",
+   "id": "E00169",
+   "b1": 0.0,
+   "a10": 3.0000000000000004e-05
+  },
+  {
+   "categoria": "nessuna categoria",
+   "id": "E00187",
+   "b1": 0.0,
+   "a10": 2e-05
+  },
+  {
+   "categoria": "nessuna categoria",
+   "id": "E00188",
+   "b1": 0.0,
+   "a10": 2e-05
+  },
+  {
+   "categoria": "nessuna categoria",
+   "id": "E00366",
+   "b1": 0.0,
+   "a10": 0.0
+  },
+  {
+   "categoria": "tutti",
+   "id": "E00169",
+   "b1": 0.0,
+   "a10": 3.0000000000000004e-05
+  },
+  {
+   "categoria": "tutti",
+   "id": "E00187",
+   "b1": 0.0,
+   "a10": 5.000000000000001e-05
+  },
+  {
+   "categoria": "tutti",
+   "id": "E00188",
+   "b1": 0.0,
+   "a10": 5e-05
+  },
+  {
+   "categoria": "tutti",
+   "id": "E00366",
+   "b1": 0.0,
+   "a10": 0.0
+  }
+ ]
+}

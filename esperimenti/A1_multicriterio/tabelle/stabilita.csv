@@ -1,0 +1,141 @@
+stato,variante,categoria,lotti_comuni,spearman_a10,jaccard_a10_ge_05,max_abs_delta_a10,primo_principale,primo_variante,b1_max_principale,b1_max_variante,stesso_primo
+PROVVISORIO: consegne di A2 non accettate (A2 NON PASSA); esito condizionato alla decisione di Dennis,C3m_servizi_senza_medico,anziani soli,345,0.9781,1.0000,0.1918,R00046,R00046,0.3177,0.2630,True
+PROVVISORIO: consegne di A2 non accettate (A2 NON PASSA); esito condizionato alla decisione di Dennis,C3m_servizi_senza_medico,famiglie con figli minorenni,345,0.9818,0.6667,0.1189,R00051,R00051,0.4394,0.5083,True
+PROVVISORIO: consegne di A2 non accettate (A2 NON PASSA); esito condizionato alla decisione di Dennis,C3m_servizi_senza_medico,giovani coppie,345,0.9836,0.6667,0.1220,R00051,R00051,0.4344,0.5111,True
+PROVVISORIO: consegne di A2 non accettate (A2 NON PASSA); esito condizionato alla decisione di Dennis,C3m_servizi_senza_medico,giovani soli e nuovi arrivati,345,0.9849,0.6667,0.1192,R00051,R00051,0.4013,0.4738,True
+PROVVISORIO: consegne di A2 non accettate (A2 NON PASSA); esito condizionato alla decisione di Dennis,C3m_servizi_senza_medico,nessuna categoria,345,0.9849,0.6667,0.1229,R00051,R00051,0.3150,0.4178,True
+PROVVISORIO: consegne di A2 non accettate (A2 NON PASSA); esito condizionato alla decisione di Dennis,C3m_servizi_senza_medico,studenti fuori sede,345,0.9864,0.6667,0.1259,R00051,R00051,0.3477,0.4251,True
+PROVVISORIO: consegne di A2 non accettate (A2 NON PASSA); esito condizionato alla decisione di Dennis,C3m_servizi_senza_medico,tutti,345,0.9842,0.6667,0.1210,R00051,R00051,0.3181,0.4240,True
+PROVVISORIO: consegne di A2 non accettate (A2 NON PASSA); esito condizionato alla decisione di Dennis,C_bandi_deserti,anziani soli,345,0.9925,1.0000,0.0304,R00046,R00046,0.3177,0.3093,True
+PROVVISORIO: consegne di A2 non accettate (A2 NON PASSA); esito condizionato alla decisione di Dennis,C_bandi_deserti,famiglie con figli minorenni,345,0.9850,1.0000,0.0487,R00051,R00051,0.4394,0.4278,True
+PROVVISORIO: consegne di A2 non accettate (A2 NON PASSA); esito condizionato alla decisione di Dennis,C_bandi_deserti,giovani coppie,345,0.9916,1.0000,0.0330,R00051,R00051,0.4344,0.4256,True
+PROVVISORIO: consegne di A2 non accettate (A2 NON PASSA); esito condizionato alla decisione di Dennis,C_bandi_deserti,giovani soli e nuovi arrivati,345,0.9937,1.0000,0.0285,R00051,R00051,0.4013,0.3953,True
+PROVVISORIO: consegne di A2 non accettate (A2 NON PASSA); esito condizionato alla decisione di Dennis,C_bandi_deserti,nessuna categoria,345,0.9940,1.0000,0.0357,R00051,R00051,0.3150,0.3103,True
+PROVVISORIO: consegne di A2 non accettate (A2 NON PASSA); esito condizionato alla decisione di Dennis,C_bandi_deserti,studenti fuori sede,345,0.9933,1.0000,0.0535,R00051,R00051,0.3477,0.3360,True
+PROVVISORIO: consegne di A2 non accettate (A2 NON PASSA); esito condizionato alla decisione di Dennis,C_bandi_deserti,tutti,345,0.9934,1.0000,0.0387,R00051,R00051,0.3181,0.3124,True
+PROVVISORIO: consegne di A2 non accettate (A2 NON PASSA); esito condizionato alla decisione di Dennis,C_cubo,anziani soli,345,0.9962,1.0000,0.0129,R00046,R00046,0.3177,0.3110,True
+PROVVISORIO: consegne di A2 non accettate (A2 NON PASSA); esito condizionato alla decisione di Dennis,C_cubo,famiglie con figli minorenni,345,0.9861,1.0000,0.0197,R00051,R00051,0.4394,0.4333,True
+PROVVISORIO: consegne di A2 non accettate (A2 NON PASSA); esito condizionato alla decisione di Dennis,C_cubo,giovani coppie,345,0.9923,1.0000,0.0140,R00051,R00051,0.4344,0.4289,True
+PROVVISORIO: consegne di A2 non accettate (A2 NON PASSA); esito condizionato alla decisione di Dennis,C_cubo,giovani soli e nuovi arrivati,345,0.9948,1.0000,0.0145,R00051,R00051,0.4013,0.3969,True
+PROVVISORIO: consegne di A2 non accettate (A2 NON PASSA); esito condizionato alla decisione di Dennis,C_cubo,nessuna categoria,345,0.9947,1.0000,0.0145,R00051,R00051,0.3150,0.3144,True
+PROVVISORIO: consegne di A2 non accettate (A2 NON PASSA); esito condizionato alla decisione di Dennis,C_cubo,studenti fuori sede,345,0.9939,1.0000,0.0214,R00051,R00051,0.3477,0.3425,True
+PROVVISORIO: consegne di A2 non accettate (A2 NON PASSA); esito condizionato alla decisione di Dennis,C_cubo,tutti,345,0.9944,1.0000,0.0147,R00051,R00051,0.3181,0.3163,True
+PROVVISORIO: consegne di A2 non accettate (A2 NON PASSA); esito condizionato alla decisione di Dennis,C_tarata_q05,anziani soli,345,0.9922,0.8000,0.0685,R00046,R00046,0.3177,0.3250,True
+PROVVISORIO: consegne di A2 non accettate (A2 NON PASSA); esito condizionato alla decisione di Dennis,C_tarata_q05,famiglie con figli minorenni,345,0.9862,0.7500,0.0715,R00051,R00051,0.4394,0.4535,True
+PROVVISORIO: consegne di A2 non accettate (A2 NON PASSA); esito condizionato alla decisione di Dennis,C_tarata_q05,giovani coppie,345,0.9901,1.0000,0.0600,R00051,R00051,0.4344,0.4452,True
+PROVVISORIO: consegne di A2 non accettate (A2 NON PASSA); esito condizionato alla decisione di Dennis,C_tarata_q05,giovani soli e nuovi arrivati,345,0.9923,1.0000,0.0484,R00051,R00051,0.4013,0.4105,True
+PROVVISORIO: consegne di A2 non accettate (A2 NON PASSA); esito condizionato alla decisione di Dennis,C_tarata_q05,nessuna categoria,345,0.9931,1.0000,0.0591,R00051,R00051,0.3150,0.3270,True
+PROVVISORIO: consegne di A2 non accettate (A2 NON PASSA); esito condizionato alla decisione di Dennis,C_tarata_q05,studenti fuori sede,345,0.9949,1.0000,0.0336,R00051,R00051,0.3477,0.3533,True
+PROVVISORIO: consegne di A2 non accettate (A2 NON PASSA); esito condizionato alla decisione di Dennis,C_tarata_q05,tutti,345,0.9930,1.0000,0.0547,R00051,R00051,0.3181,0.3280,True
+PROVVISORIO: consegne di A2 non accettate (A2 NON PASSA); esito condizionato alla decisione di Dennis,C_tarata_q95,anziani soli,345,0.9517,0.8333,0.1031,R00046,R00046,0.3177,0.2853,True
+PROVVISORIO: consegne di A2 non accettate (A2 NON PASSA); esito condizionato alla decisione di Dennis,C_tarata_q95,famiglie con figli minorenni,345,0.9813,1.0000,0.0853,R00051,R00051,0.4394,0.4130,True
+PROVVISORIO: consegne di A2 non accettate (A2 NON PASSA); esito condizionato alla decisione di Dennis,C_tarata_q95,giovani coppie,345,0.9860,1.0000,0.1013,R00051,R00051,0.4344,0.4049,True
+PROVVISORIO: consegne di A2 non accettate (A2 NON PASSA); esito condizionato alla decisione di Dennis,C_tarata_q95,giovani soli e nuovi arrivati,345,0.9883,1.0000,0.0937,R00051,R00051,0.4013,0.3755,True
+PROVVISORIO: consegne di A2 non accettate (A2 NON PASSA); esito condizionato alla decisione di Dennis,C_tarata_q95,nessuna categoria,345,0.9865,1.0000,0.0926,R00051,R00051,0.3150,0.2955,True
+PROVVISORIO: consegne di A2 non accettate (A2 NON PASSA); esito condizionato alla decisione di Dennis,C_tarata_q95,studenti fuori sede,345,0.9752,1.0000,0.1375,R00051,R00051,0.3477,0.3133,True
+PROVVISORIO: consegne di A2 non accettate (A2 NON PASSA); esito condizionato alla decisione di Dennis,C_tarata_q95,tutti,345,0.9860,1.0000,0.1057,R00051,R00051,0.3181,0.2954,True
+PROVVISORIO: consegne di A2 non accettate (A2 NON PASSA); esito condizionato alla decisione di Dennis,D1_densita_costo,anziani soli,345,0.4976,0.1111,0.7003,R00046,E00333,0.3177,0.4835,False
+PROVVISORIO: consegne di A2 non accettate (A2 NON PASSA); esito condizionato alla decisione di Dennis,D1_densita_costo,famiglie con figli minorenni,345,0.6428,0.0000,0.6504,R00051,E00333,0.4394,0.5073,False
+PROVVISORIO: consegne di A2 non accettate (A2 NON PASSA); esito condizionato alla decisione di Dennis,D1_densita_costo,giovani coppie,345,0.5820,0.0000,0.6279,R00051,E00333,0.4344,0.4710,False
+PROVVISORIO: consegne di A2 non accettate (A2 NON PASSA); esito condizionato alla decisione di Dennis,D1_densita_costo,giovani soli e nuovi arrivati,345,0.5658,0.0000,0.6186,R00051,E00333,0.4013,0.4505,False
+PROVVISORIO: consegne di A2 non accettate (A2 NON PASSA); esito condizionato alla decisione di Dennis,D1_densita_costo,nessuna categoria,345,0.5599,0.0000,0.6371,R00051,E00333,0.3150,0.4620,False
+PROVVISORIO: consegne di A2 non accettate (A2 NON PASSA); esito condizionato alla decisione di Dennis,D1_densita_costo,studenti fuori sede,345,0.6418,0.0000,0.6065,R00051,E00333,0.3477,0.4429,False
+PROVVISORIO: consegne di A2 non accettate (A2 NON PASSA); esito condizionato alla decisione di Dennis,D1_densita_costo,tutti,345,0.5629,0.0000,0.6377,R00051,E00333,0.3181,0.4658,False
+PROVVISORIO: consegne di A2 non accettate (A2 NON PASSA); esito condizionato alla decisione di Dennis,F1_con_E00170,anziani soli,345,0.9962,1.0000,0.0046,R00046,R00046,0.3177,0.3123,True
+PROVVISORIO: consegne di A2 non accettate (A2 NON PASSA); esito condizionato alla decisione di Dennis,F1_con_E00170,famiglie con figli minorenni,345,0.9895,1.0000,0.0050,R00051,R00051,0.4394,0.4309,True
+PROVVISORIO: consegne di A2 non accettate (A2 NON PASSA); esito condizionato alla decisione di Dennis,F1_con_E00170,giovani coppie,345,0.9934,1.0000,0.0073,R00051,R00051,0.4344,0.4270,True
+PROVVISORIO: consegne di A2 non accettate (A2 NON PASSA); esito condizionato alla decisione di Dennis,F1_con_E00170,giovani soli e nuovi arrivati,345,0.9958,1.0000,0.0063,R00051,R00051,0.4013,0.3970,True
+PROVVISORIO: consegne di A2 non accettate (A2 NON PASSA); esito condizionato alla decisione di Dennis,F1_con_E00170,nessuna categoria,345,0.9932,1.0000,0.0049,R00051,R00051,0.3150,0.3133,True
+PROVVISORIO: consegne di A2 non accettate (A2 NON PASSA); esito condizionato alla decisione di Dennis,F1_con_E00170,studenti fuori sede,345,0.9964,1.0000,0.0049,R00051,R00051,0.3477,0.3437,True
+PROVVISORIO: consegne di A2 non accettate (A2 NON PASSA); esito condizionato alla decisione di Dennis,F1_con_E00170,tutti,345,0.9935,1.0000,0.0040,R00051,R00051,0.3181,0.3179,True
+PROVVISORIO: consegne di A2 non accettate (A2 NON PASSA); esito condizionato alla decisione di Dennis,F2_con_riuso_cap0,anziani soli,345,0.9837,1.0000,0.0751,R00046,R00046,0.3177,0.3076,True
+PROVVISORIO: consegne di A2 non accettate (A2 NON PASSA); esito condizionato alla decisione di Dennis,F2_con_riuso_cap0,famiglie con figli minorenni,345,0.9859,1.0000,0.0733,R00051,R00051,0.4394,0.4292,True
+PROVVISORIO: consegne di A2 non accettate (A2 NON PASSA); esito condizionato alla decisione di Dennis,F2_con_riuso_cap0,giovani coppie,345,0.9925,1.0000,0.0673,R00051,R00051,0.4344,0.4219,True
+PROVVISORIO: consegne di A2 non accettate (A2 NON PASSA); esito condizionato alla decisione di Dennis,F2_con_riuso_cap0,giovani soli e nuovi arrivati,345,0.9919,1.0000,0.0647,R00051,R00051,0.4013,0.3905,True
+PROVVISORIO: consegne di A2 non accettate (A2 NON PASSA); esito condizionato alla decisione di Dennis,F2_con_riuso_cap0,nessuna categoria,345,0.9911,1.0000,0.0631,R00051,R00051,0.3150,0.3070,True
+PROVVISORIO: consegne di A2 non accettate (A2 NON PASSA); esito condizionato alla decisione di Dennis,F2_con_riuso_cap0,studenti fuori sede,345,0.9889,1.0000,0.0676,R00051,R00051,0.3477,0.3394,True
+PROVVISORIO: consegne di A2 non accettate (A2 NON PASSA); esito condizionato alla decisione di Dennis,F2_con_riuso_cap0,tutti,345,0.9918,1.0000,0.0633,R00051,R00051,0.3181,0.3092,True
+PROVVISORIO: consegne di A2 non accettate (A2 NON PASSA); esito condizionato alla decisione di Dennis,F3_senza_AdP,anziani soli,313,0.9925,1.0000,0.0451,R00046,R00046,0.3177,0.3073,True
+PROVVISORIO: consegne di A2 non accettate (A2 NON PASSA); esito condizionato alla decisione di Dennis,F3_senza_AdP,famiglie con figli minorenni,313,0.9905,1.0000,0.0428,R00051,R00051,0.4394,0.4271,True
+PROVVISORIO: consegne di A2 non accettate (A2 NON PASSA); esito condizionato alla decisione di Dennis,F3_senza_AdP,giovani coppie,313,0.9933,1.0000,0.0485,R00051,R00051,0.4344,0.4199,True
+PROVVISORIO: consegne di A2 non accettate (A2 NON PASSA); esito condizionato alla decisione di Dennis,F3_senza_AdP,giovani soli e nuovi arrivati,313,0.9949,1.0000,0.0476,R00051,R00051,0.4013,0.3922,True
+PROVVISORIO: consegne di A2 non accettate (A2 NON PASSA); esito condizionato alla decisione di Dennis,F3_senza_AdP,nessuna categoria,313,0.9942,1.0000,0.0460,R00051,R00051,0.3150,0.3098,True
+PROVVISORIO: consegne di A2 non accettate (A2 NON PASSA); esito condizionato alla decisione di Dennis,F3_senza_AdP,studenti fuori sede,313,0.9950,1.0000,0.0438,R00051,R00051,0.3477,0.3425,True
+PROVVISORIO: consegne di A2 non accettate (A2 NON PASSA); esito condizionato alla decisione di Dennis,F3_senza_AdP,tutti,313,0.9949,1.0000,0.0450,R00051,R00051,0.3181,0.3106,True
+PROVVISORIO: consegne di A2 non accettate (A2 NON PASSA); esito condizionato alla decisione di Dennis,F4_senza_riuso,anziani soli,215,0.8033,0.1667,0.5025,E00275,E00275,0.1143,0.4631,True
+PROVVISORIO: consegne di A2 non accettate (A2 NON PASSA); esito condizionato alla decisione di Dennis,F4_senza_riuso,famiglie con figli minorenni,215,0.9418,0.0000,0.4212,E00333,E00249,0.0912,0.2041,False
+PROVVISORIO: consegne di A2 non accettate (A2 NON PASSA); esito condizionato alla decisione di Dennis,F4_senza_riuso,giovani coppie,215,0.9370,0.0000,0.4163,E00333,E00249,0.0812,0.2113,False
+PROVVISORIO: consegne di A2 non accettate (A2 NON PASSA); esito condizionato alla decisione di Dennis,F4_senza_riuso,giovani soli e nuovi arrivati,215,0.9413,0.0000,0.4125,E00333,E00249,0.0803,0.1863,False
+PROVVISORIO: consegne di A2 non accettate (A2 NON PASSA); esito condizionato alla decisione di Dennis,F4_senza_riuso,nessuna categoria,215,0.9409,0.0000,0.4302,E00333,E00275,0.0792,0.2301,False
+PROVVISORIO: consegne di A2 non accettate (A2 NON PASSA); esito condizionato alla decisione di Dennis,F4_senza_riuso,studenti fuori sede,215,0.9229,0.0000,0.4523,E00333,E00275,0.0818,0.1772,False
+PROVVISORIO: consegne di A2 non accettate (A2 NON PASSA); esito condizionato alla decisione di Dennis,F4_senza_riuso,tutti,215,0.9406,0.0000,0.4406,E00333,E00275,0.0808,0.2376,False
+PROVVISORIO: consegne di A2 non accettate (A2 NON PASSA); esito condizionato alla decisione di Dennis,F5_con_GFU,anziani soli,345,0.9872,1.0000,0.0714,R00046,R00046,0.3177,0.3915,True
+PROVVISORIO: consegne di A2 non accettate (A2 NON PASSA); esito condizionato alla decisione di Dennis,F5_con_GFU,famiglie con figli minorenni,345,0.9853,1.0000,0.0582,R00051,R00051,0.4394,0.4892,True
+PROVVISORIO: consegne di A2 non accettate (A2 NON PASSA); esito condizionato alla decisione di Dennis,F5_con_GFU,giovani coppie,345,0.9910,1.0000,0.0563,R00051,R00051,0.4344,0.4872,True
+PROVVISORIO: consegne di A2 non accettate (A2 NON PASSA); esito condizionato alla decisione di Dennis,F5_con_GFU,giovani soli e nuovi arrivati,345,0.9893,1.0000,0.0567,R00051,R00051,0.4013,0.4519,True
+PROVVISORIO: consegne di A2 non accettate (A2 NON PASSA); esito condizionato alla decisione di Dennis,F5_con_GFU,nessuna categoria,345,0.9914,1.0000,0.0598,R00051,R00051,0.3150,0.3556,True
+PROVVISORIO: consegne di A2 non accettate (A2 NON PASSA); esito condizionato alla decisione di Dennis,F5_con_GFU,studenti fuori sede,345,0.9913,1.0000,0.0552,R00051,R00051,0.3477,0.4017,True
+PROVVISORIO: consegne di A2 non accettate (A2 NON PASSA); esito condizionato alla decisione di Dennis,F5_con_GFU,tutti,345,0.9887,1.0000,0.0570,R00051,R00051,0.3181,0.3614,True
+PROVVISORIO: consegne di A2 non accettate (A2 NON PASSA); esito condizionato alla decisione di Dennis,F6_senza_E00205,anziani soli,344,0.9925,1.0000,0.0064,R00046,R00046,0.3177,0.3162,True
+PROVVISORIO: consegne di A2 non accettate (A2 NON PASSA); esito condizionato alla decisione di Dennis,F6_senza_E00205,famiglie con figli minorenni,344,0.9865,1.0000,0.0034,R00051,R00051,0.4394,0.4391,True
+PROVVISORIO: consegne di A2 non accettate (A2 NON PASSA); esito condizionato alla decisione di Dennis,F6_senza_E00205,giovani coppie,344,0.9937,1.0000,0.0067,R00051,R00051,0.4344,0.4340,True
+PROVVISORIO: consegne di A2 non accettate (A2 NON PASSA); esito condizionato alla decisione di Dennis,F6_senza_E00205,giovani soli e nuovi arrivati,344,0.9958,1.0000,0.0068,R00051,R00051,0.4013,0.4034,True
+PROVVISORIO: consegne di A2 non accettate (A2 NON PASSA); esito condizionato alla decisione di Dennis,F6_senza_E00205,nessuna categoria,344,0.9935,1.0000,0.0059,R00051,R00051,0.3150,0.3184,True
+PROVVISORIO: consegne di A2 non accettate (A2 NON PASSA); esito condizionato alla decisione di Dennis,F6_senza_E00205,studenti fuori sede,344,0.9933,1.0000,0.0037,R00051,R00051,0.3477,0.3469,True
+PROVVISORIO: consegne di A2 non accettate (A2 NON PASSA); esito condizionato alla decisione di Dennis,F6_senza_E00205,tutti,344,0.9946,1.0000,0.0045,R00051,R00051,0.3181,0.3185,True
+PROVVISORIO: consegne di A2 non accettate (A2 NON PASSA); esito condizionato alla decisione di Dennis,F7_senza_mal_serviti,anziani soli,341,0.9925,1.0000,0.0087,R00046,R00046,0.3177,0.3203,True
+PROVVISORIO: consegne di A2 non accettate (A2 NON PASSA); esito condizionato alla decisione di Dennis,F7_senza_mal_serviti,famiglie con figli minorenni,341,0.9879,1.0000,0.0049,R00051,R00051,0.4394,0.4396,True
+PROVVISORIO: consegne di A2 non accettate (A2 NON PASSA); esito condizionato alla decisione di Dennis,F7_senza_mal_serviti,giovani coppie,341,0.9956,1.0000,0.0053,R00051,R00051,0.4344,0.4341,True
+PROVVISORIO: consegne di A2 non accettate (A2 NON PASSA); esito condizionato alla decisione di Dennis,F7_senza_mal_serviti,giovani soli e nuovi arrivati,341,0.9941,1.0000,0.0079,R00051,R00051,0.4013,0.4039,True
+PROVVISORIO: consegne di A2 non accettate (A2 NON PASSA); esito condizionato alla decisione di Dennis,F7_senza_mal_serviti,nessuna categoria,341,0.9940,1.0000,0.0074,R00051,R00051,0.3150,0.3183,True
+PROVVISORIO: consegne di A2 non accettate (A2 NON PASSA); esito condizionato alla decisione di Dennis,F7_senza_mal_serviti,studenti fuori sede,341,0.9950,1.0000,0.0062,R00051,R00051,0.3477,0.3492,True
+PROVVISORIO: consegne di A2 non accettate (A2 NON PASSA); esito condizionato alla decisione di Dennis,F7_senza_mal_serviti,tutti,341,0.9934,1.0000,0.0092,R00051,R00051,0.3181,0.3227,True
+PROVVISORIO: consegne di A2 non accettate (A2 NON PASSA); esito condizionato alla decisione di Dennis,N1_minmax,anziani soli,345,0.8374,0.0000,0.6562,R00046,R00050,0.3177,0.3585,False
+PROVVISORIO: consegne di A2 non accettate (A2 NON PASSA); esito condizionato alla decisione di Dennis,N1_minmax,famiglie con figli minorenni,345,0.9389,0.0000,0.6219,R00051,R00050,0.4394,0.3440,False
+PROVVISORIO: consegne di A2 non accettate (A2 NON PASSA); esito condizionato alla decisione di Dennis,N1_minmax,giovani coppie,345,0.9352,0.0000,0.6469,R00051,R00050,0.4344,0.3688,False
+PROVVISORIO: consegne di A2 non accettate (A2 NON PASSA); esito condizionato alla decisione di Dennis,N1_minmax,giovani soli e nuovi arrivati,345,0.9317,0.0000,0.6349,R00051,R00050,0.4013,0.3550,False
+PROVVISORIO: consegne di A2 non accettate (A2 NON PASSA); esito condizionato alla decisione di Dennis,N1_minmax,nessuna categoria,345,0.9348,0.0000,0.6450,R00051,R00050,0.3150,0.3684,False
+PROVVISORIO: consegne di A2 non accettate (A2 NON PASSA); esito condizionato alla decisione di Dennis,N1_minmax,studenti fuori sede,345,0.9348,0.0000,0.6534,R00051,R00050,0.3477,0.2932,False
+PROVVISORIO: consegne di A2 non accettate (A2 NON PASSA); esito condizionato alla decisione di Dennis,N1_minmax,tutti,345,0.9382,0.0000,0.6408,R00051,R00050,0.3181,0.3573,False
+PROVVISORIO: consegne di A2 non accettate (A2 NON PASSA); esito condizionato alla decisione di Dennis,P1_con_arrivi,anziani soli,345,0.9946,1.0000,0.0197,R00046,R00046,0.3177,0.3165,True
+PROVVISORIO: consegne di A2 non accettate (A2 NON PASSA); esito condizionato alla decisione di Dennis,P1_con_arrivi,famiglie con figli minorenni,345,0.9907,1.0000,0.0118,R00051,R00051,0.4394,0.4384,True
+PROVVISORIO: consegne di A2 non accettate (A2 NON PASSA); esito condizionato alla decisione di Dennis,P1_con_arrivi,giovani coppie,345,0.9958,1.0000,0.0105,R00051,R00051,0.4344,0.4316,True
+PROVVISORIO: consegne di A2 non accettate (A2 NON PASSA); esito condizionato alla decisione di Dennis,P1_con_arrivi,giovani soli e nuovi arrivati,345,0.9934,1.0000,0.0111,R00051,R00051,0.4013,0.4000,True
+PROVVISORIO: consegne di A2 non accettate (A2 NON PASSA); esito condizionato alla decisione di Dennis,P1_con_arrivi,nessuna categoria,345,0.9934,1.0000,0.0121,R00051,R00051,0.3150,0.3140,True
+PROVVISORIO: consegne di A2 non accettate (A2 NON PASSA); esito condizionato alla decisione di Dennis,P1_con_arrivi,studenti fuori sede,345,0.9953,1.0000,0.0126,R00051,R00051,0.3477,0.3459,True
+PROVVISORIO: consegne di A2 non accettate (A2 NON PASSA); esito condizionato alla decisione di Dennis,P1_con_arrivi,tutti,345,0.9952,1.0000,0.0121,R00051,R00051,0.3181,0.3173,True
+PROVVISORIO: consegne di A2 non accettate (A2 NON PASSA); esito condizionato alla decisione di Dennis,S8_medico_residenza,anziani soli,345,0.6917,0.4000,0.3700,R00046,R00051,0.3177,0.2270,False
+PROVVISORIO: consegne di A2 non accettate (A2 NON PASSA); esito condizionato alla decisione di Dennis,S8_medico_residenza,famiglie con figli minorenni,345,0.9877,1.0000,0.0032,R00051,R00051,0.4394,0.4423,True
+PROVVISORIO: consegne di A2 non accettate (A2 NON PASSA); esito condizionato alla decisione di Dennis,S8_medico_residenza,giovani coppie,345,0.9948,1.0000,0.0036,R00051,R00051,0.4344,0.4328,True
+PROVVISORIO: consegne di A2 non accettate (A2 NON PASSA); esito condizionato alla decisione di Dennis,S8_medico_residenza,giovani soli e nuovi arrivati,345,0.9946,1.0000,0.0050,R00051,R00051,0.4013,0.4035,True
+PROVVISORIO: consegne di A2 non accettate (A2 NON PASSA); esito condizionato alla decisione di Dennis,S8_medico_residenza,nessuna categoria,345,0.9896,1.0000,0.0550,R00051,R00051,0.3150,0.3883,True
+PROVVISORIO: consegne di A2 non accettate (A2 NON PASSA); esito condizionato alla decisione di Dennis,S8_medico_residenza,studenti fuori sede,345,0.9950,1.0000,0.0034,R00051,R00051,0.3477,0.3482,True
+PROVVISORIO: consegne di A2 non accettate (A2 NON PASSA); esito condizionato alla decisione di Dennis,S8_medico_residenza,tutti,345,0.9883,1.0000,0.0487,R00051,R00051,0.3181,0.3857,True
+PROVVISORIO: consegne di A2 non accettate (A2 NON PASSA); esito condizionato alla decisione di Dennis,T1_target,anziani soli,345,0.9961,1.0000,0.0362,R00046,R00046,0.3177,0.3045,True
+PROVVISORIO: consegne di A2 non accettate (A2 NON PASSA); esito condizionato alla decisione di Dennis,T1_target,famiglie con figli minorenni,345,0.9863,1.0000,0.0211,R00051,R00051,0.4394,0.4303,True
+PROVVISORIO: consegne di A2 non accettate (A2 NON PASSA); esito condizionato alla decisione di Dennis,T1_target,giovani coppie,345,0.9924,1.0000,0.0260,R00051,R00051,0.4344,0.4252,True
+PROVVISORIO: consegne di A2 non accettate (A2 NON PASSA); esito condizionato alla decisione di Dennis,T1_target,giovani soli e nuovi arrivati,345,0.9953,1.0000,0.0282,R00051,R00051,0.4013,0.3959,True
+PROVVISORIO: consegne di A2 non accettate (A2 NON PASSA); esito condizionato alla decisione di Dennis,T1_target,nessuna categoria,345,0.9930,1.0000,0.0321,R00051,R00051,0.3150,0.2997,True
+PROVVISORIO: consegne di A2 non accettate (A2 NON PASSA); esito condizionato alla decisione di Dennis,T1_target,studenti fuori sede,345,0.9963,1.0000,0.0235,R00051,R00051,0.3477,0.3516,True
+PROVVISORIO: consegne di A2 non accettate (A2 NON PASSA); esito condizionato alla decisione di Dennis,T1_target,tutti,345,0.9919,1.0000,0.0314,R00051,R00051,0.3181,0.3129,True
+PROVVISORIO: consegne di A2 non accettate (A2 NON PASSA); esito condizionato alla decisione di Dennis,V0_senza_criterio0,anziani soli,345,0.9159,0.6667,0.2088,R00046,R00051,0.3177,0.4163,False
+PROVVISORIO: consegne di A2 non accettate (A2 NON PASSA); esito condizionato alla decisione di Dennis,V0_senza_criterio0,famiglie con figli minorenni,345,0.7008,0.6000,0.2182,R00051,R00051,0.4394,0.4139,True
+PROVVISORIO: consegne di A2 non accettate (A2 NON PASSA); esito condizionato alla decisione di Dennis,V0_senza_criterio0,giovani coppie,345,0.7090,0.6000,0.1863,R00051,R00051,0.4344,0.4176,True
+PROVVISORIO: consegne di A2 non accettate (A2 NON PASSA); esito condizionato alla decisione di Dennis,V0_senza_criterio0,giovani soli e nuovi arrivati,345,0.7064,0.6000,0.1889,R00051,R00051,0.4013,0.4191,True
+PROVVISORIO: consegne di A2 non accettate (A2 NON PASSA); esito condizionato alla decisione di Dennis,V0_senza_criterio0,nessuna categoria,345,0.7178,0.6000,0.1543,R00051,R00051,0.3150,0.4181,True
+PROVVISORIO: consegne di A2 non accettate (A2 NON PASSA); esito condizionato alla decisione di Dennis,V0_senza_criterio0,studenti fuori sede,345,0.6927,0.6000,0.1595,R00051,R00051,0.3477,0.4292,True
+PROVVISORIO: consegne di A2 non accettate (A2 NON PASSA); esito condizionato alla decisione di Dennis,V0_senza_criterio0,tutti,345,0.7157,0.6000,0.1371,R00051,R00051,0.3181,0.4209,True
+PROVVISORIO: consegne di A2 non accettate (A2 NON PASSA); esito condizionato alla decisione di Dennis,V_media,anziani soli,345,0.9960,1.0000,0.0241,R00046,R00046,0.3177,0.3274,True
+PROVVISORIO: consegne di A2 non accettate (A2 NON PASSA); esito condizionato alla decisione di Dennis,V_media,famiglie con figli minorenni,345,0.7682,0.7500,0.0930,R00051,R00051,0.4394,0.5805,True
+PROVVISORIO: consegne di A2 non accettate (A2 NON PASSA); esito condizionato alla decisione di Dennis,V_media,giovani coppie,345,0.7913,0.7500,0.0812,R00051,R00051,0.4344,0.5679,True
+PROVVISORIO: consegne di A2 non accettate (A2 NON PASSA); esito condizionato alla decisione di Dennis,V_media,giovani soli e nuovi arrivati,345,0.7801,0.7500,0.1044,R00051,R00051,0.4013,0.5677,True
+PROVVISORIO: consegne di A2 non accettate (A2 NON PASSA); esito condizionato alla decisione di Dennis,V_media,nessuna categoria,345,0.7753,1.0000,0.0886,R00051,R00051,0.3150,0.5226,True
+PROVVISORIO: consegne di A2 non accettate (A2 NON PASSA); esito condizionato alla decisione di Dennis,V_media,studenti fuori sede,345,0.7624,1.0000,0.1144,R00051,R00051,0.3477,0.5569,True
+PROVVISORIO: consegne di A2 non accettate (A2 NON PASSA); esito condizionato alla decisione di Dennis,V_media,tutti,345,0.7812,0.7500,0.0845,R00051,R00051,0.3181,0.5208,True
+PROVVISORIO: consegne di A2 non accettate (A2 NON PASSA); esito condizionato alla decisione di Dennis,W1_dirichlet1,anziani soli,345,0.9877,1.0000,0.1044,R00046,R00046,0.3177,0.3403,True
+PROVVISORIO: consegne di A2 non accettate (A2 NON PASSA); esito condizionato alla decisione di Dennis,W1_dirichlet1,famiglie con figli minorenni,345,0.9816,0.7500,0.0896,R00051,R00051,0.4394,0.4558,True
+PROVVISORIO: consegne di A2 non accettate (A2 NON PASSA); esito condizionato alla decisione di Dennis,W1_dirichlet1,giovani coppie,345,0.9962,1.0000,0.0039,R00051,R00051,0.4344,0.4330,True
+PROVVISORIO: consegne di A2 non accettate (A2 NON PASSA); esito condizionato alla decisione di Dennis,W1_dirichlet1,giovani soli e nuovi arrivati,345,0.9947,1.0000,0.0033,R00051,R00051,0.4013,0.4045,True
+PROVVISORIO: consegne di A2 non accettate (A2 NON PASSA); esito condizionato alla decisione di Dennis,W1_dirichlet1,nessuna categoria,345,0.9945,1.0000,0.0039,R00051,R00051,0.3150,0.3165,True
+PROVVISORIO: consegne di A2 non accettate (A2 NON PASSA); esito condizionato alla decisione di Dennis,W1_dirichlet1,studenti fuori sede,345,0.9966,1.0000,0.0049,R00051,R00051,0.3477,0.3438,True
+PROVVISORIO: consegne di A2 non accettate (A2 NON PASSA); esito condizionato alla decisione di Dennis,W1_dirichlet1,tutti,345,0.9942,1.0000,0.0045,R00051,R00051,0.3181,0.3201,True

@@ -1,0 +1,8 @@
+stato,categoria,spearman_min,jaccard_min,etichetta,filtro_peggiore
+PROVVISORIO: consegne di A2 non accettate (A2 NON PASSA); esito condizionato alla decisione di Dennis,anziani soli,0.8033,0.1667,sensibile ai filtri,F4_senza_riuso
+PROVVISORIO: consegne di A2 non accettate (A2 NON PASSA); esito condizionato alla decisione di Dennis,famiglie con figli minorenni,0.9418,0.0000,sensibile ai filtri,F4_senza_riuso
+PROVVISORIO: consegne di A2 non accettate (A2 NON PASSA); esito condizionato alla decisione di Dennis,giovani coppie,0.9370,0.0000,sensibile ai filtri,F4_senza_riuso
+PROVVISORIO: consegne di A2 non accettate (A2 NON PASSA); esito condizionato alla decisione di Dennis,giovani soli e nuovi arrivati,0.9413,0.0000,sensibile ai filtri,F4_senza_riuso
+PROVVISORIO: consegne di A2 non accettate (A2 NON PASSA); esito condizionato alla decisione di Dennis,nessuna categoria,0.9409,0.0000,sensibile ai filtri,F4_senza_riuso
+PROVVISORIO: consegne di A2 non accettate (A2 NON PASSA); esito condizionato alla decisione di Dennis,studenti fuori sede,0.9229,0.0000,sensibile ai filtri,F4_senza_riuso
+PROVVISORIO: consegne di A2 non accettate (A2 NON PASSA); esito condizionato alla decisione di Dennis,tutti,0.9406,0.0000,sensibile ai filtri,F4_senza_riuso
