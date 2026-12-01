@@ -1,5 +1,6 @@
 """B4, consenso all'ingresso (congiunta §5.1, D12 b): B4-R (riserve di B6) e B4-0 (senza riserve).
-Uso: python3 -I metodo.py <cella> <r0> <r1> <cartella_uscita> [varianti, default B4-R,B4-0]   (repliche r0 <= r < r1)
+Uso: python3 -I metodo.py <cella> <r0> <r1> <cartella_uscita> [varianti, default B4-R,B4-0] [--rigioco]   (repliche r0 <= r < r1)
+--rigioco: riesecuzione pulita (§5.2 p.6 a), salta le corse deviate, che non si rigiocano (deviazioni.csv.gz con la sola intestazione).
 Scrive in <cartella_uscita>: esito_sigillato, deviazioni, b4_registro (.csv.gz, deviazione del 29/11), b4_conteggi.csv, tempi.csv,
 SIGILLO.txt. b4_registro completo solo nelle 4 celle principali; b4_conteggi (veti, ingressi, deviazioni stabili) per ogni replica
 (decisione del coordinatore, esecuzioni/registro.txt, 1/12).
@@ -50,7 +51,7 @@ def esegui(corsa, variante, registro=False):
     return lotto, tipo, reg
 
 
-def replica(cella, r, varianti):
+def replica(cella, r, varianti, rigioco=False):
     """Esito, registro, deviazioni (§3.6, D12 f), tempi e hash della replica r per le varianti richieste."""
     es, rg, dv, tm, hs, nc = [], [], [], [], [], []
     for var in varianti:
@@ -61,7 +62,7 @@ def replica(cella, r, varianti):
         if cella.removeprefix("PROVVISORIO_") in PRINCIPALI:
             rg.append(pd.DataFrame(reg, columns=["nucleo", "lotto", "evento", "membro"]).assign(cella=cella, replica=r, variante=var))
         hs.append((var, hashlib.sha256(np.asarray(lotto, "<i4").tobytes() + np.asarray(tipo, "<i1").tobytes()).hexdigest()))
-        if cella.endswith("G2_base") and r < 100 and c.vivo:  # G2 base, r 0-99, 20 nuclei del flusso [6]; nel rigioco non si rifanno
+        if cella.endswith("G2_base") and r < 100 and not rigioco:  # G2 base, repliche 0-99, 20 nuclei del flusso [6]
             for i in c.ist["dev"].astype(int).tolist():
                 for d in ("raddoppia", "tronca3", "scambia12"):
                     dv.append((cella, r, var, i, d, int(esegui(ns.Corsa(cella, r, var, devia=(i, d)), var)[0][i])))
@@ -69,12 +70,12 @@ def replica(cella, r, varianti):
     return es, rg, dv, tm, hs, nc
 
 
-def main(cella, r0, r1, out, varianti="B4-R,B4-0"):
+def main(cella, r0, r1, out, varianti="B4-R,B4-0", rigioco=False):
     os.makedirs(out, exist_ok=True); varianti = varianti.split(",")
     assert set(varianti) <= {"B4-R", "B4-0"}
     ES, RG, DV, TM, HS, NC = [], [], [], [], [], []
     for r in range(int(r0), int(r1)):
-        es, rg, dv, tm, hs, nc = replica(cella, r, varianti)
+        es, rg, dv, tm, hs, nc = replica(cella, r, varianti, rigioco)
         ES += es; RG += rg; DV += dv; TM += tm; NC += nc; HS += [(cella, v, r, h) for v, h in hs]
     col = ["cella", "replica", "variante"]
     f = {"esito_sigillato.csv.gz": pd.concat(ES)[col + ["nucleo", "lotto", "tipo_posto"]],
@@ -92,4 +93,4 @@ def main(cella, r0, r1, out, varianti="B4-R,B4-0"):
 
 
 if __name__ == "__main__":
-    main(*sys.argv[1:])
+    a = sys.argv[1:]; main(*[x for x in a if x != "--rigioco"], rigioco="--rigioco" in a)

@@ -1,7 +1,8 @@
 """Test di B4 (congiunta §4.5 p.2 e p.3, più invarianti del §5.1). Uso, con i veri (finti) nell'ambiente: python3 -I test_metodo.py
-Rigioco (§5.2 p.6 a): metodo.py con i veri in A, poi senza i veri e con lo stesso registro in B; python3 -I test_metodo.py confronta A B
+Rigioco (§5.2 p.6 a): PROVVISORIO_G2_base r=1 (non toccata dagli altri test) con i veri in questo processo, poi `metodo.py --rigioco`
+in un processo separato senza i veri, sullo stesso registro; si confrontano i sigilli.
 Istanze: PROVVISORIO_piccole (20 repliche, L=5, N=30, q=1), PROVVISORIO_piccole_q (20 repliche, N=60, Q=20, riserve) e PROVVISORIO_G2_base r=0 (40 x 8.000). Veri finti, seme 12345."""
-import os, sys, tempfile
+import os, subprocess, sys, tempfile
 import numpy as np
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import metodo as m
@@ -74,15 +75,18 @@ def riproducibile():  # §4.5 p.3: stessi file e stesso SIGILLO.txt (tranne temp
         assert len(pd.read_csv(os.path.join(a, "b4_registro.csv.gz"))) == 0 and len(pd.read_csv(os.path.join(a, "b4_conteggi.csv"))) == 6
 
 
-def confronta(a, b):
-    """Rigioco: stessi hash per replica e stessi esito, registro e conteggi (deviazioni e tempi esclusi: nel rigioco non si rifanno)."""
-    sa, sb = ([x for x in open(os.path.join(d, "SIGILLO.txt")) if not x.endswith(("tempi.csv\n", "deviazioni.csv.gz\n"))] for d in (a, b))
-    assert sa == sb and any(x.startswith("replica ") for x in sa), "il rigioco non riproduce il sigillo"
+def rigioco(r=1):
+    """Sigillo con i veri (qui) = sigillo rigiocato senza i veri (processo separato): hash per replica, esito, registro, conteggi."""
+    with tempfile.TemporaryDirectory() as a, tempfile.TemporaryDirectory() as b:
+        m.main(G2, r, r + 1, a, rigioco=True)  # le Corse si chiudono (blocchi del registro scritti) all'uscita da main
+        amb = {k: v for k, v in os.environ.items() if "VERI" not in k}  # senza i veri
+        subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspath(__file__)), "metodo.py"), G2, str(r), str(r + 1), b,
+                        "--rigioco"], env=amb, check=True)
+        sa, sb = ([x for x in open(os.path.join(d, "SIGILLO.txt")) if not x.endswith("tempi.csv\n")] for d in (a, b))
+        assert sa == sb and sum(x.startswith("replica ") for x in sa) == 2, "il rigioco non riproduce il sigillo"
 
 
-if __name__ == "__main__" and sys.argv[1:2] == ["confronta"]:
-    confronta(*sys.argv[2:4]); print("rigioco: OK")
-elif __name__ == "__main__":
+if __name__ == "__main__":
     n = 0
     for cella, rr, ordine in ((PIC, range(20), None), (PICQ, range(20), None), (PICQ, range(20), "aperti_prima"), (G2, [0], None)):
         for r in rr:
@@ -99,3 +103,4 @@ elif __name__ == "__main__":
     print(f"capacità, riserve, veti, registro: {n} esecuzioni OK")
     deviazioni(); print("deviazioni: OK")
     riproducibile(); print("riproducibilità: OK")
+    rigioco(); print("rigioco senza i veri, processo separato: OK")
