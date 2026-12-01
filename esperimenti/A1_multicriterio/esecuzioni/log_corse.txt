@@ -233,3 +233,5 @@ F5_con_GFU nessuna categoria
 F5_con_GFU tutti
 F6_senza_E00205 famiglie con figli minorenni
 F6_senza_E00205 anziani soli
+F6_senza_E00205 giovani soli e nuovi arrivati
+F6_senza_E00205 studenti fuori sede

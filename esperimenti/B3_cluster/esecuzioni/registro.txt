@@ -1,2 +1,3 @@
 2026-11-29T14:40:37Z coordinatore (scelte del coordinatore, non di Dennis): accettate H-B3-1…10. Verificato che la proiezione di B3 coincide con a4.proietta (dubbio 1 chiuso). Versione di scipy (1.18.1) da annotare per la riesecuzione pulita.
 2026-12-01T07:37:21Z coordinatore: B3 adattato all'interfaccia 1-bis (6/6 con rigioco senza veri; 9–27 h secondo il carico). Il limite sulla proiezione in G3 cade (proiezione identica al simulatore e ad a4).
+2026-12-01T20:19:44Z coordinatore: B3 sul simulatore definitivo con --rigioco (6/6; hash invariati; rigioco senza veri identico). Campagna 9–31 h secondo il carico.
