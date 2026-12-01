@@ -4,7 +4,8 @@ Uso:  python3 -I metodo.py <cella> <r0> <r1> <cartella_uscita>   repliche r0..r1
       python3 -I metodo.py sigilla <cartella_uscita> [<dest> <repo>] riunisce le parti: csv.gz e SIGILLO.txt in <dest>/
                                                                     (default esperimenti/_cache/sigilli/B1_graduatoria, fuori da git),
                                                                     copia di SIGILLO.txt e tempi.csv in <repo>/ (default sigillo/ accanto a questo file)
-Simulatore: nuclei_sim.Corsa(cella, r, "B1", devia), una lista() per corsa (INTERFACCIA 1-bis §2.2).
+Simulatore: nuclei_sim.Corsa(cella, r, "B1", devia), una Corsa base e una lista() per replica (INTERFACCIA 1-ter §2.2, §7).
+Nel rigioco (senza PREP_VERI) si calcola solo l'esito: le deviazioni richiedono il simulatore dal vero.
 Variabili d'ambiente: PREP_ISTANZE, PREP_VERI, PREP_REGISTRO (lette solo dal simulatore). Nessuna casualità interna:
 lo spareggio è la lotteria pubblica, quindi SeedSequence([20261128, r, 1]) non viene usato."""
 import glob, gzip, hashlib, os, shutil, sys, time
@@ -16,7 +17,7 @@ DEST = os.path.join(QUI, "..", "_cache", "sigilli", "B1_graduatoria"); REPO = os
 sys.path.insert(0, os.path.join(QUI, "..", "preparatore"))
 import nuclei_sim as sim
 
-DEVIAZIONI = ("tronca3", "scambia12")  # le sole applicabili a B1 (INTERFACCIA 1-bis §2.4): celle *G2_base, r < 100, nuclei `dev`
+DEVIAZIONI = ("tronca3", "scambia12")  # le sole applicabili a B1 (INTERFACCIA 1-ter §2.4): celle *G2_base, r < 100, nuclei `dev`
 
 
 def punteggio(ist):
@@ -52,7 +53,7 @@ def replica(cella, r):
     tempi = [(cella, r, "B1", time.perf_counter() - t0)]
     esito = pd.DataFrame(dict(cella=cella, replica=r, variante="B1", nucleo=np.arange(len(lotto)), lotto=lotto, tipo_posto=tipo))
     dev = []
-    if cella.endswith("G2_base") and r < 100:
+    if cella.endswith("G2_base") and r < 100 and "PREP_VERI" in os.environ:  # le corse deviate non si rigiocano (INTERFACCIA 1-ter §2.4) [H]
         t0 = time.perf_counter()
         for i in ist["dev"]:
             for d in DEVIAZIONI:

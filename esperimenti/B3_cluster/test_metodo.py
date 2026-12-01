@@ -72,12 +72,14 @@ def test_riproducibile():
 
 
 def test_rigioco():
-    """§5.2 p.6 a: corsa con i veri (registro in una cartella temporanea), poi riesecuzione senza PREP_VERI dal solo registro:
-    esiti e deviazioni con hash identici. Richiede PREP_VERI (veri finti) nell'ambiente; ~2-3 minuti."""
+    """§5.2 p.6 a: corsa con i veri (registro in una cartella temporanea), poi riesecuzione senza PREP_VERI: si rigioca solo ciò che
+    è registrato (le corse deviate no, INTERFACCIA 1-ter §7.3), quindi esiti con hash identici e deviazioni solo nella corsa con i veri.
+    Richiede PREP_VERI (veri finti) nell'ambiente; ~2 minuti."""
     d = tempfile.mkdtemp(); env = dict(os.environ, PREP_REGISTRO=os.path.join(d, "registro"))
     a = sigillo("PROVVISORIO_G2_base", 0, os.path.join(d, "vivo"), env)
     env.pop("PREP_VERI"); b = sigillo("PROVVISORIO_G2_base", 0, os.path.join(d, "rigioco"), env)
-    assert a == b and any("deviazioni" in x for x in a)
+    assert any("deviazioni" in x for x in a) and not any("deviazioni" in x for x in b)
+    assert [x for x in a if "deviazioni" not in x] == b
 
 
 def test_proietta():

@@ -1,6 +1,6 @@
 """B3, cluster per somiglianza: varianti B3-R e B3-0 (congiunta §5.1 D12 a; regole comuni sulle riserve morbide; §5.5; INTERFACCIA.md).
 Uso: python3 -I metodo.py <cella> <r0> <r1> <cartella_uscita>   (repliche r0…r1 comprese).
-Scrive in <cartella_uscita>: esito_sigillato.csv.gz, deviazioni.csv.gz (solo G2_base, r < 100), tempi.csv, SIGILLO.txt.
+Scrive in <cartella_uscita>: esito_sigillato.csv.gz, deviazioni.csv.gz (solo G2_base, r < 100, e solo con il simulatore sui veri), tempi.csv, SIGILLO.txt.
 Scelte [H] di lettura: esecuzioni/00_preregistrazione.txt."""
 import hashlib, os, sys, time, warnings
 import numpy as np, pandas as pd
@@ -75,7 +75,7 @@ def replica(cella, r):
         t = time.perf_counter(); lotto, tipo = assegna(w, *a, rng(), **kw)
         tempi.append((cella, r, v, time.perf_counter() - t))
         esiti.append(pd.DataFrame(dict(cella=cella, replica=r, variante=v, nucleo=np.arange(len(lotto)), lotto=lotto, tipo_posto=tipo)))
-        if cella in CELLE_DEV and r < 100:
+        if cella in CELLE_DEV and r < 100 and "PREP_VERI" in os.environ:  # le corse deviate non si rigiocano (INTERFACCIA 1-ter §7.3) [H-B3-11]
             t = time.perf_counter()
             for i in ist["dev"]:
                 wd = w.copy(); wd[i] = ns.Corsa(cella, r, v, devia=(int(i), "raddoppia")).segnale_deviato()

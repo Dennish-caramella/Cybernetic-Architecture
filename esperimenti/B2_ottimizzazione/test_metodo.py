@@ -147,6 +147,13 @@ class TestGrande(unittest.TestCase):
         print(f"\n[G2 r0] riservati {I['R'][:, :6].sum()}, coperti {cop}, scarti {scarti:.6f}, intero {reg['rilassamento_intero']}, "
               f"{reg['secondi_solutore']:.1f} s")
         self.assertIsNone(B2.risolvi(U, *a, limite=1e-4)[0])
+        # rigioco (INTERFACCIA 1-ter): senza veri e con --senza-deviazioni lo script dà lo stesso hash; senza l'opzione si ferma
+        env = {n: v for n, v in os.environ.items() if n != "PREP_VERI"}; out = tempfile.mkdtemp(); cmd = [sys.executable, "-I", os.path.join(QUI, "metodo.py"),
+               "PROVVISORIO_G2_base", "0", "1"]
+        subprocess.run(cmd + [out, "--senza-deviazioni"], check=True, env=env, capture_output=True)
+        self.assertIn(f"replica PROVVISORIO_G2_base B2 0 {B2.sha_replica(lot, tipo)}\n", open(os.path.join(out, "SIGILLO.txt")).read())
+        p = subprocess.run(cmd + [tempfile.mkdtemp()], env=env, capture_output=True, text=True)
+        self.assertNotEqual(p.returncode, 0); self.assertIn("--senza-deviazioni", p.stderr)
 
 
 class TestDeterminismo(unittest.TestCase):  # §4.5 p.3: due processi, stessi hash per replica

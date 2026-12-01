@@ -66,7 +66,10 @@ def main(cella, r0, r1, out):
         N = len(lotto)
         esiti.append(pd.DataFrame(dict(cella=cella, replica=r, variante="B5", nucleo=np.arange(N), lotto=lotto, tipo_posto=tipo)))
         tempi.append((cella, r, "B5", round(t1 - t0, 4))); hr.append(f"replica {cella} B5 {r} {h_replica(lotto, tipo)}")
-        if cella.endswith("G2_base") and r < 100:  # stessa condizione del simulatore (G2_base; PROVVISORIO_G2_base in sviluppo)
+        del c  # chiude la Corsa: il simulatore scrive il suo blocco di registro (INTERFACCIA 1-ter §7 p.3)
+        # deviazioni: stessa condizione del simulatore (G2_base; PROVVISORIO_G2_base in sviluppo); solo con i veri, perché le corse
+        # deviate non si registrano né si rigiocano (1-ter §7 p.3): in rigioco si rifà solo l'esito
+        if cella.endswith("G2_base") and r < 100 and "PREP_VERI" in os.environ:
             for i in map(int, ist["dev"]):
                 for d in DEV: devs.append((cella, r, "B5", i, d, int(da(ns.Corsa(cella, r, "B5", (i, d)).lista(), *arg)[0][i])))
             tempi.append((cella, r, "B5/deviazioni", round(time.perf_counter() - t1, 4)))

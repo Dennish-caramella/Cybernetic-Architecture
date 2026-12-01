@@ -1,5 +1,6 @@
 """B2, ottimizzazione dall'alto (congiunta §5.1 B2, D12 e; DD-8 (a); §5.4 ripiego; §5.7 Independent Markets).
-Uso: python3 -I metodo.py <cella> <r0> <r1> <cartella_uscita>   (repliche r0 ... r1-1)
+Uso: python3 -I metodo.py <cella> <r0> <r1> <cartella_uscita> [--senza-deviazioni]   (repliche r0 ... r1-1)
+--senza-deviazioni: per la riesecuzione pulita (rigioco), dove le corse deviate non si rigiocano (INTERFACCIA 1-ter §2.4, §7 p.3).
 Cartella d'uscita della campagna: esperimenti/_cache/sigilli/B2_ottimizzazione/<cella>/ (fuori da git); nel repo SIGILLO.txt e tempi.csv.
 Scrive esito_sigillato.csv.gz, deviazioni.csv.gz, tempi.csv, b2_registro.csv, SIGILLO.txt (formato: INTERFACCIA.md §3,
 .csv.gz per la deviazione del 29/11). Se una replica non dà una soluzione ammissibile entro 60 s: scrive il registro ed esce con 3.
@@ -114,7 +115,7 @@ def sha_replica(lot, tipo):
     return hashlib.sha256(np.asarray(lot, "<i4").tobytes() + np.asarray(tipo, "<i1").tobytes()).hexdigest()
 
 
-def main(cella, r0, r1, out):
+def main(cella, r0, r1, out, deviazioni=True):
     if hasattr(os, "sched_setaffinity"): os.sched_setaffinity(0, {min(os.sched_getaffinity(0))})  # un solo core (HiGHS)
     os.makedirs(out, exist_ok=True)
     esiti, devs, tempi, regs, hashes = [], [], [], [], []
@@ -136,9 +137,12 @@ def main(cella, r0, r1, out):
         N = len(lot); hashes.append((r, sha_replica(lot, tipo)))
         esiti.append(pd.DataFrame(dict(cella=cella, replica=r, variante="B2", nucleo=np.arange(N), lotto=lot, tipo_posto=tipo)))
         sec = time.perf_counter() - t0; tempi.append(dict(cella=cella, replica=r, variante="B2", secondi=sec))
-        if cella.endswith("G2_base") and r < 100:  # deviazione 'raddoppia' (§3.6, D12 f; INTERFACCIA 1-bis §2.4): unica per B2
+        if deviazioni and cella.endswith("G2_base") and r < 100:  # deviazione 'raddoppia' (§3.6, D12 f; INTERFACCIA 1-bis §2.4): unica per B2
             for i in I["dev"]:
-                t1 = time.perf_counter(); W2 = W.copy(); W2[i] = ns.Corsa(cella, r, "B2", devia=(int(i), "raddoppia")).segnale_deviato(); w2 = pesi_comuni(W2, regola)
+                t1 = time.perf_counter(); W2 = W.copy()
+                try: W2[i] = ns.Corsa(cella, r, "B2", devia=(int(i), "raddoppia")).segnale_deviato()
+                except PermissionError as e: sys.exit(f"{e}: nel rigioco usare --senza-deviazioni")
+                w2 = pesi_comuni(W2, regola)
                 if np.array_equal(w2, wbar): lot2, reg2 = lot, dict(stato_lp="riuso: w̄ identico al bit")  # stesso programma, esito deterministico
                 else:
                     lot2, reg2 = risolvi(X @ w2, *arg)
@@ -161,5 +165,6 @@ def main(cella, r0, r1, out):
 
 
 if __name__ == "__main__":
-    if len(sys.argv) != 5: sys.exit(__doc__)
-    main(sys.argv[1], int(sys.argv[2]), int(sys.argv[3]), sys.argv[4])
+    a = [x for x in sys.argv[1:] if x != "--senza-deviazioni"]
+    if len(a) != 4 or len(sys.argv) - 1 - len(a) > 1: sys.exit(__doc__)
+    main(a[0], int(a[1]), int(a[2]), a[3], deviazioni="--senza-deviazioni" not in sys.argv)

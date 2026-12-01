@@ -110,7 +110,7 @@ def main(cella, r0, r1, out):
                     posizione=np.tile(np.arange(K), N), lotto=Kg.ravel(), risposta=a.ravel().astype(int) if a is not None else -1)))
             for g, n0, lot in e["parita"]:
                 T["parita"].append(pd.DataFrame(dict(cella=[cella], replica=r, variante=nome, giro=g, parita=n0, lotteria=lot)))
-        for _, d in dev[dev.R > r].iterrows():
+        for _, d in dev[dev.R > r].iterrows() if "PREP_VERI" in os.environ else ():  # le deviate non si rigiocano (INTERFACCIA 1-ter §7 p.3)
             for i in ns.istanza(cella, r)["dev"]:
                 t0 = time.perf_counter(); e = esegui(cella, r, d.variante, (int(i), d.deviazione)); s = time.perf_counter() - t0
                 T["deviazioni"].append(pd.DataFrame(dict(cella=[cella], replica=r, variante=d.variante, nucleo=int(i), deviazione=d.deviazione, lotto=int(e["lotto"][i]))))

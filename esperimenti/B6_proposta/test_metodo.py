@@ -1,11 +1,12 @@
 """Test di B6 (congiunta §4.5 punti 1–4 per B6; appaiamento §5.5; parità, Deviazioni 29/11 p.3 e 1-bis (e); a4.py invariato; rigioco).
-Uso: PREP_VERI=<veri finti> PREP_REGISTRO=<cartella di prova> PREP_ISTANZE=<istanze> python3 -I test_metodo.py   (seme finto)"""
+Uso: PREP_VERI=<veri finti> PREP_ISTANZE=<istanze> python3 -I test_metodo.py   (seme finto)"""
 import hashlib, os, sys, tempfile
 import numpy as np, pandas as pd
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import metodo as M
 ns, a4 = M.ns, M.a4
 PIC, PICQ, G2 = "PROVVISORIO_piccole", "PROVVISORIO_piccole_q", "PROVVISORIO_G2_base"
+REG = os.environ["PREP_REGISTRO"] = tempfile.mkdtemp()  # registro nuovo a ogni esecuzione dei test (i blocchi si accodano)
 VAR = ("B6", "B6-placebo", "B6-U")
 
 
@@ -47,14 +48,11 @@ def t_da_riferimento():  # DA == riferimento del preparatore (§4.5 p.4), 20 + 2
 
 
 def t_proprieta():  # capacità, riserve, stabilità sulle liste: tre varianti, due ordini; celle con K, m′, m diversi
-    # Piccole: B6 non gira (difetto del simulatore 1-bis: risposte bool 2-D con N·K ≤ 256 nel registro, ValueError); si provano
-    # la DA e la funzione di scelta sulle liste di riferimento, nei due ordini; il resto su 40 × 8.000.
-    for cella in (PIC, PICQ):
-        z = np.load(os.path.join(os.environ["PREP_ISTANZE"], cella, "da_atteso.npz"))
+    for cella in (PIC, PICQ):  # B6 completo sulle piccole, con registro (difetto 1-bis corretto in 1-ter)
         for r in range(20):
-            ist = ns.istanza(cella, r); li = z[f"r{r:03d}_liste"]
-            for ap in (False, True):
-                lo, ti = M.da(li, ist, ap); controlla(dict(ist=ist, lotto=lo, tipo=ti, liste=li), ap)
+            for v in VAR:
+                e = M.esegui(cella, r, v); controlla(e, False)
+                lo, ti = M.da(e["liste"], e["ist"], True); controlla(dict(e, lotto=lo, tipo=ti), True)
     for v in VAR:
         e = M.esegui(G2, 0, v); controlla(e, False)
         lo, ti = M.da(e["liste"], e["ist"], True); controlla(dict(e, lotto=lo, tipo=ti), True)
@@ -114,12 +112,16 @@ def t_deviazioni():  # la corsa base prima (contratto 1-bis §2.4); ogni deviazi
         if d == "rifiuta": assert not np.delete((e["giri"][0][1] != b["giri"][0][1]).any(1), i).any()
 
 
-def t_rigioco():  # riesecuzione pulita (§5.2 p.6 a): senza veri, dal registro, stesso hash per replica
-    e = M.esegui(G2, 2, "B6"); h = M.sha_replica(e["lotto"], e["tipo"]); veri = os.environ.pop("PREP_VERI")
+def t_rigioco():  # riesecuzione pulita (§5.2 p.6 a): main senza veri, dal registro, stessi hash per replica; deviate saltate
+    leggi = pd.read_csv; veri = os.environ["PREP_VERI"]; os.environ["PREP_REGISTRO"] = tempfile.mkdtemp()  # registro nuovo: blocco 0 = questa corsa
     try:
-        f = M.esegui(G2, 2, "B6"); assert M.sha_replica(f["lotto"], f["tipo"]) == h
+        d1, d2 = tempfile.mkdtemp(), tempfile.mkdtemp(); M.main(G2, 99, 100, d1)  # r = 99: con le 120 deviate (B6 e placebo)
+        assert len(leggi(os.path.join(d1, "deviazioni.csv.gz"))) == 120
+        del os.environ["PREP_VERI"]; M.main(G2, 99, 100, d2)
+        h1, h2 = ([x for x in open(os.path.join(d, "SIGILLO.txt")) if x.startswith("replica")] for d in (d1, d2))
+        assert h1 == h2 and len(h1) == 3 and not os.path.exists(os.path.join(d2, "deviazioni.csv.gz"))
     finally:
-        os.environ["PREP_VERI"] = veri
+        os.environ["PREP_VERI"] = veri; os.environ["PREP_REGISTRO"] = REG
 
 
 def t_uscita():  # proposte solo nelle 4 celle principali, risposta intera (1/0, −1 al giro 3); deviazioni escluse per brevità

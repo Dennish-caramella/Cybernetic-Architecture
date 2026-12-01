@@ -1,4 +1,5 @@
-"""Test di B4 (congiunta §4.5 p.2 e p.3, più invarianti del §5.1). Uso: PREP_VERI=... PREP_ISTANZE=... PREP_REGISTRO=... python3 -I test_metodo.py
+"""Test di B4 (congiunta §4.5 p.2 e p.3, più invarianti del §5.1). Uso, con i veri (finti) nell'ambiente: python3 -I test_metodo.py
+Rigioco (§5.2 p.6 a): metodo.py con i veri in A, poi senza i veri e con lo stesso registro in B; python3 -I test_metodo.py confronta A B
 Istanze: PROVVISORIO_piccole (20 repliche, L=5, N=30, q=1), PROVVISORIO_piccole_q (20 repliche, N=60, Q=20, riserve) e PROVVISORIO_G2_base r=0 (40 x 8.000). Veri finti, seme 12345."""
 import os, sys, tempfile
 import numpy as np
@@ -73,7 +74,15 @@ def riproducibile():  # §4.5 p.3: stessi file e stesso SIGILLO.txt (tranne temp
         assert len(pd.read_csv(os.path.join(a, "b4_registro.csv.gz"))) == 0 and len(pd.read_csv(os.path.join(a, "b4_conteggi.csv"))) == 6
 
 
-if __name__ == "__main__":
+def confronta(a, b):
+    """Rigioco: stessi hash per replica e stessi esito, registro e conteggi (deviazioni e tempi esclusi: nel rigioco non si rifanno)."""
+    sa, sb = ([x for x in open(os.path.join(d, "SIGILLO.txt")) if not x.endswith(("tempi.csv\n", "deviazioni.csv.gz\n"))] for d in (a, b))
+    assert sa == sb and any(x.startswith("replica ") for x in sa), "il rigioco non riproduce il sigillo"
+
+
+if __name__ == "__main__" and sys.argv[1:2] == ["confronta"]:
+    confronta(*sys.argv[2:4]); print("rigioco: OK")
+elif __name__ == "__main__":
     n = 0
     for cella, rr, ordine in ((PIC, range(20), None), (PICQ, range(20), None), (PICQ, range(20), "aperti_prima"), (G2, [0], None)):
         for r in rr:

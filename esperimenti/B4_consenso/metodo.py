@@ -61,7 +61,7 @@ def replica(cella, r, varianti):
         if cella.removeprefix("PROVVISORIO_") in PRINCIPALI:
             rg.append(pd.DataFrame(reg, columns=["nucleo", "lotto", "evento", "membro"]).assign(cella=cella, replica=r, variante=var))
         hs.append((var, hashlib.sha256(np.asarray(lotto, "<i4").tobytes() + np.asarray(tipo, "<i1").tobytes()).hexdigest()))
-        if cella.endswith("G2_base") and r < 100:  # G2 base, repliche 0-99, 20 nuclei del flusso [6]
+        if cella.endswith("G2_base") and r < 100 and c.vivo:  # G2 base, r 0-99, 20 nuclei del flusso [6]; nel rigioco non si rifanno
             for i in c.ist["dev"].astype(int).tolist():
                 for d in ("raddoppia", "tronca3", "scambia12"):
                     dv.append((cella, r, var, i, d, int(esegui(ns.Corsa(cella, r, var, devia=(i, d)), var)[0][i])))

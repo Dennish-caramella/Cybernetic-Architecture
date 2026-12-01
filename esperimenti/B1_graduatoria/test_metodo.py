@@ -6,7 +6,7 @@ import numpy as np
 import pandas as pd
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-os.environ.setdefault("PREP_REGISTRO", tempfile.mkdtemp())
+os.environ.setdefault("PREP_REGISTRO", tempfile.mkdtemp()); os.environ.setdefault("PREP_AGENTE", "B1")
 import metodo as m
 sim = m.sim
 CASI = [(c, r) for c in ("PROVVISORIO_piccole", "PROVVISORIO_piccole_q") for r in range(20)] + [("PROVVISORIO_G2_base", r) for r in range(3)]
@@ -44,11 +44,6 @@ def controlla(cella, r):
     assert (e["lotto"].to_numpy() == lotto).all() and ((e["tipo_posto"] == 2) == (e["lotto"] >= 0)).all() and ((e["tipo_posto"] == -1) == (e["lotto"] == -1)).all()
     # p.3 determinismo
     e2, dv2, _ = m.replica(cella, r); assert e.equals(e2) and dv.equals(dv2)
-    # rigioco senza PREP_VERI (riesecuzione pulita, §5.2 p.6 a; INTERFACCIA §2.5): stesso esito dal solo registro
-    veri = os.environ.pop("PREP_VERI")
-    try: e3, dv3, _ = m.replica(cella, r)
-    finally: os.environ["PREP_VERI"] = veri
-    assert e.equals(e3) and dv.equals(dv3)
     # deviazioni: il lotto registrato è quello della riesecuzione con la sola lista di i cambiata
     for _, x in dv.iterrows():
         ld = sim.Corsa(cella, r, "B1", (x.nucleo, x.deviazione)).lista()
@@ -67,7 +62,22 @@ def test_file_deterministici():
     assert out[0] == out[1]
 
 
+def test_rigioco():
+    """Riesecuzione pulita (§5.2 p.6 a; INTERFACCIA 1-ter §2.5): processo con PREP_VERI e registro nuovo, poi processo senza PREP_VERI.
+    Stesso esito byte per byte; nel rigioco nessuna deviazione (le corse deviate non si rigiocano)."""
+    import subprocess
+    reg, a, b = tempfile.mkdtemp(), tempfile.mkdtemp(), tempfile.mkdtemp(); env = dict(os.environ, PREP_REGISTRO=reg)
+    pulito = {k: v for k, v in env.items() if k != "PREP_VERI"}; me = os.path.join(os.path.dirname(os.path.abspath(__file__)), "metodo.py")
+    for cella, r1 in (("PROVVISORIO_piccole", 20), ("PROVVISORIO_piccole_q", 20), ("PROVVISORIO_G2_base", 3)):
+        subprocess.run([sys.executable, "-I", me, cella, "0", str(r1), a], env=env, check=True)
+        subprocess.run([sys.executable, "-I", me, cella, "0", str(r1), b], env=pulito, check=True)
+        p = f"{cella}_r000-{r1:03d}"
+        assert open(os.path.join(a, p, "esito_sigillato.csv.gz"), "rb").read() == open(os.path.join(b, p, "esito_sigillato.csv.gz"), "rb").read(), cella
+        assert len(pd.read_csv(os.path.join(b, p, "deviazioni.csv.gz"))) == 0
+
+
 if __name__ == "__main__":
     test_punteggio(); print("punteggio: ok")
     ndev = sum(controlla(c, r) for c, r in CASI); print(f"capacità, liste, stabilità sulla priorità, tipo di posto, determinismo, deviazioni ({ndev}): ok su {len(CASI)} istanze")
     test_file_deterministici(); print("file del sigillo deterministici: ok")
+    test_rigioco(); print("rigioco senza PREP_VERI (43 repliche): stesso esito, nessuna deviazione: ok")
