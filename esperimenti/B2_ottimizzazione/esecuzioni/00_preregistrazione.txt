@@ -88,3 +88,18 @@ Tempi rifatti (solo repliche base; le deviazioni non si sono potute rieseguire p
   delle deviazioni, quota del 25/60 misurata prima, circa 34,6 h); caso peggiore a 11 s per esecuzione circa 44,6 h. Sotto le 72 h,
   margine circa 2×. Nessun ripiego.
 M-3 Proiezione dei segnali (H-B2-2): il coordinatore ha verificato che coincide con a4.proietta. Dubbio chiuso.
+
+MODIFICA DEL 2026-11-29, SERA (adattamento all'interfaccia del simulatore 1-bis, commit 2604c71; prima di ogni istanza vera)
+M-4 Deviazione "raddoppia": segnale da ns.Corsa(cella, r, "B2", devia=(i, "raddoppia")).segnale_deviato(), una Corsa nuova per
+    ogni nucleo dev. Condizione: cella che finisce con "G2_base" e r < 100 (come il simulatore). Il resto di H-B2-10 (riuso se w̄
+    identico al bit) non cambia. La corsa base di B2 non chiama il simulatore: usa solo ns.istanza e ns.criteri (contratto 1-bis
+    §2.2), quindi gira anche senza PREP_VERI [V: test di determinismo eseguito senza PREP_VERI]. Nessun nome privato di nuclei_sim.
+M-5 Test: aggiunto un controllo indipendente di ottimalità con assegnazione ungherese nucleo -> posto (posto riservato = U + M se
+    occupato da chi ne ha diritto), equivalente al programma "un nucleo, un posto"; vale su PROVVISORIO_piccole, PROVVISORIO_piccole_q
+    (q > 1, riserve non nulle) e su G2 r0. Determinismo dello script su piccole_q, senza veri.
+Tempi rifatti con le deviazioni (istanza_esempio rigenerata; veri finti; un core) [V misura]: base 11,78 / 15,25 / 11,08 s (solutore
+  10,55-14,84 s); 60 deviazioni: 25 riusi, 35 programmi, media 6,58 s, massimo 15,09 s; 38 programmi su 38 con rilassamento intero,
+  milp mai chiamato; nessun ripiego. Deviazioni di r0 identiche in due processi. La misura è avvenuta con carico medio circa 12 su 4 CPU
+  (altri agenti attivi): la stessa replica, a carico minore, impiegava circa 9 s (misura del pomeriggio).
+  Stima [I]: 12.600 × 11,78 s + 2.000 × 6,58 s = 44,9 h; tutto a 11,78 s = 47,8 h; caso peggiore a 15,25 s = 61,9 h. Sotto le 72 h,
+  ma con margine stretto se la macchina resta così carica: la campagna di B2 va lanciata con un core libero.
