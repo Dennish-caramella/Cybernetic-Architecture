@@ -3,6 +3,7 @@ Criteri 2, 3, 4 dei lotti (C1), superficie dei NIL, SMAA completa sui criteri 0-
 Regole: esecuzioni/00_preregistrazione.txt (SHA-256 68e47177…a459) e esecuzioni/01_deviazione.txt (d702cb55…6eee).
 Uso: python3 -I run.py [--semi-extra] [--prova]   (--semi-extra: solo R3; --prova: M = 5.000, nulla di conservato)."""
 import hashlib, json, os, sys
+for _v in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS"): os.environ.setdefault(_v, "1")   # un processo, un filo
 import numpy as np, pandas as pd, geopandas as gpd
 from scipy.stats import spearmanr, gamma
 
@@ -125,9 +126,10 @@ def smaa(X, rec, s_new, s_rec, x0f, alfa, rng, m=M, k=K, tie=True):
 def confidenza(X, rec, s_new, s_rec, x0f, wc, rng):
     """p^c_ℓ = Pr_i[ℓ primo con w = w^c_ℓ], M_CONF nuclei; pari merito: quota 1/(n. lotti al massimo)."""
     i = rng.integers(len(s_new), size=M_CONF); x0 = x0f(i); pc = np.full(len(X), np.nan)
+    x1m = np.where(rec[None], s_rec[i, None], s_new[i, None])
     for l in np.where(~np.isnan(wc[:, 0]))[0]:
-        U = utilita(np.repeat(wc[l:l + 1], len(i), 0), x0, s_new[i], s_rec[i], rec, X); mx = U.max(1, keepdims=True)
-        pc[l] = ((U[:, l] == mx[:, 0]) / (U == mx).sum(1)).mean()
+        U = wc[l, 0] * x0 + wc[l, 1] * x1m + (X @ wc[l, 2:])[None]; mx = U.max(1); q = U[:, l] == mx
+        pc[l] = (1 / (U[q] == mx[q, None]).sum(1)).sum() / M_CONF if q.any() else 0.0
     return pc
 
 
