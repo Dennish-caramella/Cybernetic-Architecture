@@ -53,6 +53,8 @@
   "N": 30,
   "Q_fisso": null,
   "r": 10,
+  "manifest_veri": "a00558e601e333fa0ecd8e46acfc219fd3d827de165f17fc5835ad6cab8b3ffa",
+  "seme_vero": false,
   "Q": 5,
   "T_ist": 16,
   "vettore_riserve": [
