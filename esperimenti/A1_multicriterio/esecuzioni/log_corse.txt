@@ -275,3 +275,4 @@ C_cubo nessuna categoria
 C_cubo tutti
 C_bandi_deserti famiglie con figli minorenni
 C_bandi_deserti anziani soli
+C_bandi_deserti giovani soli e nuovi arrivati
