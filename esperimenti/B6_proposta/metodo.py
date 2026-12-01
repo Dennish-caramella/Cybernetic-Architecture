@@ -1,5 +1,6 @@
 """B6, proposta della tesi (congiunta §5.1 D12 c), con B6-placebo, B6-U (Deviazioni 29/11 p.1), corse con spinta (γ, δ) e varianti α̂ = λ̂.
-Uso: python3 -I metodo.py <cella> <r0> <r1> <cartella_uscita>   (repliche r0 … r1-1; varianti e deviazioni da conto_esecuzioni.csv)
+Uso: python3 -I metodo.py <cella> <r0> <r1> <cartella_uscita> [--rigioco]   (repliche r0 … r1-1; varianti e deviazioni da conto_esecuzioni.csv;
+--rigioco: riesecuzione pulita dal registro, senza corse deviate, deviazioni.csv.gz con la sola intestazione)
 Ingressi: solo l'istanza pubblica e il simulatore (esperimenti/preparatore/INTERFACCIA.md) e a4.py (importato, hash controllato).
 Scelte [H]: esecuzioni/00_preregistrazione.txt. Nessuna casualità interna: placebo dal flusso [5], spareggi dalla chiave pubblica `spareggio`."""
 import hashlib, os, sys, time
@@ -82,7 +83,7 @@ def sha_replica(lotto, tipo):
     return hashlib.sha256(np.asarray(lotto, "<i4").tobytes() + np.asarray(tipo, "<i1").tobytes()).hexdigest()
 
 
-def main(cella, r0, r1, out):
+def main(cella, r0, r1, out, rigioco=False):
     c = pd.read_csv(os.path.join(ESP, "preparatore", "conto_esecuzioni.csv"))
     c = c[(c.agente == "B6") & (c.cella == cella.removeprefix("PROVVISORIO_")) & (c.esecuzioni > 0)]
     assert len(c), f"cella {cella} assente da conto_esecuzioni.csv"
@@ -110,12 +111,13 @@ def main(cella, r0, r1, out):
                     posizione=np.tile(np.arange(K), N), lotto=Kg.ravel(), risposta=a.ravel().astype(int) if a is not None else -1)))
             for g, n0, lot in e["parita"]:
                 T["parita"].append(pd.DataFrame(dict(cella=[cella], replica=r, variante=nome, giro=g, parita=n0, lotteria=lot)))
-        for _, d in dev[dev.R > r].iterrows() if "PREP_VERI" in os.environ else ():  # le deviate non si rigiocano (INTERFACCIA 1-ter §7 p.3)
+        for _, d in () if rigioco else dev[dev.R > r].iterrows():  # le deviate non si rigiocano (INTERFACCIA 1-ter §7 p.3)
             for i in ns.istanza(cella, r)["dev"]:
                 t0 = time.perf_counter(); e = esegui(cella, r, d.variante, (int(i), d.deviazione)); s = time.perf_counter() - t0
                 T["deviazioni"].append(pd.DataFrame(dict(cella=[cella], replica=r, variante=d.variante, nucleo=int(i), deviazione=d.deviazione, lotto=int(e["lotto"][i]))))
                 T["tempi"].append(pd.DataFrame(dict(cella=[cella], replica=r, variante=f"{d.variante}/{d.deviazione}", secondi=s)))
     os.makedirs(out, exist_ok=True); sig = []
+    if rigioco: T["deviazioni"] = [pd.DataFrame(columns=["cella", "replica", "variante", "nucleo", "deviazione", "lotto"])]
     for k, v in T.items():
         if not v: continue
         f = f"{k}.csv" if k == "tempi" else f"{k}.csv.gz"
@@ -125,4 +127,5 @@ def main(cella, r0, r1, out):
 
 
 if __name__ == "__main__":
-    main(sys.argv[1], int(sys.argv[2]), int(sys.argv[3]), sys.argv[4])
+    a = [x for x in sys.argv[1:] if x != "--rigioco"]
+    main(a[0], int(a[1]), int(a[2]), a[3], "--rigioco" in sys.argv)

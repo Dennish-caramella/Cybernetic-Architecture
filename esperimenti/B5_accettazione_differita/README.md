@@ -1,2 +1,2 @@
-B5, accettazione differita con riserve (congiunta §5.1). Si esegue con `PREP_ISTANZE=… PREP_VERI=… python3 -I metodo.py <cella> <r0> <r1> <cartella_uscita>` (repliche r0 ≤ r < r1), senza casualità interna.
-Per i test: `PREP_VERI=<veri finti> PREP_REGISTRO=<cartella temporanea> python3 -I test_metodo.py` (istanze di esempio; simulatore `ns.Corsa`, INTERFACCIA 1-bis). Le letture [H] sono in `esecuzioni/00_preregistrazione.txt`.
+B5, accettazione differita con riserve (congiunta §5.1). Si esegue con `PREP_ISTANZE=… PREP_VERI=… python3 -I metodo.py <cella> <r0> <r1> <cartella_uscita> [--rigioco]` (repliche r0 ≤ r < r1), senza casualità interna; `--rigioco` riesegue dal registro senza le deviazioni.
+Per i test: `PREP_REGISTRO=<cartella temporanea> python3 -I test_metodo.py` con i veri finti impostati (istanze di esempio; simulatore 1-ter). Le letture [H] sono in `esecuzioni/00_preregistrazione.txt`.

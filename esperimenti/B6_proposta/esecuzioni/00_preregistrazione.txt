@@ -93,3 +93,13 @@ A7 Proposte: oltre alle 4 celle principali (M1), proposte.csv.gz completo (3 gir
 A8 Limite di prova: con il simulatore 1-bis (SHA-256 dfb6dd3a…1040) B6 non gira sulle istanze piccole in modalità registro
    (risposte bool 2-D con N·K ≤ 256: ValueError in Corsa._chiama). Sulle piccole e piccole_q si provano la DA e la funzione di scelta
    sulle liste di riferimento; B6 completo si prova a 40 × 8.000. Le celle vere (N·K ≥ 24.000) non ne sono toccate [I].
+
+8. ADATTAMENTO AL SIMULATORE DEFINITIVO 1-ter (nuclei_sim.py SHA-256 54c3532d…fe33, INTERFACCIA 1-ter §7; 2026-12-01; prima di ogni
+   istanza vera e di ogni esito; decisioni del coordinatore, non di Dennis)
+T1 Ordine risposte(1) → risposte(2) → lista e proposte senza lotti ripetuti: già rispettati da esegui (a4.proponi e placebo danno righe
+   senza ripetizioni). |C_i| = max(K, m′ + m): lo applica il simulatore (G2_m0: B6 considera i soli K proposti); B6 non cambia.
+T2 Registro a blocchi per Corsa: una Corsa per variante e replica, chiusa alla fine di esegui (prima delle deviate della stessa replica).
+T3 Opzione --rigioco (regola comune del coordinatore): salta le corse deviate e scrive deviazioni.csv.gz con la sola intestazione;
+   il codice non nomina la variabile d'ambiente dei veri. Test: main con i veri finti, poi processo separato con ambiente minimo (senza
+   i veri) e --rigioco: stesse righe "replica" del SIGILLO, esito e proposte identici byte per byte.
+T4 Il difetto 1-bis sulle istanze piccole è corretto: A8 della sezione 7 decade; B6, placebo e B6-U girano di nuovo su piccole e piccole_q.

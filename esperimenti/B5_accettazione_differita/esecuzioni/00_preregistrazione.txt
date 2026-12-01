@@ -94,3 +94,20 @@ TEMPI 1-bis [V, PROVVISORIO_G2_base r = 0, 1, 2, veri finti, registro scritto (c
   contro 72 h. Il ripiego del §5.4 non scatta per B5. Le celle non principali non scrivono il registro: la stima è prudente.
 - Registro [I]: 8,7 MB per 3 repliche con 120 deviazioni (123 blob, circa 71 kB l'uno); nelle 4 celle principali circa
   2.000 + 4.000 liste, quindi circa 0,4 GB in $PREP_REGISTRO (fuori da git).
+
+AGGIORNAMENTO 2026-12-01 (simulatore definitivo 1-ter, nuclei_sim.py SHA-256 54c3532d1cea85d8efee28470b23c81b54b29481ff185a15a3594fc3e3a9fe33,
+commit 5af6da3; regola comune del coordinatore su --rigioco; prima di ogni istanza vera e di ogni esito)
+Non cambia la regola di B5 né l'esito: sulle 3 repliche PROVVISORIO_G2_base gli hash per replica sono identici a quelli della 1-bis.
+U6  Registro 1-ter: una Corsa per variante e replica; `del c` subito dopo la lista, così il simulatore chiude il blocco prima delle
+    corse deviate (che non si registrano).
+U7  Opzione `--rigioco` (regola comune): salta le corse deviate, che non si rigiocano; deviazioni.csv.gz si scrive sempre, con la
+    sola intestazione quando non ci sono deviazioni (rigioco o celle senza deviazioni). Nessuna riga del codice nomina la variabile
+    dei veri. Test: due corse con i veri, poi `metodo.py --rigioco` in un processo separato con ambiente minimo (PATH, PREP_ISTANZE,
+    PREP_REGISTRO): stessi hash per replica e stesso esito_sigillato.csv.gz; deviazioni.csv.gz con la sola intestazione.
+U8  Conto 1-ter [V, calcolo su conto_esecuzioni.csv]: 58 righe B5 con cambia_input = 1, 20.000 esecuzioni = 16.000 repliche
+    (nuove G1_ e G2_tbar_raggiungibili; G2_ris_votate rinominata G2_ris_proporzionali_richiedenti) + 4.000 deviazioni.
+TEMPI 1-ter [V, PROVVISORIO_G2_base r = 0, 1, 2, veri finti, 1 processo, 4 CPU condivise, secondi di orologio]
+- replica con i veri: 0,654 / 0,181 / 0,409 s, mediana 0,409 s; 40 deviazioni: 5,41 / 4,82 / 5,50 s, mediana 5,41 s (0,135 s l'una);
+- rigioco: replica 0,250 / 0,165 / 0,100 s.
+- Campagna [I]: 16.000 x 0,409 s = 1,82 h; 4.000 x 0,135 s = 0,15 h; totale circa 2,0 h (con i massimi circa 3,1 h), contro 72 h.
+- Registro [V]: 200 kB per 3 repliche (le deviate non si registrano); stima per le 4 celle principali circa 0,1 GB [I].

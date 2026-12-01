@@ -1,5 +1,5 @@
 """Test di B6 (congiunta §4.5 punti 1–4 per B6; appaiamento §5.5; parità, Deviazioni 29/11 p.3 e 1-bis (e); a4.py invariato; rigioco).
-Uso: PREP_VERI=<veri finti> PREP_ISTANZE=<istanze> python3 -I test_metodo.py   (seme finto)"""
+Uso: con i veri finti e le istanze di esempio impostati come in INTERFACCIA §5: python3 -I test_metodo.py   (seme finto)"""
 import hashlib, os, sys, tempfile
 import numpy as np, pandas as pd
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -112,16 +112,20 @@ def t_deviazioni():  # la corsa base prima (contratto 1-bis §2.4); ogni deviazi
         if d == "rifiuta": assert not np.delete((e["giri"][0][1] != b["giri"][0][1]).any(1), i).any()
 
 
-def t_rigioco():  # riesecuzione pulita (§5.2 p.6 a): main senza veri, dal registro, stessi hash per replica; deviate saltate
-    leggi = pd.read_csv; veri = os.environ["PREP_VERI"]; os.environ["PREP_REGISTRO"] = tempfile.mkdtemp()  # registro nuovo: blocco 0 = questa corsa
+def t_rigioco():  # riesecuzione pulita (§5.2 p.6 a): processo separato SENZA i veri (ambiente minimo), dal registro, stessi hash
+    import subprocess
+    leggi = pd.read_csv; os.environ["PREP_REGISTRO"] = tempfile.mkdtemp()  # registro nuovo: blocco 0 = questa corsa
     try:
         d1, d2 = tempfile.mkdtemp(), tempfile.mkdtemp(); M.main(G2, 2, 3, d1)  # r = 2 < 100: con le 120 deviate (B6 e placebo)
         assert len(leggi(os.path.join(d1, "deviazioni.csv.gz"))) == 120
-        del os.environ["PREP_VERI"]; M.main(G2, 2, 3, d2)
+        env = {k: os.environ[k] for k in ("PATH", "PREP_ISTANZE", "PREP_REGISTRO", "TMPDIR") if k in os.environ}  # ambiente minimo
+        subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(M.__file__), "metodo.py"), G2, "2", "3", d2, "--rigioco"], env=env, check=True)
         h1, h2 = ([x for x in open(os.path.join(d, "SIGILLO.txt")) if x.startswith("replica")] for d in (d1, d2))
-        assert h1 == h2 and len(h1) == 3 and not os.path.exists(os.path.join(d2, "deviazioni.csv.gz"))
+        assert h1 == h2 and len(h1) == 3 and len(leggi(os.path.join(d2, "deviazioni.csv.gz"))) == 0
+        for f in ("esito_sigillato.csv.gz", "proposte.csv.gz"):  # file identici byte per byte
+            assert open(os.path.join(d1, f), "rb").read() == open(os.path.join(d2, f), "rb").read(), f
     finally:
-        os.environ["PREP_VERI"] = veri; os.environ["PREP_REGISTRO"] = REG
+        os.environ["PREP_REGISTRO"] = REG
 
 
 def t_uscita():  # proposte solo nelle 4 celle principali, risposta intera (1/0, −1 al giro 3); deviazioni escluse per brevità
