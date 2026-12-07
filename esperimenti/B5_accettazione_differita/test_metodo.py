@@ -98,11 +98,12 @@ def test_deviazioni():  # troncare o scambiare non migliora mai il lotto sulla l
 
 def test_determinismo():  # §4.5 p.3: stessa uscita rieseguendo; poi rigioco in un processo nuovo senza i veri (§5.2 p.6 a)
     with tempfile.TemporaryDirectory() as t:
-        os.environ["PREP_REGISTRO"] = os.path.join(t, "registro")
-        for k in "ab": M.main("PROVVISORIO_G2_base", 0, 2, os.path.join(t, k))  # due blocchi per replica; il rigioco legge il primo
-        env = {k: os.environ[k] for k in ("PATH", "PREP_ISTANZE", "PREP_REGISTRO") if k in os.environ}  # ambiente minimo: niente veri
-        subprocess.run([sys.executable, "-I", os.path.join(QUI, "metodo.py"), "PROVVISORIO_G2_base", "0", "2", os.path.join(t, "c"), "--rigioco"],
-                       env=env, check=True)
+        # nuclei_sim legge le variabili PREP_* una volta all'import (1-quater): ogni corsa in un processo nuovo con ambiente esplicito
+        reg = dict(PREP_REGISTRO=os.path.join(t, "registro"), PREP_AGENTE="B5")
+        corsa = lambda k, env, *x: subprocess.run([sys.executable, "-I", os.path.join(QUI, "metodo.py"), "PROVVISORIO_G2_base", "0", "2",
+                                                   os.path.join(t, k), *x], env=env, check=True)
+        for k in "ab": corsa(k, dict(os.environ, **reg))  # con i veri finti: due blocchi per replica; il rigioco legge il primo
+        corsa("c", dict({k: os.environ[k] for k in ("PATH", "PREP_ISTANZE") if k in os.environ}, **reg), "--rigioco")  # ambiente minimo: niente veri
         s = [[x for x in open(os.path.join(t, k, "SIGILLO.txt")).read().splitlines() if "tempi" not in x] for k in "abc"]
         assert s[0] == s[1], s
         assert sum(x.startswith("replica") for x in s[0]) == 2 and any("deviazioni.csv.gz" in x for x in s[0])

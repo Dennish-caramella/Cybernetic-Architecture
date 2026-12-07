@@ -3,10 +3,11 @@ Uso: con i veri finti e le istanze di esempio impostati come in INTERFACCIA §5:
 import hashlib, os, sys, tempfile
 import numpy as np, pandas as pd
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import metodo as M
+# Prima dell'import: il simulatore 1-quater legge PREP_REGISTRO e PREP_AGENTE una sola volta all'import. Registro nuovo a ogni esecuzione.
+os.environ["PREP_REGISTRO"] = tempfile.mkdtemp(); os.environ["PREP_AGENTE"] = "B6"
+import metodo as M  # noqa: E402
 ns, a4 = M.ns, M.a4
 PIC, PICQ, G2 = "PROVVISORIO_piccole", "PROVVISORIO_piccole_q", "PROVVISORIO_G2_base"
-REG = os.environ["PREP_REGISTRO"] = tempfile.mkdtemp()  # registro nuovo a ogni esecuzione dei test (i blocchi si accodano)
 VAR = ("B6", "B6-placebo", "B6-U")
 
 
@@ -114,18 +115,15 @@ def t_deviazioni():  # la corsa base prima (contratto 1-bis §2.4); ogni deviazi
 
 def t_rigioco():  # riesecuzione pulita (§5.2 p.6 a): processo separato SENZA i veri (ambiente minimo), dal registro, stessi hash
     import subprocess
-    leggi = pd.read_csv; os.environ["PREP_REGISTRO"] = tempfile.mkdtemp()  # registro nuovo: blocco 0 = questa corsa
-    try:
-        d1, d2 = tempfile.mkdtemp(), tempfile.mkdtemp(); M.main(G2, 2, 3, d1)  # r = 2 < 100: con le 120 deviate (B6 e placebo)
-        assert len(leggi(os.path.join(d1, "deviazioni.csv.gz"))) == 120
-        env = {k: os.environ[k] for k in ("PATH", "PREP_ISTANZE", "PREP_REGISTRO", "TMPDIR") if k in os.environ}  # ambiente minimo
-        subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(M.__file__), "metodo.py"), G2, "2", "3", d2, "--rigioco"], env=env, check=True)
-        h1, h2 = ([x for x in open(os.path.join(d, "SIGILLO.txt")) if x.startswith("replica")] for d in (d1, d2))
-        assert h1 == h2 and len(h1) == 3 and len(leggi(os.path.join(d2, "deviazioni.csv.gz"))) == 0
-        for f in ("esito_sigillato.csv.gz", "proposte.csv.gz"):  # file identici byte per byte
-            assert open(os.path.join(d1, f), "rb").read() == open(os.path.join(d2, f), "rb").read(), f
-    finally:
-        os.environ["PREP_REGISTRO"] = REG
+    leggi = pd.read_csv  # G2 r = 2 non è usata dagli altri test: il blocco 0 del registro è questa corsa
+    d1, d2 = tempfile.mkdtemp(), tempfile.mkdtemp(); M.main(G2, 2, 3, d1)  # r = 2 < 100: con le 120 deviate (B6 e placebo)
+    assert len(leggi(os.path.join(d1, "deviazioni.csv.gz"))) == 120
+    env = {k: os.environ[k] for k in ("PATH", "PREP_ISTANZE", "PREP_REGISTRO", "PREP_AGENTE", "TMPDIR") if k in os.environ}  # ambiente minimo
+    subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(M.__file__), "metodo.py"), G2, "2", "3", d2, "--rigioco"], env=env, check=True)
+    h1, h2 = ([x for x in open(os.path.join(d, "SIGILLO.txt")) if x.startswith("replica")] for d in (d1, d2))
+    assert h1 == h2 and len(h1) == 3 and len(leggi(os.path.join(d2, "deviazioni.csv.gz"))) == 0
+    for f in ("esito_sigillato.csv.gz", "proposte.csv.gz"):  # file identici byte per byte
+        assert open(os.path.join(d1, f), "rb").read() == open(os.path.join(d2, f), "rb").read(), f
 
 
 def t_uscita():  # proposte solo nelle 4 celle principali, risposta intera (1/0, −1 al giro 3); deviazioni escluse per brevità
