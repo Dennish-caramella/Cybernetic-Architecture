@@ -138,3 +138,9 @@ Testo preparato dal preparatore e scritto nel file dal coordinatore. Revisione 1
 - **Minori.** Veti sempre in linea; rigenerazioni delle popolazioni confrontate con il contenuto registrato; `PREP_REGISTRO` obbligatoria (niente cartella predefinita nel repo); procedura di ripartenza; test a mano della regola "richiedenti" [V, t26]; `G2_m0` etichettata "raccomandati contro i migliori propri".
 - **Esito.** 25 test su 25 passano. Hash finali: `nuclei_sim.py` 3fdb8c90…, `controlla_registro.py` f304c6c1….
 - **Restano.** A1 secondo tempo; secondo giro di B4 non misurato [L]; tempi per esecuzione [S]; seme vero non verificato.
+
+## Pronti per l'esecuzione vera (7/12)
+- **Ingressi.** A1 secondo tempo negli ingressi controllati per hash (percentili per bacino, criteri 2–4, NIL); tolto il criterio 3 provvisorio (differiva da A1 di al massimo 5·10⁻⁷). A2 accettata [V].
+- **Test.** 26 su 26 passano, compreso t27 (coerenza di A1, criterio 3 invertito) [V].
+- **Esecuzione.** La lancia il coordinatore secondo `ESECUZIONE_VERA.md`: S solo nella sua shell e solo per il passo `veri`; MANIFEST dei veri a registro prima di ogni uso; istanze verificate con `prepara.py verifica --hash`; conto ricalcolato dagli hash. Stime [I]: circa 6 h e 6 GB, più il registro dei metodi.
+- **Restano.** Correzione D1 di A1 (percentili a precisione piena): cambiano gli hash di due ingressi, da aggiornare con esempio e test; secondo giro di B4 non misurato [L]; tempi per esecuzione [S].

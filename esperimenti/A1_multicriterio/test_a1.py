@@ -34,12 +34,14 @@ ok["I4"] = d_attr <= .01 and d_union <= .001 and d_conf <= .01
 ok["I5"] = int(nt.residenti.sum()) == 780935
 # I6 percentile
 def prop(x, v, segno=1):
-    return x.between(0, 1).all() and abs(x.mean() - .5) < 1e-6 and (x.groupby(v).nunique() == 1).all() and abs(spearmanr(x, v)[0] - segno) < 1e-9
+    return x.between(0, 1).all() and abs(x.mean() - .5) < 1e-12 and (x.groupby(v).nunique() == 1).all() and abs(spearmanr(x, v)[0] - segno) < 1e-9
 pv = rd("percentile_per_bacino.csv")
 ok["I6"] = prop(c1.x2_verde, c1.nil_indice_verde) and prop(c1.x4_densita, c1.densita) and prop(c1.x3_servizi, c1.t_medio_servizi, -1) and \
-    all(abs(d.x_ricalcolato.mean() - .5) < 1e-6 for _, d in pv.groupby(["variante", "criterio"])) and \
+    all(abs(d.x_ricalcolato.mean() - .5) < 1e-12 for _, d in pv.groupby(["variante", "criterio"])) and \
     all(abs(spearmanr(d.x_ricalcolato, d.grezzo)[0] + 1) < 1e-9 for _, d in pv[pv.criterio == "3"].groupby("variante"))
-# (la media esatta 0,5 vale con 6 decimali di arrotondamento nel CSV: tolleranza 1e-6)
+# tolleranza 1e-12 come in prereg §6 (C1 a precisione piena dopo la revisione D1)
+p3 = pv[(pv.variante == "F3_senza_AdP") & (pv.id == "E00347") & (pv.criterio.astype(str) == "3")].x_ricalcolato
+ok["I6"] = ok["I6"] and len(p3) == 1 and p3.iloc[0] == 1 / 3                       # revisione D1: 104/312 esatto
 # I7 categorie e T*
 q = r.categoria.value_counts(normalize=True) * 100
 att = {"nessuna categoria": 40.9, "giovani soli e nuovi arrivati": 17.7, "studenti fuori sede": 17.2, "anziani soli": 12.1,
@@ -62,8 +64,9 @@ ok["I10"] = all(((v >= 0) & (v <= 1)).all() for x in xs for v in x) and c1.notna
     and nt.notna().all().all() and S[bc + ["a10"]].notna().all().all()
 # R1 R2 R3
 h1, h2 = (json.load(open(os.path.join(R.QUI, "esecuzioni", f"hash_uscite_corsa{i}.json"))) for i in (1, 2))
-ok["R1"] = all(h1[f] == h2[f] for f in ("criteri_2_4.csv", "nil.csv", "percentile_per_bacino.csv"))
-ok["R2"] = h1 == h2
+hc = json.load(open(os.path.join(R.QUI, "esecuzioni", "hash_c1_precisione_piena.json")))
+ok["R1"] = h1["nil.csv"] == h2["nil.csv"] and all(R.sha(os.path.join(T, f)) == hc[f] for f in ("criteri_2_4.csv", "percentile_per_bacino.csv"))
+ok["R2"] = h1 == h2   # corse SMAA complete (C1 di quelle corse a 6 decimali; C1 attuale in hash_c1_precisione_piena.json)
 ok["R3"] = json.load(open(os.path.join(T, "R3_semi.json")))["passa"]
 info = dict(stato=R.STATO, I4=dict(max_scarto_shape_area=d_attr, scarto_unione=d_union, scarto_confine=d_conf, somma_nil_km2=s / 1e6),
             I3_nil_bacino_con_0_residenti=zero, I8=dict(b1_caso_a=b8a[:, 0].tolist(), b1_caso_b=b8b[:, 0].tolist()))

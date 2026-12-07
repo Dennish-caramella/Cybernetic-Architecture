@@ -1,0 +1,5 @@
+{
+ "nota": "C1 riscritta a precisione piena (revisione D1), due esecuzioni di run.py --solo-c1 del 2026-12-07T21:51Z, hash identici",
+ "criteri_2_4.csv": "0d02aadd0c7734cc0422378e16c4434f2580f4d356791cc2312085c255d182aa",
+ "percentile_per_bacino.csv": "6c3871eb0f2a0591a33d3a47b6e8a4572910de3f4002da41dbbf4eeae1d5132a"
+}

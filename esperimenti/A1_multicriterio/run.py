@@ -1,7 +1,7 @@
 """A1 multicriterio, SECONDO TEMPO (ticket #21). Consegne di A2 accettate da Dennis con limiti dichiarati (DECISIONI 1/12).
 Criteri 2, 3, 4 dei lotti (C1), superficie dei NIL, SMAA completa sui criteri 0-4 per categoria con sensibilità (C2).
 Regole: esecuzioni/00_preregistrazione.txt (SHA-256 68e47177…a459) e esecuzioni/01_deviazione.txt (d702cb55…6eee).
-Uso: python3 -I run.py [--semi-extra] [--prova]   (--semi-extra: solo R3; --prova: M = 5.000, nulla di conservato)."""
+Uso: python3 -I run.py [--semi-extra] [--prova] [--solo-c1]   (--semi-extra: solo R3; --prova: M = 5.000, nulla di conservato; --solo-c1: riscrive solo C1 e i suoi hash)."""
 import hashlib, json, os, sys
 for _v in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS"): os.environ.setdefault(_v, "1")   # un processo, un filo
 import numpy as np, pandas as pd, geopandas as gpd
@@ -179,11 +179,21 @@ def matrice(h, o):
     return X
 
 
-def gira(semi=(SEME_A1,), solo_principale=False):
-    r = richiedenti(); g, B = lotti(); nt = nil_tab(); g, pv = criteri(g, B, nt)
+def tab_c1(g, B):
     c1 = g[B["principale"]][["id", "classe", "nil_id", "nil_nome", "nil_indice_verde", "t_medio", "densita"]].copy()
     c1["x2_verde"] = pct(c1.nil_indice_verde, c1.nil_indice_verde); c1["x3_servizi"] = pct(-c1.t_medio, -c1.t_medio)
     c1["x4_densita"] = pct(c1.densita, c1.densita); c1 = c1.rename(columns=dict(t_medio="t_medio_servizi")); c1.insert(0, "stato", STATO)
+    return c1
+
+
+def scrivi_c1(c1, pv):
+    """C1 a precisione piena (revisione D1: con 6 decimali 1/3 diventava 0.333333 e rompeva floor(3x) nel simulatore)."""
+    c1.to_csv(os.path.join(TAB, "criteri_2_4.csv"), index=False, float_format="%.17g")
+    pv.to_csv(os.path.join(TAB, "percentile_per_bacino.csv"), index=False, float_format="%.17g")
+
+
+def gira(semi=(SEME_A1,), solo_principale=False):
+    r = richiedenti(); g, B = lotti(); nt = nil_tab(); g, pv = criteri(g, B, nt); c1 = tab_c1(g, B)
     pool = {c: np.where((r.categoria == c).values | (c == "tutti"))[0] for c in CAT}
     VV = varianti()[:1] if solo_principale else varianti()
     ss = np.random.SeedSequence(semi[0]).spawn(len(VV) * len(CAT)); TB = {"base": tbar("base", r)}
@@ -313,6 +323,11 @@ def figura(S):
 if __name__ == "__main__":
     if PROVA: TAB = os.path.join(CACHE, "prova")
     os.makedirs(TAB, exist_ok=True)
+    if "--solo-c1" in sys.argv:                                                        # revisione D1: rigenera solo C1
+        g, B = lotti(); g, pv = criteri(g, B, nil_tab()); scrivi_c1(tab_c1(g, B), pv)
+        h = json.load(open(os.path.join(TAB, "hash_uscite.json")))
+        h.update({f: sha(os.path.join(TAB, f)) for f in ("criteri_2_4.csv", "percentile_per_bacino.csv")})
+        json.dump(h, open(os.path.join(TAB, "hash_uscite.json"), "w"), indent=1); print(h); sys.exit()
     if "--semi-extra" in sys.argv:                                                     # R3
         R = {s: gira((s,), True)[3] for s in (SEME_A1 + 1, SEME_A1 + 2)}
         R[SEME_A1] = pd.read_csv(os.path.join(TAB, "smaa.csv.gz")).query("variante == 'principale'")
@@ -323,9 +338,8 @@ if __name__ == "__main__":
         d["soglia"] = 0.011; d["passa"] = all(v["max_abs_delta_a10"] <= .011 and v["max_abs_delta_b1"] <= .011 for k, v in d.items() if "-" in k)
         json.dump(d, open(os.path.join(TAB, "R3_semi.json"), "w"), indent=1); print(d); sys.exit()
     c1, nt, pv, S, dom, g, B, r, pool, t = gira()
-    c1.to_csv(os.path.join(TAB, "criteri_2_4.csv"), index=False, float_format="%.6f")
+    scrivi_c1(c1, pv)
     nt.to_csv(os.path.join(TAB, "nil.csv"), index=False, float_format="%.6f")
-    pv.to_csv(os.path.join(TAB, "percentile_per_bacino.csv"), index=False, float_format="%.6f")
     S.insert(0, "stato", "A2 con limiti dichiarati")
     S.to_csv(os.path.join(TAB, "smaa.csv.gz"), index=False, float_format="%.6f", compression=dict(method="gzip", mtime=0))
     S = S.drop(columns="stato")
