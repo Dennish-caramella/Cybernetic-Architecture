@@ -6,6 +6,8 @@
 - 4 lotti stanno oltre 1.200 s di cammino da una fermata servita;
 - il valore 150 min per i tragitti non raggiungibili è una censura.
 
+Revisione indipendente: **passa con correzioni** (`REVISIONE.md`, 07/12). D1 è corretta (C1 a precisione piena, registro punto 13); D2, D3 e i minori sono corretti nel testo qui sotto.
+
 Il testo è preparato dall'agente `analista-decisionale-mcda` e scritto nel file dal coordinatore. Il report del primo tempo è in `esecuzioni/primo_tempo/REPORT_primo_tempo.md`. Le regole sono due documenti:
 - `esecuzioni/00_preregistrazione.txt`: SHA-256 `68e47177…a459`, commit `61f2503`;
 - `esecuzioni/01_deviazione.txt`: SHA-256 `d702cb55…6eee`, commit `7340de4`, committata prima di ogni calcolo del secondo tempo.
@@ -112,10 +114,11 @@ Stabilità sui lotti comuni: Spearman di $a^{(10)}$, Jaccard di $\{a^{(10)}\ge0{
 ## 4. Risultati
 
 ### 4.1 C1: criteri 2, 3, 4 [V]
-- **`criteri_2_4.csv`.** 345 lotti, nessun mancante. I criteri 2 e 4 sono invariati rispetto al primo tempo (scarto 0).
+- **`criteri_2_4.csv`.** 345 lotti, nessun mancante, scritta a precisione piena (`%.17g`; registro punto 13, revisione D1). I criteri 2 e 4 sono invariati rispetto al primo tempo (scarto 0).
 - **Criterio 3.**
   - Tempo medio a piedi: mediana 7,74 min, quartili 5,99–10,59, intervallo 1,89–65,86 min.
-  - 12 valori ripetuti perché A2 arrotonda `t_medio` a 0,001 min. Ne nascono pari merito che A2 non ha: lo scarto massimo dal suo `x3_percentile` è 0,0048 [I sulla causa].
+  - **Pari merito.** 22 lotti in 10 gruppi hanno lo stesso `t_medio` nel CSV di A2 (12 valori ripetuti). Tre coppie sono gemelle vere: E00285/E00289, E00372/E00374, E00373/E00375; gli altri differiscono per meno di 0,0005 min.
+  - **Causa [V].** A2 calcola il suo percentile sul valore pieno (`A2_accessibilita/run.py`, r. 386) e arrotonda il CSV a 0,001 min (r. 426); A1 legge il valore arrotondato, come prescritto. Lo scarto massimo dal `x3_percentile` di A2 è 0,0048.
   - Spearman con $t_{\text{medio}}$ = −1.
 - **Spearman fra i criteri** sui 345 lotti:
 
@@ -135,6 +138,7 @@ Stabilità sui lotti comuni: Spearman di $a^{(10)}$, Jaccard di $\{a^{(10)}\ge0{
   | F7 | 0,011 |
   | F1 e F6 | ≤ 0,003 |
 
+- I valori esatti 1/3 (E00310 in F1, E00219 e R00030 in F2, **E00347 in F3**) sono ora scritti esatti, quindi $\lfloor 3\tilde x\rfloor = 1$; con 6 decimali valevano 0,333333 e davano 0 nel simulatore (revisione D1).
 - **`nil.csv`.** Identico al primo tempo (stesso hash).
 
 ### 4.2 C2: SMAA completa {0,…,4}, analisi principale (`tabelle/smaa.csv.gz`, `fig/a10_per_categoria.png`)
@@ -155,11 +159,11 @@ Stabilità sui lotti comuni: Spearman di $a^{(10)}$, Jaccard di $\{a^{(10)}\ge0{
 
 **Classi.** In "tutti", dei 27 lotti con $a^{(10)}\ge0{,}1$, 19 sono da riusare e 8 edificabili. Nel primo tempo erano 27 su 29 da riusare.
 
-**Le categorie si separano** (P1 confermata):
-- differenza massima di $a^{(10)}$ fra le sei categorie: **0,306** (R00067; nel primo tempo 0,116);
-- differenza massima di $b^1$: 0,438.
+**Le categorie si separano, ma per effetto della regola della cura** [V, revisione D3]:
+- con gli anziani soli, la differenza massima di $a^{(10)}$ fra le sei categorie è **0,306** (R00067) e quella di $b^1$ è 0,438;
+- **senza gli anziani soli la differenza massima di $a^{(10)}$ è 0,122** (E00249), contro 0,116 nel primo tempo e 0,076 in V0.
 
-La separazione viene quasi tutta dagli anziani soli. Il loro criterio 0 è il tempo al medico più vicino al lotto, quindi quasi un attributo del lotto: per questo solo 25 lotti hanno $b^1>0$. Le altre cinque categorie hanno classifiche molto simili fra loro [I].
+Con la regola (b) (medico più vicino al lotto) il criterio 0 degli anziani soli è identico per tutti i nuclei della categoria: è il tempo dal lotto al medico più vicino (Spearman 0,994 con `t_mmg`). Per loro è un attributo del lotto, un sesto criterio di servizi, non un'ancora personale; per questo solo 25 lotti hanno $b^1>0$. Le altre cinque categorie hanno classifiche quasi uguali: l'eterogeneità delle ancore pesa dentro la categoria (Sobol', §4.5), non fra le categorie.
 
 **Pesi centrali** del primo lotto (ancore; sostenibilità; verde; servizi; densità):
 - R00051 per le famiglie: (0,31; 0,17; 0,17; 0,18; 0,18);
@@ -183,9 +187,10 @@ Tutti i lotti con profondità ≥ 10 hanno $a^{(10)}=0$.
 
 ### 4.3 Sovrapposizione cura / `t_mmg` e lotti mal serviti (`sovrapposizione_A2.json`)
 - Spearman cura–`t_mmg` secondo A2: 0,994 [V, esito.json di A2].
-- Quota di nuclei "solo cura": anziani soli 1,00; nessuna categoria 0,233; altre categorie 0; tutti 0,217. Per gli anziani soli e per circa un quarto di "nessuna categoria" il medico entra due volte: nel criterio 0 e in un quinto del criterio 3.
-- **C3m**, criterio 3 senza medico: Spearman di $a^{(10)}$ 0,978 per gli anziani soli e 0,982–0,986 per le altre categorie; max $|\Delta a^{(10)}|$ 0,192 per gli anziani soli. Il primo lotto non cambia in nessuna categoria. Il doppio conteggio sposta poco la classifica (P3 confermata, con margine minimo).
-- **S8**, medico vicino alla residenza: anziani soli Spearman 0,692, Jaccard 0,40, max $|\Delta a^{(10)}|$ 0,370, il primo diventa R00051 ($b^1$ 0,227, $a^{(10)}$ 0,649); nessuna categoria Spearman 0,990, max $|\Delta|$ 0,055; altre categorie Spearman ≥ 0,988, max $|\Delta|$ ≤ 0,005 (P2 confermata).
+- Quota di nuclei "solo cura": anziani soli 1,00; nessuna categoria 0,233; altre categorie 0; tutti 0,217.
+- **Quanto pesa il medico per un anziano solo.** Il suo criterio 0 coincide con il tempo al medico: con $\alpha=(2,1,1,1,1)$ il peso atteso del medico è circa $2/6+(1/6)/5\approx0{,}37$ [I, calcolo sulla forma dei pesi].
+- **C3m** toglie il medico dal criterio 3, cioè **la parte minore** della sovrapposizione: Spearman di $a^{(10)}$ 0,978 per gli anziani soli e 0,982–0,986 per le altre; max $|\Delta a^{(10)}|$ 0,192; il primo lotto non cambia. C3m non misura il doppio conteggio nel suo insieme.
+- **S8** (medico vicino alla residenza) toglie la parte maggiore ed è la misura della sovrapposizione: anziani soli Spearman 0,692, Jaccard 0,40, max $|\Delta a^{(10)}|$ 0,370, il primo diventa R00051 ($b^1$ 0,227, $a^{(10)}$ 0,649); nessuna categoria Spearman 0,990, max $|\Delta|$ 0,055; altre categorie Spearman ≥ 0,988, max $|\Delta|$ ≤ 0,005.
 - **F7**: i lotti tolti sono E00169, E00187, E00188 ed E00366. Nell'analisi principale hanno $a^{(10)}\le0{,}0001$ e $b^1\le0{,}00002$ in tutte le categorie. Senza di loro lo Spearman va da 0,988 a 0,996 e il Jaccard è 1 (P4 confermata).
 
 ### 4.4 Sensibilità (`stabilita.csv`; intervalli sulle 7 categorie)
@@ -213,10 +218,10 @@ Tutti i lotti con profondità ≥ 10 hanno $a^{(10)}=0$.
 
 Per F4 il confronto è fatto sui lotti comuni, cioè fra i soli edificabili: senza i lotti da riusare vincono E00249 o E00275 al posto di E00333.
 
-- **Tutte le categorie sono "sensibili ai filtri"** (`etichette_categorie.csv`). Il filtro peggiore è F4 ovunque. Gli altri filtri hanno Spearman ≥ 0,984.
-- **Nessun lotto è "robusto"** (P7 confermata; `etichette_lotti.csv`): 3 lotti "con $a^{(10)}\ge0{,}5$ che non reggono a filtri o normalizzazione" (5 per gli anziani soli), 23–24 "dipende dai pesi", 316–319 "raro".
-- **V0** (senza criterio 0): differenza massima di $a^{(10)}$ fra le categorie 0,076, quasi degenere come nel primo tempo (P5 confermata).
-- **Le scelte che spostano di più** sono le stesse del primo tempo, con effetto minore: il verso della densità (D1), la normalizzazione (N1) e il filtro sui lotti da riusare (F4).
+- **Etichette delle categorie** (pre-registrate, invariate). Tutte e sette risultano "sensibili ai filtri", con F4 come filtro peggiore. Ma in sei categorie su sette lo Spearman di F4 è 0,923–0,942: l'etichetta scatta solo perché il Jaccard vale 0, **per costruzione** (nella principale nessun lotto edificabile ha $a^{(10)}\ge0{,}5$, salvo E00275 per gli anziani soli; togliere i lotti da riusare libera posti nei primi 10). Solo gli anziani soli hanno Spearman < 0,9 in F4 (0,803); gli altri filtri hanno Spearman ≥ 0,984 [V, revisione D2].
+- **Etichette dei lotti** (pre-registrate, invariate). Nessun lotto è "robusto", ma le 23 coppie (lotto, categoria) con $a^{(10)}\ge0{,}5$ restano ≥ 0,5 in tutti i filtri F1–F6 e **perdono l'etichetta solo per N1** (min–max; R00051 per "tutti" scende a 0,135). Lettura corretta: nessun lotto regge alla normalizzazione min–max; ai filtri reggono. Restano 23–24 lotti "dipende dai pesi" e 316–319 "raro".
+- **V0** (senza criterio 0): differenza massima di $a^{(10)}$ fra le categorie 0,076, quasi degenere come nel primo tempo.
+- **Le scelte che spostano di più** sono il verso della densità (D1: Spearman 0,50–0,64), la normalizzazione (N1) e, per gli anziani soli, la regola della cura (S8: Spearman 0,69). La forma della distribuzione dei pesi (W1: Spearman ≥ 0,982) e i filtri diversi da F4 spostano poco. Non si confronta con "i pesi" in generale: la SMAA integra già l'incertezza sui pesi, e i Sobol' totali dei pesi sono grandi (§4.5).
 
 ### 4.5 Sobol' (`sobol.csv`; mediana sui lotti selezionati)
 
@@ -236,29 +241,31 @@ Per F4 il confronto è fatto sui lotti comuni, cioè fra i soli edificabili: sen
 
 | Test | Esito | Dettaglio |
 |---|---|---|
-| I1–I10 | tutti passano | I1 comprende gli ingressi di A2 (deviazione §1); I6 comprende il criterio 3 (Spearman −1 sul bacino e per variante); I8: $b^1$ = 0,4998 / 0,5002 nel caso simmetrico, 1 / 0 / 0 nel caso dominante; I4: scarto da Shape_Area 0, dall'unione 1·10⁻⁸, dal confine 2,7·10⁻⁵ |
+| I1–I10 | tutti passano | I1 comprende gli ingressi di A2 (deviazione §1); I6 comprende il criterio 3 (Spearman −1 sul bacino e per variante); dopo la revisione D1, E00347 = 1/3 esatto in F3; tolleranza della media 0,5 tornata 10⁻¹² con C1 a precisione piena (era 10⁻⁶ nelle corse del 01–07/12); I8: $b^1$ = 0,4998 / 0,5002 nel caso simmetrico, 1 / 0 / 0 nel caso dominante; I4: scarto da Shape_Area 0, dall'unione 1·10⁻⁸, dal confine 2,7·10⁻⁵ |
 | R1, R2 | passano | due corse da zero (40 min 14 s e 38 min 20 s), hash identici; la corsa del 01/12 con l'etichetta di stato vecchia ha valori numerici identici |
 | R3 | passa | max $\lvert\Delta a^{(10)}\rvert$ = 0,0059, max $\lvert\Delta b^1\rvert$ = 0,0038 fra i semi 2121–2123 (soglia 0,011) |
 
-**Previsioni della deviazione** (non soglie): P1–P7 tutte confermate. P3 con margine minimo: 0,978 per gli anziani soli contro 0,982 per la categoria successiva.
+**Previsioni della deviazione** (non soglie): confermate P2, P4, P5, P6 e P7; P1 confermata nel numero (0,306 > 0,116) ma per effetto della regola della cura sugli anziani soli (senza di loro 0,122); **P3 non decisa** (0,978 contro 0,982, senza stima dell'errore di Monte Carlo). C1 rigenerata a precisione piena con `--solo-c1` in due esecuzioni con hash identici (`esecuzioni/hash_c1_precisione_piena.json`).
 
 ## 5. Esito
 **PASSA**: I1–I10, R1–R3, K1 e K2 sono soddisfatti. È **condizionato ai limiti con cui A2 è stata accettata** (DECISIONI 1/12, D1–D2). C1 (criteri 2, 3, 4, superficie dei NIL ed entrambe le versioni del percentile) è pronta per il preparatore, dopo la revisione indipendente.
 
 **C2, informativa e non decisiva:**
-- con i criteri 0–4 le categorie si separano soprattutto per gli anziani soli;
+- le categorie si separano quasi solo per gli anziani soli, per effetto della regola della cura (b): per loro il criterio 0 è un attributo del lotto; senza di loro la separazione massima è 0,122;
 - per le altre cinque categorie vincono gli stessi pochi lotti da riusare nei NIL di Affori, Maciachini e Niguarda;
-- nessun lotto è robusto;
-- tutte le categorie sono sensibili al filtro sui lotti da riusare (F4), alla normalizzazione (N1) e al verso della densità (D1);
-- per gli anziani soli conta anche la regola della cura (S8).
+- nessun lotto è "robusto", ma solo a causa della normalizzazione min–max: ai filtri reggono;
+- l'etichetta "sensibile ai filtri" viene da F4 ed è meccanica (Spearman ≥ 0,9 tranne che per gli anziani soli);
+- le scelte che spostano di più sono il verso della densità (D1), la normalizzazione (N1) e, per gli anziani soli, la regola della cura (S8).
 
 Va letta come probabilità con intervalli, non come classifica.
 
 ## 6. Limiti
 - **Limiti di A2, ereditati:** A-V1 "non passa", A-V2 da fare; censura a 150 min; orari programmati senza ritardi; nidi 2018/19. I 4 lotti oltre 1.200 s contano poco qui ($a^{(10)}\approx0$; F7 non cambia nulla).
-- **Sovrapposizione cura / `t_mmg`.** Nella base il medico entra sia nel criterio 0 sia nel criterio 3, per gli anziani soli e per il 23% di "nessuna categoria". C3m mostra che sposta poco; S8 mostra che la regola della cura sposta molto gli anziani soli (Spearman 0,69).
-- **"Tutti" con α = (1,1,1,1,1).** Lettura letterale della pre-registrazione [I].
-- **Arrotondamento di `t_medio`** a 0,001 min nel CSV di A2: 12 pari merito artificiali nel criterio 3, scarto ≤ 0,005 nel percentile.
+- **Sovrapposizione cura / `t_mmg`.** Con la regola (b) il criterio 0 degli anziani soli è identico per tutti i nuclei e coincide quasi con `t_mmg` (peso atteso del medico circa 0,37); riguarda anche il 23% "solo cura" di "nessuna categoria". C3m ne toglie solo la parte minore; la misura è S8 (Spearman 0,69 per gli anziani soli). Nel confronto questi nuclei vanno letti sempre con la cella S8.
+- **"Tutti" con α = (1,1,1,1,1)** [H]: scelta né pre-registrata né nella deviazione, nel codice dalle 19:44Z del 29/11, prima della fine della prova a vuoto. Con la mistura delle forme (α₀ = 2 per il 23,8% dei nuclei) max $|\Delta a^{(10)}|$ 0,0205, max $|\Delta b^1|$ 0,0076, Spearman 0,994, stessi tre lotti con $a^{(10)}\ge0{,}5$ [V, REVISIONE M1]. Non conta per il confronto: il preparatore usa i pesi individuali.
+- **Arrotondamento di `t_medio`** a 0,001 min nel CSV di A2 [V, A2 run.py r. 426]: 12 valori ripetuti, scarto ≤ 0,005 nel percentile. Innocuo.
+- **C1 a 6 decimali nelle corse del 01–07/12** (revisione D1): corretto con la riscrittura a precisione piena, senza cambiare valori (scarto ≤ 5·10⁻⁷); l'errore toccava solo $\lfloor3\tilde x\rfloor$ per i valori 1/3, e fra le celle del preparatore solo E00347 in F3.
+- **Tracciabilità della deviazione** [L, REVISIONE M5]: il commit 7340de4 non nomina A1 e "prima di modificare `run.py`" non si può verificare; verificato invece l'ordine rispetto ai calcoli (prova a vuoto alle 19:42:30Z, dopo il commit delle 19:39:21Z).
 - **Valore: verso della densità.** È ancora la scelta che pesa di più (D1: Spearman 0,50–0,64). "Densità alta = meglio" non è neutrale.
 - **Granularità NIL.** I criteri 2 e 4 sono costanti nel NIL: lotti quasi gemelli (R00051 e R00046) si dividono $b^1$ e la confidenza. La lettura per gruppi resta consigliata.
 - **Utilità solo additiva**, senza i termini di sforamento α e λ [H, prereg §4].
@@ -279,10 +286,11 @@ Testo completo in `REVISIONE.md` (`revisore-metodologico`; altra istanza dello s
 - **Ordine:** D1 prima del congelamento del preparatore; D2 e D3 (solo testo) prima di citare C2 nella tesi.
 
 ## 8. Cosa passa alla prova successiva
-- **Al preparatore (B0–B6).**
-  - `tabelle/criteri_2_4.csv` (SHA-256 `3786cc55…aaab`): `x2_verde`, `x3_servizi`, `x4_densita`, fissi sui 345.
-  - `tabelle/percentile_per_bacino.csv` (`356f611c…45b4`): nelle celle "lotti" si usa `x_ricalcolato` (DA-2), alle varianti F3_senza_AdP (32 lotti AdP nel bacino), F4_senza_riuso e F5_con_GFU. "4_arrivi" è solo una sensibilità di A1.
-  - `tabelle/nil.csv` (`a231ec6b…aae9`).
-  - I criteri 0 e 1 il preparatore li calcola dalle consegne di A2 e della Base E (congiunta §3.0).
+- **Al preparatore (B0–B6).** Dopo la revisione D1, file a precisione piena:
+  - `tabelle/criteri_2_4.csv`, SHA-256 `0d02aadd0c7734cc0422378e16c4434f2580f4d356791cc2312085c255d182aa`: `x2_verde`, `x3_servizi`, `x4_densita`, fissi sui 345;
+  - `tabelle/percentile_per_bacino.csv`, SHA-256 `6c3871eb0f2a0591a33d3a47b6e8a4572910de3f4002da41dbbf4eeae1d5132a`: nelle celle "lotti" si usa `x_ricalcolato` (DA-2), alle varianti F3_senza_AdP, F4_senza_riuso e F5_con_GFU; "4_arrivi" è solo una sensibilità di A1;
+  - `tabelle/nil.csv`, SHA-256 `a231ec6b…aae9`;
+  - gli hash precedenti (`3786cc55…`, `356f611c…`) sono superati;
+  - i criteri 0 e 1 il preparatore li calcola dalle consegne di A2 e della Base E (congiunta §3.0).
 - **Al confronto** (DECISIONI 1/12, D2): la sovrapposizione cura / `t_mmg` è dichiarata qui, con le varianti C3m e S8. S8 è la cella di robustezza per gli anziani soli.
-- **Alla tesi** (non citare prima della revisione): con tutti i criteri la "classifica dei lotti per categoria" esiste solo come distribuzione. Pochi lotti da riusare hanno $a^{(10)}$ fra 0,5 e 0,8 e nessuno regge ai filtri e alle normalizzazioni. Le scelte a monte (quali lotti entrano, come si normalizza, il verso della densità, la regola della cura) spostano gli esiti più dei pesi. Coincide con l'avvertenza del CONFRONTO, riga C [S].
+- **Alla tesi** (non citare prima della chiusura delle correzioni): con tutti i criteri la "classifica dei lotti per categoria" esiste solo come distribuzione. Pochi lotti da riusare hanno $a^{(10)}$ fra 0,5 e 0,8 e nessuno regge alla normalizzazione min–max. Le scelte che spostano di più gli esiti sono il verso della densità, la normalizzazione e, per gli anziani soli, la regola della cura; i filtri sul bacino contano solo quando tolgono un'intera classe di lotti (F4), e in modo meccanico. La separazione fra categorie viene quasi tutta dalla regola della cura (b), non dall'eterogeneità delle ancore. Coincide in parte con l'avvertenza del CONFRONTO, riga C [S].
