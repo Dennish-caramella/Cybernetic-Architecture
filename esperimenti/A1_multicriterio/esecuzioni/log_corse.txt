@@ -389,3 +389,5 @@ F4_senza_riuso giovani coppie
 F4_senza_riuso nessuna categoria
 F4_senza_riuso tutti
 F5_con_GFU famiglie con figli minorenni
+--- ripresa dopo riavvio (corsa 2 interrotta di nuovo), 2026-12-07T20:58:10Z
+corsa 2 inizio 2026-12-07T20:58:10Z

@@ -4,6 +4,7 @@ Una riga per giorno, dal più recente. Le date vengono dal registro storico e da
 
 | Giorno | Cosa è stato fatto | Dove |
 |---|---|---|
+| 2026-12-01/07 | Decisioni di Dennis (A2 accettata con limiti; riserve proporzionali ai richiedenti); preparatore 1-ter e 1-quater con revisioni; B0–B6 e valutatore adattati al simulatore definitivo, opzione `--rigioco` comune; unione dei sigilli; G3_veri_astratti fuori dal repo; interruzioni per limiti d'uso | `esperimenti/preparatore/`, `B*_*/`, `confronto/` |
 | 2026-11-30/12-01 | Revisione del preparatore (non passa: B6 vedeva 20 lotti, veri esposti, veti lenti) e fase 1-bis con registro e rigioco; revisione 1-bis (passa con correzioni); B0, B1, B2, B3, B5, B6 e valutatore sviluppati e adattati; B2 riserve 'un nucleo, un posto'; potenza congiunta 0,43 dichiarata; A2 esecuzioni 4–5 (non passa); A1 secondo tempo avviato; più interruzioni per limiti d'uso | `esperimenti/preparatore/`, `B*_*/`, `confronto/`, `A2_accessibilita/` |
 | 2026-11-29 | A4: revisioni, decisioni di Dennis (8 punti) registrate, `aggiorna` corretto ed esiti verificati invariati; A2: non passa, revisione, deviazione 01 e riesecuzione con correzioni legittime; scheda cieca A-V2 per Dennis; preparatore fase 1 (12/12); avviati revisione del preparatore, B0–B6 in sviluppo e valutatore | `esperimenti/A2_accessibilita/`, `A4_raccomandazione/`, `preparatore/` |
 | 2026-11-28 | Base P v4 congelata (struttura; reddito non validato) per decisione di Dennis; pre-registrazione congiunta #20: bozza, 17 + 8 decisioni di Dennis, revisione (G1–G6 corretti), pilota a utilità finte, congelata; avvio A1–A4 | `esperimenti/prereg/`, `esperimenti/prereg_pilota/` |
@@ -26,4 +27,4 @@ Una riga per giorno, dal più recente. Le date vengono dal registro storico e da
 | 2026-10-10 | Rilettura integrale delle schede 01–24; second brain v1/v2; audit | `secondo_cervello/mappe/`, `secondo_cervello/fonti/AUDIT_CARTELLA_2026-10-10.md` |
 | 2026-10-07 | Gioco "regole comuni" (data del file, non accertata altrimenti) | `prove/archivio/2026-10-07_gioco/` |
 
-Ultimo aggiornamento del giornale: 2026-12-01.
+Ultimo aggiornamento del giornale: 2026-12-07.
