@@ -1,0 +1,17 @@
+{
+ "stato": "A2 accettata con limiti dichiarati (DECISIONI 1/12, D1-D2): esito condizionato a quei limiti",
+ "2121-2122": {
+  "max_abs_delta_a10": 0.00538999999999995,
+  "max_abs_delta_b1": 0.0037599999999999856
+ },
+ "2121-2123": {
+  "max_abs_delta_a10": 0.005909999999999971,
+  "max_abs_delta_b1": 0.0034500000000000086
+ },
+ "2122-2123": {
+  "max_abs_delta_a10": 0.0045099999999999585,
+  "max_abs_delta_b1": 0.003039999999999987
+ },
+ "soglia": 0.011,
+ "passa": true
+}
