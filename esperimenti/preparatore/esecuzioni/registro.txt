@@ -20,3 +20,4 @@ Registro del preparatore (fase 1, 2026-11-29). Solo seme FINTO 12345 e ingressi 
 16. Fase 1-quater (1/12): R1, R2 e minori (esecuzioni/03_fase1quater.txt); 25 test su 25.
 17. A1 secondo tempo negli ingressi (7/12); criterio 3 provvisorio tolto; esempio rigenerato (cambia solo lotti_x per arrotondamento); comando verifica; ESECUZIONE_VERA.md; 26 test su 26.
 2026-12-07T21:57:16Z coordinatore: hash di A1 aggiornati in prepara.py (C1 a precisione piena: percentile_per_bacino 6c3871eb…, criteri_2_4 0d02aadd…); esempio rigenerato con veri finti in /tmp/claude-0/-home-user-cybernetic-architecture/00956dea-f52c-5f84-b51d-e92faf8bfd02/scratchpad/prep_test0/v; test_prepara: tutti passano.
+2026-12-07T21:58:12Z coordinatore: PASSO VERI eseguito dal coordinatore (S solo nella sua shell, mai a un agente). MANIFEST.json dei veri: SHA-256 5cf1f6b480e79fdfafd90481c73d552f002a9eb829056999acfeb8db01f3f84b, seme_vero = true. Registrato prima di ogni uso (congiunta §5.2 p.2).
