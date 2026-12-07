@@ -168,3 +168,47 @@ H-V25 Cella "t̄ con i non raggiungibili esclusi" (decisione 1/12 p.1): G1 e G2,
 - Test (1/12): 26 controlli su 26 passano sull'istanza d'esempio rigenerata, con il campo accesso_fermata_s vero dell'esempio, e in
   più su valori costruiti per far comparire anche la fascia 850–1.200; la cella "tbar_raggiungibili" è un alias dell'istanza G2
   d'esempio [H-T1]. Veri finti con MANIFEST param_base_G2 2f2248a4…7d06.
+
+9. AGGIORNAMENTO 2026-12-01 (simulatore definitivo 1-quater: nuclei_sim.py 3fdb8c90…, controlla_registro.py f304c6c1…,
+   rigioco_pulito.sh a7759bf1…, INTERFACCIA 1-quater; prima di ogni sigillo e di ogni esito vero). Sostituisce H-V22 e H-V23 dove
+   diversi.
+H-V26 (b) Controllo del codice: segue la "difesa 3" in testa a INTERFACCIA 1-quater. Comando: `valuta.py codice <cartella del metodo>
+      [<moduli locali importati, es. A4> ...]`. Due liste:
+      - "vietati" (nessun uso legittimo in un metodo):
+        · nuclei_sim._… / ns._… e `from nuclei_sim import _…`;
+        · __closure__, __globals__, __code__;
+        · import di gc, inspect, weakref, ctypes, importlib; sys.modules; finalize; __import__;
+        · import di veri o prepara; P_popolazione_v4; run.py; G3_veri_astratti; prereg_pilota;
+        · i nomi PREP_VERI, PREP_REGISTRO, PREP_REGISTRA, PREP_AGENTE, PREP_ISTANZE, PREP_SEME;
+        · os.putenv, os.unsetenv, scritture su os.environ;
+        · os._exit, signal;
+        · percorsi esperimenti/B<n> e _cache/(preparatore|sigilli|P_popolazione).
+      - "da leggere a mano" (possono essere legittimi):
+        · accesso `.<nome>` a uno dei nomi "_" definiti in nuclei_sim e in Corsa, letti dal sorgente congelato (cattura gli alias
+          del modulo);
+        · __dict__, vars(, getattr(, setattr(;
+        · letture di os.environ/getenv; sys.exit; exec/eval/compile; subprocess, os.system;
+        · ogni scrittura (open, np.save*, to_csv/…, pickle, shutil, os.replace/rename/remove/makedirs) e ogni lettura (open,
+          np.load, pd.read_, json.load, glob, Path, listdir/walk);
+        · /tmp, HOME/expanduser, _cache.
+      Una riga che contiene un nome vietato va solo fra le "vietate". Una scrittura è ammessa solo sotto sigillo/; una lettura solo
+      da istanze, basi congelate, esperimenti/prereg/ e cartella del metodo. Lo decide la lettura a mano, il cui esito va nel report.
+      Limite [I]: una scansione per espressioni non vede un codice offuscato (es. nomi composti a runtime). Per questo getattr,
+      exec ed eval vanno sempre fra le righe da leggere, e la difesa 1 (rigioco) resta il controllo che conta per gli usi ingenui.
+H-V27 (a) Riesecuzione pulita completa. Comando: `valuta.py pulito <PREP_REGISTRO> <agente> <SIGILLO.txt> <esito relativo alla
+      cartella del codice> <commit> <istanze> <comando> <percorsi git…>`. È conforme solo se valgono tutte e tre le condizioni:
+      (1) `controlla_registro.py <PREP_REGISTRO>/<agente> --R 500` sulle 4 celle principali non trova problemi (file attesi e
+          nessun estraneo, catena di hash, contratto, membri dei veti ricostruibili, blob integri);
+      (2) `rigioco_pulito.sh` estrae dal commit il solo codice indicato (metodo, nuclei_sim.py, A4 se serve), con ambiente vuoto,
+          senza PREP_VERI, con PREP_REGISTRO e PREP_AGENTE del registro, e il comando termina con codice 0 (una chiamata fuori
+          contratto o non registrata alza PermissionError);
+      (3) lo SHA-256 per replica dell'esito del rigioco coincide con SIGILLO.txt.
+      Le 20 repliche per cella principale restano quelle di `valuta.py repliche <S>` (H-V22). Il comando del metodo deve limitarsi a
+      quelle repliche: la scelta del sottoinsieme è nel comando passato.
+- PREP_REGISTRO è obbligatoria e le variabili PREP_* si leggono all'import di nuclei_sim. Il valutatore imposta l'ambiente prima di
+  importarlo (anche nei test) e lancia il controllo del registro e il rigioco come processi separati.
+- Test (1/12, simulatore 1-quater): 27 controlli su 27 passano. In particolare, t13 esegue un metodo finto (B5, "primo della
+  lista") prima con i veri, che scrive il registro, poi con rigioco_pulito.sh dal commit HEAD, con il solo nuclei_sim.py, senza
+  veri. L'esito è conforme. Diventa non conforme con un file estraneo nel registro, o con una chiamata fuori contratto nel
+  rigioco (PermissionError).
+  t12 controlla la difesa 3: 11 righe vietate su 11 trovate, 5 da leggere su 5; il metodo pulito non ha righe vietate.

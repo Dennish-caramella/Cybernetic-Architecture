@@ -1,0 +1,13 @@
+{
+ "stato": "A2 accettata con limiti dichiarati (DECISIONI 1/12, D1-D2): esito condizionato a quei limiti",
+ "criteri_2_4.csv": "3786cc55fa6de1246e79324dff482ef9395bc50f840dfde989b27110b497aaab",
+ "nil.csv": "a231ec6b1fe61ec471981d07ca7f87ca04e0c67da3f140ac64a2ffcd173caae9",
+ "percentile_per_bacino.csv": "356f611c6e80cf65c66e2aed278a56e31722c58d855d8f59c1d6c0dc1ecd45b4",
+ "smaa.csv.gz": "38faae14d11e9b2db26355ff5c1a8bc1bfafb370e97f18c0e6f1cbac07bb5193",
+ "dominanza_V_media.csv": "8a886ccda66b12337b323f6b3f0dda66a8082159d0612dc13eb6f86b4b73997d",
+ "stabilita.csv": "31f01ba10fb395a15d7ad59f20b3683ad519392a0af5ed54a9373553aefea44c",
+ "etichette_lotti.csv": "df2394375141a0d7d8372d557201f6291e7338733bf92185488e016ae3e601ac",
+ "etichette_categorie.csv": "cc11a259ef92dd03330df91563f2ca8261e1043bfc35f95eb081d9807b54aacf",
+ "sovrapposizione_A2.json": "41e0f4d7faa8058e587fd5a1356db1bfc2fe8423029e8297335d47edbaa22da1",
+ "sobol.csv": "55cf0a50523ce291721b5a9ff591f3ab2ccc34f9630e778d777e107f1b7914a1"
+}

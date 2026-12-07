@@ -276,3 +276,116 @@ C_cubo tutti
 C_bandi_deserti famiglie con figli minorenni
 C_bandi_deserti anziani soli
 C_bandi_deserti giovani soli e nuovi arrivati
+C_bandi_deserti studenti fuori sede
+C_bandi_deserti giovani coppie
+C_bandi_deserti nessuna categoria
+C_bandi_deserti tutti
+C_tarata_q05 famiglie con figli minorenni
+C_tarata_q05 anziani soli
+C_tarata_q05 giovani soli e nuovi arrivati
+C_tarata_q05 studenti fuori sede
+C_tarata_q05 giovani coppie
+C_tarata_q05 nessuna categoria
+C_tarata_q05 tutti
+C_tarata_q95 famiglie con figli minorenni
+C_tarata_q95 anziani soli
+C_tarata_q95 giovani soli e nuovi arrivati
+C_tarata_q95 studenti fuori sede
+C_tarata_q95 giovani coppie
+C_tarata_q95 nessuna categoria
+C_tarata_q95 tutti
+V_media famiglie con figli minorenni
+V_media anziani soli
+V_media giovani soli e nuovi arrivati
+V_media studenti fuori sede
+V_media giovani coppie
+V_media nessuna categoria
+V_media tutti
+W1_dirichlet1 famiglie con figli minorenni
+W1_dirichlet1 anziani soli
+W1_dirichlet1 giovani soli e nuovi arrivati
+W1_dirichlet1 studenti fuori sede
+W1_dirichlet1 giovani coppie
+W1_dirichlet1 nessuna categoria
+W1_dirichlet1 tutti
+F7_senza_mal_serviti famiglie con figli minorenni
+F7_senza_mal_serviti anziani soli
+F7_senza_mal_serviti giovani soli e nuovi arrivati
+F7_senza_mal_serviti studenti fuori sede
+F7_senza_mal_serviti giovani coppie
+F7_senza_mal_serviti nessuna categoria
+F7_senza_mal_serviti tutti
+C3m_servizi_senza_medico famiglie con figli minorenni
+C3m_servizi_senza_medico anziani soli
+C3m_servizi_senza_medico giovani soli e nuovi arrivati
+C3m_servizi_senza_medico studenti fuori sede
+C3m_servizi_senza_medico giovani coppie
+C3m_servizi_senza_medico nessuna categoria
+C3m_servizi_senza_medico tutti
+S8_medico_residenza famiglie con figli minorenni
+S8_medico_residenza anziani soli
+S8_medico_residenza giovani soli e nuovi arrivati
+S8_medico_residenza studenti fuori sede
+S8_medico_residenza giovani coppie
+S8_medico_residenza nessuna categoria
+S8_medico_residenza tutti
+V0_senza_criterio0 famiglie con figli minorenni
+V0_senza_criterio0 anziani soli
+V0_senza_criterio0 giovani soli e nuovi arrivati
+V0_senza_criterio0 studenti fuori sede
+V0_senza_criterio0 giovani coppie
+V0_senza_criterio0 nessuna categoria
+V0_senza_criterio0 tutti
+sobol famiglie con figli minorenni
+sobol anziani soli
+sobol giovani soli e nuovi arrivati
+sobol studenti fuori sede
+sobol giovani coppie
+sobol nessuna categoria
+sobol tutti
+/home/user/cybernetic-architecture/esperimenti/A1_multicriterio/run.py:305: Pandas4Warning: Starting with pandas version 4.0 all arguments of max will be keyword-only.
+  p = p[p.max(1) >= .1].sort_values("tutti", ascending=False)
+
+real	40m14.422s
+user	25m37.294s
+sys	9m35.020s
+corsa 1 fine 2026-12-01T20:44:36Z
+corsa 2 inizio 2026-12-01T20:44:36Z
+/home/user/cybernetic-architecture/esperimenti/A1_multicriterio/run.py:44: Pandas4Warning: Starting with pandas version 4.0 all arguments of mean will be keyword-only.
+  c3["t_medio_c3m"] = c3[["t_nido", "t_infanzia", "t_primaria", "t_sec1"]].mean(1)  # variante C3m [H], deviazione §4
+principale famiglie con figli minorenni
+principale anziani soli
+principale giovani soli e nuovi arrivati
+principale studenti fuori sede
+principale giovani coppie
+principale nessuna categoria
+principale tutti
+F1_con_E00170 famiglie con figli minorenni
+F1_con_E00170 anziani soli
+F1_con_E00170 giovani soli e nuovi arrivati
+F1_con_E00170 studenti fuori sede
+F1_con_E00170 giovani coppie
+F1_con_E00170 nessuna categoria
+F1_con_E00170 tutti
+F2_con_riuso_cap0 famiglie con figli minorenni
+F2_con_riuso_cap0 anziani soli
+F2_con_riuso_cap0 giovani soli e nuovi arrivati
+F2_con_riuso_cap0 studenti fuori sede
+F2_con_riuso_cap0 giovani coppie
+F2_con_riuso_cap0 nessuna categoria
+F2_con_riuso_cap0 tutti
+F3_senza_AdP famiglie con figli minorenni
+F3_senza_AdP anziani soli
+F3_senza_AdP giovani soli e nuovi arrivati
+F3_senza_AdP studenti fuori sede
+F3_senza_AdP giovani coppie
+F3_senza_AdP nessuna categoria
+F3_senza_AdP tutti
+F4_senza_riuso famiglie con figli minorenni
+F4_senza_riuso anziani soli
+F4_senza_riuso giovani soli e nuovi arrivati
+F4_senza_riuso studenti fuori sede
+F4_senza_riuso giovani coppie
+F4_senza_riuso nessuna categoria
+F4_senza_riuso tutti
+F5_con_GFU famiglie con figli minorenni

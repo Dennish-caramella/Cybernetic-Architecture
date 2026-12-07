@@ -1,5 +1,5 @@
 {
- "stato": "PROVVISORIO: consegne di A2 non accettate (A2 NON PASSA); esito condizionato alla decisione di Dennis",
+ "stato": "A2 accettata con limiti dichiarati (DECISIONI 1/12, D1-D2): esito condizionato a quei limiti",
  "spearman_cura_t_mmg_A2": 0.994356417704577,
  "quota_solo_cura": {
   "anziani soli": 1.0,

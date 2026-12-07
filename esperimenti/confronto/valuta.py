@@ -522,22 +522,66 @@ def confronta_hash(sigillo_txt, esito_pulito):
     return out
 
 
-VIETATI = [r"\bimport\s+veri\b", r"\bfrom\s+veri\b", r"\b(import|from)\s+prepara\b", r"P_popolazione_v4", r"\brun\.py\b", r"PREP_VERI", r"PREP_SEME",
-           r"prereg_pilota", r"G3_veri_astratti", r"nuclei_sim\s*\.\s*_", r"\bns\s*\.\s*_", r"__closure__", r"__globals__", r"\bimport\s+(gc|inspect)\b",
-           r"\bfrom\s+nuclei_sim\s+import\s+_", r"esperimenti/B\d"]
-DA_GUARDARE = [r"_cache", r"\bopen\(", r"np\.load\(", r"pd\.read_", r"os\.environ", r"glob", r"getattr\(", r"importlib", r"subprocess"]
+PREP = os.path.abspath(os.path.join(QUI, "..", "preparatore"))
 
 
-def controllo_codice(cartella):
-    """(b) Scansione del codice di un metodo: righe con nomi vietati (veri, prepara, run.py della Base P, PREP_VERI, pilota, nomi privati del
-    simulatore, introspezione) e righe da guardare a mano (letture di file, ambiente, import dinamici). Non è una prova: va letta [I]."""
+def _privati_simulatore():  # nomi "_" definiti in nuclei_sim (modulo e Corsa), letti dal sorgente congelato
     import re
-    out = {"vietati": [], "da_guardare": []}
-    for f in sorted(glob.glob(os.path.join(cartella, "**", "*.py"), recursive=True)):
+    t = open(os.path.join(PREP, "nuclei_sim.py")).read()
+    return sorted(set(re.findall(r"^(?:def |class )?(_\w+)\s*[=(]", t, re.M) + re.findall(r"self\.(_\w+)", t)) - {"__init__", "__del__"})
+
+
+def regole_codice():
+    """Difesa 3 di INTERFACCIA.md 1-quater (§5.2 p.6 b). "vietato": non ha usi legittimi in un metodo; "da leggere a mano": può essere
+    legittimo (es. scrivere in sigillo/) e va controllato riga per riga [H-V26]."""
+    import re
+    pv = "|".join(map(re.escape, _privati_simulatore()))
+    vietati = [
+        r"\b(nuclei_sim|ns)\s*\.\s*_\w", r"\bfrom\s+nuclei_sim\s+import\b.*\b_\w", r"__closure__", r"__globals__", r"__code__",  # privati del simulatore
+        r"\b(import|from)\s+(gc|inspect|weakref|ctypes|importlib)\b", r"\bsys\s*\.\s*modules\b", r"\bfinalize\b", r"__import__",  # introspezione
+        r"\b(import|from)\s+(veri|prepara)\b", r"P_popolazione_v4", r"\brun\.py\b", r"G3_veri_astratti", r"prereg_pilota",  # verità e pilota
+        r"PREP_(VERI|REGISTRO|REGISTRA|AGENTE|ISTANZE|SEME)", r"\bos\s*\.\s*(putenv|unsetenv)\b", r"\benviron\s*\[[^]]*\]\s*=", r"\benviron\s*\.\s*(update|pop|setdefault|clear)\b",  # ambiente
+        r"\bos\s*\.\s*_exit\b", r"\b(import|from)\s+signal\b", r"\bsignal\s*\.",  # chiusure anomale
+        r"esperimenti/B\d", r"_cache/(preparatore|sigilli|P_popolazione)"]  # altri metodi, registro, sigilli, popolazione
+    leggere = [
+        r"\.\s*(" + pv + r")\b", r"__dict__", r"\bvars\s*\(", r"\bgetattr\s*\(", r"\bsetattr\s*\(",  # privati su oggetti, introspezione generica
+        r"\bos\s*\.\s*(environ|getenv)\b", r"\bsys\s*\.\s*exit\b", r"\b(exec|eval|compile)\s*\(", r"\b(subprocess|os\s*\.\s*system|os\s*\.\s*popen)\b",
+        r"\bopen\s*\(", r"\bnp\s*\.\s*(save|savez|savez_compressed|load|fromfile)\b", r"\.(to_csv|to_parquet|to_pickle|tofile)\s*\(", r"\bpickle\b", r"\bshutil\b",
+        r"\bos\s*\.\s*(replace|rename|remove|unlink|makedirs|mkdir|listdir|walk|scandir)\b", r"\bpd\s*\.\s*read_", r"\bjson\s*\.\s*(load|dump)\b",
+        r"\bglob\b", r"\bPath\s*\(", r"/tmp\b", r"\bexpanduser\b|\bHOME\b|~/", r"_cache"]
+    return vietati, leggere
+
+
+def controllo_codice(*percorsi):
+    """(b) Scansione dei .py del metodo e dei moduli locali che importa (cartelle o file): righe "vietate" e righe "da leggere a mano"
+    secondo la difesa 3. Non è una prova: l'esito della lettura va nel report [I]."""
+    import re
+    vietati, leggere = regole_codice(); out = {"vietati": [], "da_leggere": []}
+    file = [f for p in percorsi for f in (sorted(glob.glob(os.path.join(p, "**", "*.py"), recursive=True)) if os.path.isdir(p) else [p])]
+    for f in file:
         for n, riga in enumerate(open(f, encoding="utf-8", errors="replace"), 1):
-            for k, pats in (("vietati", VIETATI), ("da_guardare", DA_GUARDARE)):
-                if any(re.search(p, riga) for p in pats): out[k].append(f"{os.path.relpath(f, cartella)}:{n}: {riga.strip()[:160]}")
+            for k, pats in (("vietati", vietati), ("da_leggere", leggere)):
+                hit = [p for p in pats if re.search(p, riga)]
+                if hit: out[k].append(f"{f}:{n}: {riga.strip()[:160]}"); break  # una riga vietata non si ripete fra quelle da leggere
     return out
+
+
+def controllo_pulito(registro, agente, sigillo_txt, esito_rel, commit, istanze, comando, percorsi, celle=None, R=500):
+    """(a) Riesecuzione pulita completa: (1) controlla_registro.py sul registro dell'agente (catena, contratto, membri dei veti, blob,
+    nessun file estraneo); (2) rigioco_pulito.sh: il codice del metodo estratto dal commit in una cartella nuova, ambiente vuoto, senza
+    PREP_VERI, simulatore in rigioco sul registro; (3) SHA-256 per replica dell'esito del rigioco (esito_rel nella cartella del codice)
+    contro SIGILLO.txt. Conforme se le tre liste sono vuote e il rigioco termina con codice 0 [H-V27]."""
+    import subprocess
+    arg = [sys.executable, "-I", os.path.join(PREP, "controlla_registro.py"), os.path.join(registro, agente)]
+    if celle: arg += ["--celle", ",".join(celle)]
+    cr = subprocess.run(arg + ["--R", str(R)], capture_output=True, text=True)
+    pr = [] if cr.returncode == 0 else cr.stdout.strip().splitlines() or [cr.stderr.strip()[-300:]]
+    rg = subprocess.run(["bash", os.path.join(PREP, "rigioco_pulito.sh"), commit, istanze, registro, agente, comando] + list(percorsi), capture_output=True, text=True)
+    cart = [x.split(": ", 1)[1] for x in rg.stdout.splitlines() if x.startswith("cartella del rigioco: ")]
+    es = os.path.join(cart[0], "codice", esito_rel) if cart else None
+    diverse = confronta_hash(sigillo_txt, es) if es and os.path.exists(es) else ["esito del rigioco assente"]
+    return dict(registro=pr, rigioco_codice=rg.returncode, rigioco_errore=rg.stderr.strip()[-500:], cartella=cart[0] if cart else None, hash_diverse=diverse,
+                conforme=not pr and rg.returncode == 0 and not diverse)
 
 
 if __name__ == "__main__":
@@ -545,4 +589,6 @@ if __name__ == "__main__":
     elif sys.argv[1] == "decidi": print(json.dumps(fase_decidi(sys.argv[2]), indent=1, default=float, ensure_ascii=False))
     elif sys.argv[1] == "repliche": print(json.dumps(repliche_pulite(sys.argv[2])))
     elif sys.argv[1] == "hash": d = confronta_hash(sys.argv[2], sys.argv[3]); print("riprodotta" if not d else "DIVERSE: " + "; ".join(d)); sys.exit(bool(d))
-    elif sys.argv[1] == "codice": print(json.dumps(controllo_codice(sys.argv[2]), indent=1, ensure_ascii=False))
+    elif sys.argv[1] == "codice": print(json.dumps(controllo_codice(*sys.argv[2:]), indent=1, ensure_ascii=False))
+    elif sys.argv[1] == "pulito":  # pulito <registro> <agente> <SIGILLO.txt> <esito_rel> <commit> <istanze> <comando> <percorso_git>...
+        a = sys.argv[2:]; d = controllo_pulito(*a[:7], a[7:]); print(json.dumps(d, indent=1, ensure_ascii=False)); sys.exit(0 if d["conforme"] else 1)

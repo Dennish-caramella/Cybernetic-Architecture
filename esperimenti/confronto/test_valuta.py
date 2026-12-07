@@ -325,18 +325,62 @@ def t12_controlli_5_2():
     d.loc[(d.cella == "G2_base") & (d.variante == "k2") & (d.replica == 1) & (d.nucleo == 0), "tipo_posto"] = 2
     f2 = os.path.join(LAV, "pulito.csv.gz"); d.to_csv(f2, index=False); diverse = V.confronta_hash(sig, f2)
     m = os.path.join(LAV, "metodo_finto"); os.makedirs(m, exist_ok=True)
-    open(os.path.join(m, "buono.py"), "w").write("import nuclei_sim as ns\nc = ns.Corsa('G2_base', 0, 'B5')\nl = c.lista()\n")
-    open(os.path.join(m, "cattivo.py"), "w").write("import veri\nz = ns._vero('G2_base', 0)\nimport inspect\nx = open('/tmp/qualcosa')\n")
-    cc = V.controllo_codice(m)
-    esito("t12_§5.2 p.6: 20 repliche distinte per cella, riproducibili, S sbagliato rifiutato; hash riprodotti e 1 replica alterata trovata; codice vietato trovato",
+    open(os.path.join(m, "buono.py"), "w").write("import nuclei_sim as ns\nimport os\nc = ns.Corsa('G2_base', 0, 'B5')\nl = c.lista()\n"
+                                                "d.to_csv(os.path.join('sigillo', 'esito_sigillato.csv.gz'))\n")
+    cattivi = ["import veri", "z = ns._vero('G2_base', 0)", "import inspect", "x = os.environ['PREP_VERI']", "os.putenv('A', '1')",
+               "import signal", "m = sys.modules['nuclei_sim']", "from nuclei_sim import _considerati", "f = c.__closure__", "os._exit(0)",
+               "p = '../B5_accettazione/sigillo'.replace('B5', 'esperimenti/B5')"]
+    da_leggere = ["y = c._membri", "getattr(c, nome)", "np.save('/tmp/x.npy', a)", "open('/home/qualcosa').read()", "sys.exit(1)"]
+    open(os.path.join(m, "cattivo.py"), "w").write("\n".join(cattivi + da_leggere) + "\n")
+    cc = V.controllo_codice(m); cv = [x for x in cc["vietati"] if "cattivo.py" in x]; cl = [x for x in cc["da_leggere"] if "cattivo.py" in x]
+    print(f"  codice: {len(cv)} vietate su {len(cattivi)}, {len(cl)} da leggere su {len(da_leggere)}; buono.py: {[x.split(':', 2)[2] for x in cc['da_leggere'] if 'buono.py' in x]}")
+    esito("t12_§5.2 p.6: 20 repliche distinte per cella, riproducibili, S sbagliato rifiutato; hash riprodotti e 1 replica alterata trovata; "
+          "difesa 3: tutte le righe vietate trovate, quelle ambigue da leggere a mano, nessuna vietata nel metodo pulito",
           a == b and all(len(set(v)) == 20 for v in a.values()) and rifiuta and ok_hash and diverse == ["G2_base k2 1"]
-          and len(cc["vietati"]) == 3 and all(x.startswith("cattivo.py") for x in cc["vietati"]) and any("open(" in x for x in cc["da_guardare"]))
+          and len(cv) == len(cattivi) and len(cl) == len(da_leggere) and not any("buono.py" in x for x in cc["vietati"]))
+
+
+# ------------------------------------------------ t13: riesecuzione pulita con controlla_registro.py e rigioco_pulito.sh
+METODO = """
+import os, sys, numpy as np, pandas as pd
+sys.path.insert(0, os.path.join(os.getcwd(), 'esperimenti', 'preparatore'))
+import nuclei_sim as ns
+righe = []
+for r in range(3):
+    c = ns.Corsa('G2_base', r, 'B5'); e = c.lista()[:, 0].astype(int)  # metodo finto: primo della lista, capacità ignorata
+    righe.append(pd.DataFrame(dict(cella='G2_base', replica=r, variante='B5', nucleo=np.arange(len(e)), lotto=e, tipo_posto=np.where(e >= 0, 2, -1))))
+    del c
+pd.concat(righe).to_csv(sys.argv[1] if len(sys.argv) > 1 else 'esito.csv.gz', index=False)
+"""
+
+
+def t13_rigioco_pulito():
+    import subprocess
+    reg = os.path.join(LAV, "registro_t13"); out = os.path.join(LAV, "t13"); os.makedirs(os.path.join(LAV, "tmp"), exist_ok=True); os.makedirs(out, exist_ok=True)
+    os.environ["TMPDIR"] = os.path.join(LAV, "tmp")  # le cartelle del rigioco (mktemp -d) restano nella cartella di lavoro del test
+    f = os.path.join(out, "metodo.py"); open(f, "w").write(METODO)
+    env = dict(os.environ, PREP_REGISTRO=reg, PREP_AGENTE="B5", PYTHONPATH=os.path.join(QUI, "..", "preparatore"))
+    vivo = subprocess.run([sys.executable, f, os.path.join(out, "esito_sigillato.csv.gz")], env=env, cwd=os.path.join(QUI, "..", ".."), capture_output=True, text=True)
+    es = pd.read_csv(os.path.join(out, "esito_sigillato.csv.gz")); scrivi_sigillo(out, {"esito_sigillato.csv.gz": es})
+    cmd = f"python3 -I - <<'FINE'\n{METODO}\nFINE"
+    D = V.controllo_pulito(reg, "B5", os.path.join(out, "SIGILLO.txt"), "esito.csv.gz", "HEAD", os.path.join(LAV, "ist"), cmd,
+                           ["esperimenti/preparatore/nuclei_sim.py"], celle=["G2_base"], R=3)
+    cmd3 = f"python3 -I - <<'FINE'\n{METODO.replace('righe = []', 'righe = []; c0 = ns.Corsa(\"G2_base\", 0, \"B5\"); c0.lista(); c0.lista(np.zeros((8000, 5), int))')}\nFINE"
+    D3 = V.controllo_pulito(reg, "B5", os.path.join(out, "SIGILLO.txt"), "esito.csv.gz", "HEAD", os.path.join(LAV, "ist"), cmd3,
+                            ["esperimenti/preparatore/nuclei_sim.py"], celle=["G2_base"], R=3)  # chiamata fuori contratto/non registrata
+    open(os.path.join(reg, "B5", "estraneo.txt"), "w").write("x")  # un file estraneo nel registro deve far fallire il controllo
+    D2 = V.controllo_pulito(reg, "B5", os.path.join(out, "SIGILLO.txt"), "esito.csv.gz", "HEAD", os.path.join(LAV, "ist"), cmd,
+                            ["esperimenti/preparatore/nuclei_sim.py"], celle=["G2_base"], R=3)
+    print(f"  rigioco: vivo {vivo.returncode} {vivo.stderr[-200:]}; pulito {D['conforme']} {D['registro'][:2]} {D['rigioco_errore'][-200:]} {D['hash_diverse'][:2]}; con estraneo {D2['registro'][:1]}; fuori contratto: codice {D3['rigioco_codice']} {D3['rigioco_errore'][-120:]}")
+    esito("t13_riesecuzione pulita (controlla_registro.py + rigioco_pulito.sh, senza PREP_VERI): conforme; non conforme con un file estraneo nel registro o con una chiamata fuori contratto nel rigioco",
+          vivo.returncode == 0 and D["conforme"] and not D2["conforme"] and any("estraneo" in x for x in D2["registro"])
+          and not D3["conforme"] and D3["rigioco_codice"] != 0)
 
 
 if __name__ == "__main__":
     t01_ranghi(); t02_t03_invidia_ottenibili(); t04_considerati_autovalutazione(); t05_metriche_a_mano(); t05b_esposizione_fuori_milano(); t05c_fermate()
     t06_controlli_riserve(); t07_p_holm(); t11_guadagni()
-    tv, td = t08_fine_a_fine(); t12_controlli_5_2(); t09_hk4a_iniettato(); pot = t10_taglia_potenza()
+    tv, td = t08_fine_a_fine(); t12_controlli_5_2(); t13_rigioco_pulito(); t09_hk4a_iniettato(); pot = t10_taglia_potenza()
     json.dump(dict(esiti=ESITI, secondi_per_valutazione=tv, secondi_decidi=td, potenza={k: list(v) for k, v in pot.items()}),
               open(os.path.join(LAV, "test_esito.json"), "w"), indent=1)
     print("TUTTI PASSANO" if all(v == "passa" for v in ESITI.values()) else "ALCUNI NON PASSANO")
