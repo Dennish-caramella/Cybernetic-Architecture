@@ -5,7 +5,7 @@ import gc, gzip, glob, json, os, shutil, subprocess, sys, time
 import numpy as np, pandas as pd
 sys.dont_write_bytecode = True
 QUI = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, QUI)
-os.environ.setdefault("PREP_ISTANZE", os.path.join(QUI, "istanza_esempio")); os.environ["PREP_PROVVISORIO"] = "1"
+os.environ.setdefault("PREP_ISTANZE", os.path.join(QUI, "istanza_esempio"))
 import prepara as pp, nuclei_sim as ns, veri  # noqa: E402
 
 CE, CP, CQ = "PROVVISORIO_G2_base", "PROVVISORIO_piccole", "PROVVISORIO_piccole_q"
@@ -349,6 +349,16 @@ def t26_m5_riserve_richiedenti_a_mano():  # caso costruito a mano: il minimo di 
     ci = np.array([1] * 10 + [5] * 10); assert np.allclose(pp.vettore_riserve(cat, bnd, T, "richiedenti", ci, bi), [0, 0.5, 0, 0, 0, 0, 0.5])
 
 
+def t27_A1_secondo_tempo():  # criteri 2-4 da A1 (secondo tempo): x_ricalcolato per bacino; coerente con criteri_2_4.csv; nessun "4_arrivi"
+    c = pd.read_csv(pp.ingresso(pp.A1_CRITERI)).set_index("id")
+    for pool, n in (("principale", 345), ("F3_senza_AdP", 313), ("F4_senza_riuso", 215), ("F5_con_GFU", 395)):
+        x = pp.percentili(pool); assert len(x) == n and list(x.columns) == ["2", "3", "4"] and x.notna().all().all() and ((x >= 0) & (x <= 1)).all().all()
+    x = pp.percentili("principale"); I = ns.istanza(CE, 0); l = list(I["lotto_id"])
+    assert np.array_equal(I["x3"], c.loc[l, "x3_servizi"].values) and np.array_equal(I["x2"], c.loc[l, "x2_verde"].values) and np.array_equal(I["x4"], c.loc[l, "x4_densita"].values)
+    t = pd.read_csv(pp.ingresso("A2_accessibilita/tabelle/lotti_ordine.csv")); assert set(x.index) == set(t.id[t.in_bacino])
+    assert c.t_medio_servizi.rank().corr(c.x3_servizi.rank()) < -0.99  # invertito: più tempo, x3 più basso
+
+
 def t24_C2_cache_popolazioni():  # le ancore si controllano prima di scrivere in cache e a ogni lettura; SHA-256 registrato
     assert set(pp.POPOLAZIONI) >= {"S5_conviventi", "S9_q05"}
     deve_fallire(lambda: pp.controlla_ancore("S9_q05"), SystemExit)  # S9 ha ancore diverse dalla base
@@ -401,7 +411,7 @@ for f in [t01_hamilton_capacita, t02_riserve, t04_flussi_appaiati, t05_parita, t
           t07_nessuno_stato_esposto, t08_deviazioni_solo_dev, t09_veto_e_ammetti, t10_istanze_piccole_B5, t11_determinismo,
           t12_utilita_omofili_con_esito, t13_D1_stessa_dimensione_di_C, t14_D2_contratto, t15_D2_registro_e_rigioco, t16_D3_costo_veto,
           t17_D5_ingressi, t18_D6_hash_per_variante, t19_D7_popolazioni_scenario, t20_minori, t21_aggiunte_coordinatore,
-          t22_C1_manomissioni, t23_B6_piccole_con_registro, t25_R1_R2, t26_m5_riserve_richiedenti_a_mano, t24_C2_cache_popolazioni]:
+          t22_C1_manomissioni, t23_B6_piccole_con_registro, t25_R1_R2, t26_m5_riserve_richiedenti_a_mano, t27_A1_secondo_tempo, t24_C2_cache_popolazioni]:
     test(f)
 os.makedirs(os.path.join(QUI, "tabelle"), exist_ok=True); json.dump(esito, open(os.path.join(QUI, "tabelle", "test_esito.json"), "w"), indent=1)
 sys.exit(0 if all(v == "passa" for k, v in esito.items() if k.startswith("t")) else 1)

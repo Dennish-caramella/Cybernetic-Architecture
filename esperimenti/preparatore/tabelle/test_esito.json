@@ -13,7 +13,7 @@
  "t13_D1_stessa_dimensione_di_C": "passa",
  "t14_D2_contratto": "passa",
  "t15_D2_registro_e_rigioco": "passa",
- "costo_veto_ms": 0.0185,
+ "costo_veto_ms": 0.0162,
  "membri_nel_lotto": 15,
  "t16_D3_costo_veto": "passa",
  "t17_D5_ingressi": "passa",
@@ -25,5 +25,6 @@
  "t23_B6_piccole_con_registro": "passa",
  "t25_R1_R2": "passa",
  "t26_m5_riserve_richiedenti_a_mano": "passa",
+ "t27_A1_secondo_tempo": "passa",
  "t24_C2_cache_popolazioni": "passa"
 }

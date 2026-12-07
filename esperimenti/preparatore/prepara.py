@@ -5,7 +5,7 @@ esecuzioni/00_preregistrazione.txt). Non esegue metodi. Uso (sempre python3 -I):
   prepara.py conto                                                                 conto_esecuzioni.csv (stima, §5.4)
   PREP_VERI=<scratch> prepara.py esempio                                           istanza_esempio/ con seme FINTO 12345
 Il seme vero si accetta solo se SHA-256(str(S)) = HASH_S; PREP_FINTO=1 ammette un seme finto (le uscite lo dichiarano)."""
-import gzip, hashlib, json, os, sqlite3, sys, tempfile
+import glob, gzip, hashlib, json, os, sqlite3, sys, tempfile
 import numpy as np, pandas as pd
 sys.dont_write_bytecode = True  # niente __pycache__ nelle cartelle congelate
 QUI = os.path.dirname(os.path.abspath(__file__)); ESP = os.path.dirname(QUI)
@@ -26,17 +26,19 @@ POP = os.path.join(ESP, "_cache", "preparatore", "popolazioni")  # richiedenti d
 # Ingressi e SHA-256 dei FILE (D5): ogni lettura li controlla e si ferma se cambiano. Per l'esecuzione vera il coordinatore aggiorna i blocchi
 # marcati DA AGGIORNARE con le consegne finali (A1 secondo tempo, A2 accettata) e registra la modifica come deviazione datata.
 # Nota: per i t̄ A2 pubblica in esito_scenari.json l'hash dei byte dell'array; qui vale l'hash del file .npy.
-A1_PERCENTILE = "A1_multicriterio/tabelle/primo_tempo/percentile_per_bacino.csv"  # DA AGGIORNARE: consegna finale di A1 (con il criterio 3)
+A1_PERCENTILE = "A1_multicriterio/tabelle/percentile_per_bacino.csv"  # A1 secondo tempo (consegnato il 7/12, in revisione)
+A1_CRITERI = "A1_multicriterio/tabelle/criteri_2_4.csv"
 INGRESSI = {
     "P_popolazione_v4/run.py": "a44573bb417b15e05d03ffa31924aae046b21c714ac332b9dc67f10cdbe58386",
     "P_popolazione_v4/tabelle/richiedenti_base.csv.gz": "5afda2b76720202d87db321f38c00f238978557fd12792cc53472f74a5cbd04e",
     "P_popolazione_v4/tabelle/ancore_richiedenti_base.csv.gz": "1c68512f65b834488f5690b7727f18c1e2aab27f9044339cc8b3a00736869c75",
     "L_lotti_v7/lotti_v7.gpkg": "5d464a3c9b3ac195c8f6a3146cff1a5619445a71250c2a9d9f11ab53768d22ac",
-    A1_PERCENTILE: "5c08b0820e17d296be1765241e60a4310f2b0131fd9b4ec1e8834f8581d0a755",  # DA AGGIORNARE (A1 primo tempo)
+    A1_PERCENTILE: "356f611c6e80cf65c66e2aed278a56e31722c58d855d8f59c1d6c0dc1ecd45b4",  # A1 secondo tempo (criteri 2, 3, 4; x_ricalcolato per bacino)
+    A1_CRITERI: "3786cc55fa6de1246e79324dff482ef9395bc50f840dfde989b27110b497aaab",  # A1: x2_verde, x3_servizi, x4_densita sui 345 (controllo)
+    "A1_multicriterio/tabelle/nil.csv": "a231ec6b1fe61ec471981d07ca7f87ca04e0c67da3f140ac64a2ffcd173caae9",  # A1: superficie dei NIL (non letto qui)
     "A3_fattibilita/tabelle/A3_ingresso_metodi.csv": "e43282f4f7b6b28da403d5336621a4d1a0f2e7fddda29cc166e29d057ecb1d5c",
     "A4_raccomandazione/a4.py": "8059aaf1eb48366ba3fa9337e60b1e479c7b261701811e06b72e25837b7ea433",
     "A2_accessibilita/tabelle/lotti_ordine.csv": "122d83816c4d783670a5e941fa39a78312c2c9757b9e4d5a6955bb6a8bde5c66",  # A2 accettata (Dennis, 1/12; esito.json)
-    "A2_accessibilita/tabelle/criterio3_servizi_piedi.csv": "29c96ba0c7f7d2e4000b1e83d48c41a91a82e907bc386288f731daa6293d7970",  # A2 accettata (Dennis, 1/12; esito.json)
     "_cache/A2_accessibilita/out/nuclei_ordine.csv.gz": "60aa24a19979857c2129d4e79a1668b196b3523a86872fefa078a72c069949c0",  # A2 accettata (Dennis, 1/12; esito.json)
     "_cache/A2_accessibilita/out/tbar_base.npy": "12760e73d0be843efa22494f0199fe666a3cec7358218ae01ea91f386b183705",  # A2 accettata (Dennis, 1/12; esito.json)
     "_cache/A2_accessibilita/out/tbar_S8_residenza.npy": "bf73112037b2f04052cc7a208f7ffd2e6654c01aaa9249a3f60c214071d4e7a6",  # A2 accettata (Dennis, 1/12; esito.json)
@@ -145,14 +147,12 @@ def lotti_tutti():  # 433 lotti in ordine di colonna di A2, con capacità (Base 
     d["k"] = np.select([d.classe == "lotto edificabile", d.classe == "lotto da riusare"], [0, 1], 2)
     return d.reset_index()
 
-def percentili(pool):  # A1: x_ricalcolato sul bacino della cella (DECISIONI 28/11 DA-2); criterio 3 PROVVISORIO se A1 non lo ha
+def percentili(pool):  # A1: x_ricalcolato sul bacino della cella (DECISIONI 28/11 DA-2); criterio 3 già invertito; "4_arrivi" non si usa
     p = pd.read_csv(ingresso(A1_PERCENTILE), dtype={"criterio": str})
-    p = p[p.variante == pool]
-    x = p.pivot(index="id", columns="criterio", values="x_ricalcolato")
-    if "3" not in x:
-        if os.environ.get("PREP_PROVVISORIO") != "1": sys.exit("[L] A1 non consegna il criterio 3: arresto (PREP_PROVVISORIO=1 solo per l'esempio)")
-        s = pd.read_csv(ingresso("A2_accessibilita/tabelle/criterio3_servizi_piedi.csv")).set_index("id").t_medio.reindex(x.index).values
-        x["3"] = [((s > v).sum() + 0.5 * ((s == v).sum() - 1)) / (len(s) - 1) for v in s]  # formula di A1, invertita
+    x = p[p.variante == pool].pivot(index="id", columns="criterio", values="x_ricalcolato")
+    if pool == "principale":  # controllo: coincide con criteri_2_4.csv sui 345 lotti
+        c = pd.read_csv(ingresso(A1_CRITERI)).set_index("id").loc[x.index]
+        assert len(x) == 345 and all(np.allclose(x[k], c[v], atol=0) for k, v in (("2", "x2_verde"), ("3", "x3_servizi"), ("4", "x4_densita"))), "A1 incoerente"
     return x[["2", "3", "4"]]
 
 def popolazione(pop):  # richiedenti della popolazione della cella, nell'ordine del file (§2.5), con la precisione del file della base
@@ -448,9 +448,28 @@ def main(a):
     elif a[0] == "conto": conto()
     elif a[0] == "esempio": esempio()
     elif a[0] == "scenario": genera_scenario(a[1])
+    elif a[0] == "verifica": sys.exit(1 if verifica(os.environ["PREP_ISTANZE"], os.environ["PREP_VERI"], "--hash" in a) else 0)
+
+def verifica(dove, veri, hash_completo=False):
+    """Controllo dopo `istanze`: per ogni cella R manifest, stessi veri (manifest_veri, seme_vero), componenti presenti; con
+    hash_completo ricalcola lo SHA-256 di contenuto di ogni componente. Ritorna l'elenco dei problemi."""
+    C = celle(); mv = sha_file(os.path.join(veri, "MANIFEST.json")); sv = json.load(open(os.path.join(veri, "MANIFEST.json")))["seme_vero"]; P = []; comp = set()
+    for k, c in C.items():
+        fs = sorted(glob.glob(os.path.join(dove, k, "r*.json")))
+        if [os.path.basename(f) for f in fs] != [f"r{r:03d}.json" for r in range(c["R"])]: P.append(f"{k}: {len(fs)} manifest invece di {c['R']}")
+        for f in fs:
+            m = json.load(open(f)); comp |= set(m["componenti"].values())
+            if m["par"]["manifest_veri"] != mv or m["par"]["seme_vero"] != sv: P.append(f"{f}: veri diversi"); break
+    for h in sorted(comp):
+        f = os.path.join(dove, "_comp", h + ".npz")
+        if not os.path.exists(f): P.append(f"componente mancante {h}"); continue
+        if hash_completo:
+            with np.load(f) as z: 
+                if sha_arr({k: z[k] for k in z.files}) != h: P.append(f"componente alterato {h}")
+    print("\n".join(P) or f"istanze conformi: {len(C)} celle, {len(comp)} componenti"); return P
 
 def esempio():  # istanza_esempio/ con seme FINTO 12345 e ingressi PROVVISORI (vedi LEGGIMI)
-    os.environ.update(PREP_FINTO="1", PREP_SEME="12345", PREP_PROVVISORIO="1"); veri = os.environ["PREP_VERI"]
+    os.environ.update(PREP_FINTO="1", PREP_SEME="12345"); veri = os.environ["PREP_VERI"]
     os.environ.setdefault("PREP_REGISTRO", tempfile.mkdtemp(prefix="registro_esempio_"))  # m3: mai un registro implicito nel repo
     C = celle(); S, vero = seme(); E = os.path.join(QUI, "istanza_esempio"); os.environ["PREP_ISTANZE"] = E
     scrivi_veri({"G2_base": C["G2_base"]}, S, veri, vero); B = Basi()

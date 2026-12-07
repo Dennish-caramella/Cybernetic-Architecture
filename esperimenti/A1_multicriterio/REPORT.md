@@ -268,7 +268,15 @@ Va letta come probabilità con intervalli, non come classifica.
 - **Non verificato:** esecuzione da cartella pulita senza cache. `tbar_*.npy` non è versionato: lo rigenera A2.
 
 ## 7. Revisione indipendente
-*(da scrivere a cura del `revisore-metodologico`, che non ha eseguito la prova)*
+Testo completo in `REVISIONE.md` (`revisore-metodologico`; altra istanza dello stesso sistema, non una verifica umana). **Esito proposto: passa con correzioni.**
+- **Riproduzione [V].** C1 rifatta con codice indipendente su 8 bacini × 4 criteri, in entrambe le versioni del percentile: scarto massimo 5·10⁻⁷ (arrotondamento a 6 decimali). Campione SMAA con codice proprio e seme 7777 (famiglie, anziani soli, "tutti"): scarti ≤ 0,0034 su $b^1$ e ≤ 0,0048 su $a^{(10)}$, stessi primi lotti.
+- **Deviazione 01 [V]:** committata alle 19:39:21Z del 29/11, primo calcolo del secondo tempo alle 19:42:30Z; fedele, senza adattamenti ex post.
+- **D1, su C1 (vincolante).** I percentili sono scritti con 6 decimali: nella cella F3 il lotto E00347 ha nel criterio 3 il valore esatto 1/3, scritto 0.333333, e il calcolo del simulatore per i nuclei lessicografici di G2, $\lfloor 3\tilde x\rfloor$, dà 0 invece di 1. Correzione: valori a precisione piena, rigenerare solo C1 e aggiornare gli hash nel preparatore.
+- **D2.** "Nessun lotto robusto" dipende solo dalla normalizzazione min–max (N1): nei filtri F1–F6 i lotti migliori restano ≥ 0,5. "Sensibili ai filtri" vale solo perché il Jaccard di F4 è 0 per costruzione (Spearman 0,92–0,94). La frase "le scelte a monte spostano gli esiti più dei pesi" non è misurata: va riscritta.
+- **D3.** Per gli anziani soli il criterio 0 è identico per tutti i nuclei (832 righe su 832), Spearman 0,994 con `t_mmg`. Senza di loro la separazione fra categorie scende da 0,306 a 0,122 (primo tempo 0,116): P1 è un effetto della regola della cura, non dell'eterogeneità delle ancore. La variante che conta è S8.
+- **Minori:** α per "tutti" non pre-registrata ma nel codice prima della prova a vuoto (con la mistura α₀ = 2 scarto massimo 0,0205, stessi primi tre lotti) [V]; P3 "non decisa"; tolleranza di I6 passata da 10⁻¹² a 10⁻⁶ senza dirlo; causa dei pari merito verificabile ([V]).
+- **Per il confronto:** gli anziani soli e il 23% "solo cura" di "nessuna categoria" si leggono sempre con la cella S8; α per "tutti" non pesa (il preparatore usa i pesi individuali).
+- **Ordine:** D1 prima del congelamento del preparatore; D2 e D3 (solo testo) prima di citare C2 nella tesi.
 
 ## 8. Cosa passa alla prova successiva
 - **Al preparatore (B0–B6).**
