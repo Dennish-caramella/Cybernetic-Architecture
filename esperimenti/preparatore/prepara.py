@@ -33,8 +33,8 @@ INGRESSI = {
     "P_popolazione_v4/tabelle/richiedenti_base.csv.gz": "5afda2b76720202d87db321f38c00f238978557fd12792cc53472f74a5cbd04e",
     "P_popolazione_v4/tabelle/ancore_richiedenti_base.csv.gz": "1c68512f65b834488f5690b7727f18c1e2aab27f9044339cc8b3a00736869c75",
     "L_lotti_v7/lotti_v7.gpkg": "5d464a3c9b3ac195c8f6a3146cff1a5619445a71250c2a9d9f11ab53768d22ac",
-    A1_PERCENTILE: "356f611c6e80cf65c66e2aed278a56e31722c58d855d8f59c1d6c0dc1ecd45b4",  # A1 secondo tempo (criteri 2, 3, 4; x_ricalcolato per bacino)
-    A1_CRITERI: "3786cc55fa6de1246e79324dff482ef9395bc50f840dfde989b27110b497aaab",  # A1: x2_verde, x3_servizi, x4_densita sui 345 (controllo)
+    A1_PERCENTILE: "6c3871eb0f2a0591a33d3a47b6e8a4572910de3f4002da41dbbf4eeae1d5132a",  # A1 secondo tempo (criteri 2, 3, 4; x_ricalcolato per bacino)
+    A1_CRITERI: "0d02aadd0c7734cc0422378e16c4434f2580f4d356791cc2312085c255d182aa",  # A1: x2_verde, x3_servizi, x4_densita sui 345 (controllo)
     "A1_multicriterio/tabelle/nil.csv": "a231ec6b1fe61ec471981d07ca7f87ca04e0c67da3f140ac64a2ffcd173caae9",  # A1: superficie dei NIL (non letto qui)
     "A3_fattibilita/tabelle/A3_ingresso_metodi.csv": "e43282f4f7b6b28da403d5336621a4d1a0f2e7fddda29cc166e29d057ecb1d5c",
     "A4_raccomandazione/a4.py": "8059aaf1eb48366ba3fa9337e60b1e479c7b261701811e06b72e25837b7ea433",
