@@ -32,7 +32,12 @@ for i, b in enumerate(blocchi):
 sys.path.insert(0, QUI); import valuta
 _rc = pd.read_csv
 def letto(*a, **k):
-    r = _rc(*a, **k)
+    if str(a[0]).endswith("b4_registro.csv.gz") and not k.get("chunksize"):  # valuta usa solo nunique(nucleo) per
+        # (cella, variante, replica, evento): leggere quelle colonne senza duplicati dà lo stesso risultato con poca memoria
+        k = dict(k, usecols=["cella", "variante", "replica", "evento", "nucleo"], dtype={"cella": "category", "variante": "category", "evento": "category", "replica": "int32", "nucleo": "int32"})
+        r = _rc(*a, **k).drop_duplicates()
+    else:
+        r = _rc(*a, **k)
     def m(df): return df.assign(variante=df.variante.map(lambda v: inv.get(v, v))) if "variante" in df.columns else df
     return (m(x) for x in r) if k.get("chunksize") else m(r)
 valuta.pd.read_csv = letto
