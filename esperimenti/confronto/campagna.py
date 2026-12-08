@@ -1,5 +1,6 @@
 """Campagne sigillate dei metodi B0–B6 (le lancia il coordinatore; congiunta §5.2, §5.4).
-Uso: python3 -I campagna.py <agente>[,<agente>…]   (un processo per coda; le code girano in parallelo)
+Uso: python3 -I campagna.py <agente>[,<agente>…] [--inverso]   (un processo per coda; con --inverso le celle in ordine inverso;
+un file <blocco>.lock con il pid impedisce a due code di prendere lo stesso blocco)
 Per ogni agente legge esperimenti/preparatore/conto_esecuzioni.csv: celle con almeno una riga cambia_input = 1,
 R = massimo delle loro R. Esegue metodo.py a blocchi di BLOCCO repliche in _cache/sigilli/<cartella>/<cella>/b<r0>/.
 Un blocco è fatto se ha il file .fatto (scritto dopo uscita 0). Un blocco non fatto (interrotto) si ripulisce prima di
@@ -22,13 +23,26 @@ def sposta(p):
         os.makedirs(INT, exist_ok=True); shutil.move(p, d)
 
 
-def coda(ag):
+def preso(lock):  # True se un altro processo vivo lavora al blocco; altrimenti prende il blocco
+    try:
+        fd = os.open(lock, os.O_CREAT | os.O_EXCL | os.O_WRONLY)
+    except FileExistsError:
+        try:
+            os.kill(int(open(lock).read() or 0), 0); return True
+        except (OSError, ValueError):
+            os.remove(lock); return preso(lock)
+    os.write(fd, str(os.getpid()).encode()); os.close(fd); return False
+
+
+def coda(ag, inverso=False):
     c = conto[(conto.agente == ag) & (conto.cambia_input == 1)]
-    for cella, g in c.groupby("cella", sort=False):
+    gruppi = list(c.groupby("cella", sort=False))
+    for cella, g in (reversed(gruppi) if inverso else gruppi):
         R = int(g.R.max()); var = sorted(set(g.variante))
         for r0 in range(0, R, BLOCCO):
             r1 = min(R, r0 + BLOCCO); out = os.path.join(SIG, CART[ag], cella, f"b{r0:03d}")
-            if os.path.exists(os.path.join(out, ".fatto")):
+            lock = out + ".lock"; os.makedirs(os.path.dirname(out), exist_ok=True)
+            if os.path.exists(os.path.join(out, ".fatto")) or preso(lock):
                 continue
             sposta(out)
             reg = os.path.join(os.environ["PREP_REGISTRO"], ag, cella)
@@ -47,10 +61,10 @@ def coda(ag):
             print(f"{time.strftime('%H:%M:%S')} {ag} {cella} {r0}-{r1} uscita={p.returncode} {time.time() - t:.0f}s", flush=True)
             if p.returncode != 0:
                 sys.exit(f"{ag} {cella} {r0}-{r1}: uscita {p.returncode}, vedi {out}/_log.txt")
-            open(os.path.join(out, ".fatto"), "w").write(f"{time.time() - t:.1f}\n")
+            open(os.path.join(out, ".fatto"), "w").write(f"{time.time() - t:.1f}\n"); os.remove(lock)
 
 
 if __name__ == "__main__":
     for ag in sys.argv[1].split(","):
-        coda(ag)
+        coda(ag, "--inverso" in sys.argv)
     print("coda finita", sys.argv[1], flush=True)
