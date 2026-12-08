@@ -246,7 +246,7 @@ def fase_metriche(cartelle):
         par = ns.istanza(cella, 0)["par"]; rif = f"{par['gen'].split('_')[0]}_base"
         codici = {v: mm[(cella, v)] for c, v in mm if c == cella}; propri = set(codici)
         if base_spinta(cella) is None:  # riuso dell'esito della cella principale per le varianti assenti (§5.4, "cambia input" = 0) [H-V12]
-            codici.update({v: x for (c, v), x in mm.items() if c == rif and v not in codici})
+            codici.update({v: x[:, :par["R"]] for (c, v), x in mm.items() if c == rif and v not in codici})  # dev. 8/12: prime R repliche (§5.5)
         presenti = np.flatnonzero(np.any([(x[0] != -2).any(1) for x in codici.values()], 0))  # repliche con almeno un esito
         for r in presenti[presenti < par["R"]]:
             r = int(r); ist = ns.istanza(cella, r); X, Pn, c = ns.criteri(ist); N, L = c.shape
