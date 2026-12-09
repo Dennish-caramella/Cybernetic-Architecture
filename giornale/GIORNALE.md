@@ -4,6 +4,7 @@ Una riga per giorno, dal più recente. Le date vengono dal registro storico e da
 
 | Giorno | Cosa è stato fatto | Dove |
 |---|---|---|
+| 2026-12-09 | Metriche ricalcolate per DD1a; chiave aperta, `valuta decidi`: H-K1a passa (B2 debole), secondarie quasi tutte no; revisione §7 avviata | `esperimenti/confronto/risultati_decisi.md` |
 | 2026-12-07/08 | A1 secondo tempo con revisione e correzioni; veri costruiti con S dal coordinatore (MANIFEST registrato prima dell'uso); 92 celle di istanze vere verificate (ripartenze dopo riavvii, un componente troncato rigenerato identico); conto dagli hash; avvio delle campagne sigillate B0–B6 | `esperimenti/preparatore/`, `confronto/campagna.py` |
 | 2026-12-01/07 | Decisioni di Dennis (A2 accettata con limiti; riserve proporzionali ai richiedenti); preparatore 1-ter e 1-quater con revisioni; B0–B6 e valutatore adattati al simulatore definitivo, opzione `--rigioco` comune; unione dei sigilli; G3_veri_astratti fuori dal repo; interruzioni per limiti d'uso | `esperimenti/preparatore/`, `B*_*/`, `confronto/` |
 | 2026-11-30/12-01 | Revisione del preparatore (non passa: B6 vedeva 20 lotti, veri esposti, veti lenti) e fase 1-bis con registro e rigioco; revisione 1-bis (passa con correzioni); B0, B1, B2, B3, B5, B6 e valutatore sviluppati e adattati; B2 riserve 'un nucleo, un posto'; potenza congiunta 0,43 dichiarata; A2 esecuzioni 4–5 (non passa); A1 secondo tempo avviato; più interruzioni per limiti d'uso | `esperimenti/preparatore/`, `B*_*/`, `confronto/`, `A2_accessibilita/` |
@@ -28,5 +29,4 @@ Una riga per giorno, dal più recente. Le date vengono dal registro storico e da
 | 2026-10-10 | Rilettura integrale delle schede 01–24; second brain v1/v2; audit | `secondo_cervello/mappe/`, `secondo_cervello/fonti/AUDIT_CARTELLA_2026-10-10.md` |
 | 2026-10-07 | Gioco "regole comuni" (data del file, non accertata altrimenti) | `prove/archivio/2026-10-07_gioco/` |
 
-Ultimo aggiornamento del giornale: 2026-12-08.
-| 2026-12-09 | Metriche ricalcolate per DD1a; chiave aperta, `valuta decidi`: H-K1a passa (B2 debole), secondarie quasi tutte no; revisione §7 avviata | `esperimenti/confronto/risultati_decisi.md` |
+Ultimo aggiornamento del giornale: 2026-12-09.
