@@ -531,3 +531,34 @@ Inoltre:
   - J dominata dall'esclusione;
   - Ω e p̂_ott lontani dal pilota (§3.2);
   - le celle non principali non hanno riesecuzione pulita.
+
+## 6. Deviazione del 9/12 (dopo la riesecuzione nelle celle DD1a; ancora prima della chiave)
+**Ingressi nuovi** [V]: commit 47f67cc (riesecuzione nelle celle G1_DD1a e G2_DD1a, conto corretto) e 8c82132 (metriche ricalcolate).
+- `metriche.csv.gz` ha SHA eafb1443…; `sottogruppi.csv.gz` ha SHA 881c649c…. Gli hash coincidono con `risultati/grandi_sha256.txt`.
+- `deterministiche`, `guadagni` e `b4_registro` sono invariati, quindi le §1–§3 restano valide fuori dalle due celle DD1a.
+- Il calcolo è in `scratchpad/cieco/dd1a.py`, fuori dal repo, con lo stesso bootstrap della §3.
+
+**Cosa cambia** [V]:
+- **A2 è chiusa.** In G1_DD1a e G2_DD1a il codice M13bd28 ora ha esiti propri: R = 200, `sha_ok` = 200, nessuna violazione di capacità o di riserve, nessun riuso.
+- **Violazioni.** Le violazioni di capacità scendono da 886 a 394 in G1_DD1a e da 979 a 487 in G2_DD1a. Le violazioni di riserve sono invariate: 10.206 in G1_DD1a e 12.412 in G2_DD1a. Il riuso scende da 400 a 200 esiti per cella.
+- **Cosa resta: solo A1.** Tutte le violazioni rimaste nelle due celle sono del codice M7b6922, riusato dalla base. Il conto di DD1a elenca 10 varianti per 11 codici, quindi un codice è fuori dal conto. `decidi` lo toglie per due ragioni: è fuori dal conto e ha violazioni. Le altre 10 varianti hanno tutte esiti propri, senza violazioni.
+- **Le altre 90 celle** hanno controlli identici a prima (confronto tra `controlli.csv` e `controlli_nuovi.csv`).
+
+**Metriche nelle celle DD1a** (medie su R = 200; gli IC sono in `scratchpad/cieco/dd1a.csv`) [V]. Valori di M13bd28:
+
+| Metrica | G1_DD1a | G2_DD1a |
+|---|---|---|
+| r̄ | 0,642 | 0,612 |
+| J | 0,086 | 0,083 |
+| E | −0,012 | −0,012 |
+| S_coop | 0,299 | 0,299 |
+| D̃cat | 0,958 | 0,958 |
+| assegnati | 511,8 | 511,8 |
+
+- **Confronto con la §3 non possibile.** Prima del ricalcolo le metriche per codice di DD1a non erano tabulate in questo file, perché la §3 copre solo le celle principali.
+- **Ordine dei codici su r̄ in DD1a.** Con DD-1 (a) l'ordine dei codici su r̄ è vicino a quello delle celle principali. M94c126 resta con pochi assegnati (290 in G1_DD1a, 288 in G2_DD1a): vale l'avvertenza di comparabilità della §4.
+
+**Nota di processo** [V]:
+- I messaggi dei commit 47f67cc e 8c82132 nominano il metodo rieseguito. Chi legge `git log` può quindi abbinare M13bd28 a quel metodo prima della chiave.
+- Le §1–§5 erano già scritte e committate (fdbb3fa). Questa sezione è solo controllo e descrizione, senza attribuzioni.
+- Un codice smascherato non tocca né la primaria né le soglie. Lo registro come piccola rottura del cieco, non come difetto fatale [I].
