@@ -29,3 +29,4 @@ Una riga per giorno, dal più recente. Le date vengono dal registro storico e da
 | 2026-10-07 | Gioco "regole comuni" (data del file, non accertata altrimenti) | `prove/archivio/2026-10-07_gioco/` |
 
 Ultimo aggiornamento del giornale: 2026-12-08.
+| 2026-12-09 | Metriche ricalcolate per DD1a; chiave aperta, `valuta decidi`: H-K1a passa (B2 debole), secondarie quasi tutte no; revisione §7 avviata | `esperimenti/confronto/risultati_decisi.md` |
