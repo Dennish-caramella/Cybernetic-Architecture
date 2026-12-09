@@ -242,6 +242,8 @@ def fase_metriche(cartelle):
     json.dump(dict(seme_vero=man.get("seme_vero"), manifest_sha=sha(json.dumps(man, sort_keys=True).encode())), open(os.path.join(OUT(), "veri.json"), "w"))  # veri finti? (MANIFEST)
     celle = sorted({c for c, _ in mm}); rk_main = {}; tab = os.path.join(lavoro, "tabelle"); os.makedirs(tab, exist_ok=True)
     for cella in celle:
+        if os.environ.get("CONFRONTO_RIPRENDI") and cella not in PRINCIPALI and all(os.path.exists(os.path.join(tab, f"{n}__{cella}.csv.gz")) for n in ("metriche", "sottogruppi", "deterministiche")):
+            continue  # dev. 9/12: ripresa dopo un riavvio; celle già scritte (le principali si rifanno per i ranghi in memmap)
         righe, sotto, det = [], [], []  # scritte per cella: la memoria resta piccola sull'intera campagna
         par = ns.istanza(cella, 0)["par"]; rif = f"{par['gen'].split('_')[0]}_base"
         codici = {v: mm[(cella, v)] for c, v in mm if c == cella}; propri = set(codici)
