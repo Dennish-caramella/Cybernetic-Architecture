@@ -36,6 +36,10 @@ def letto(*a, **k):
         # (cella, variante, replica, evento): leggere quelle colonne senza duplicati dà lo stesso risultato con poca memoria
         k = dict(k, usecols=["cella", "variante", "replica", "evento", "nucleo"], dtype={"cella": "category", "variante": "category", "evento": "category", "replica": "int32", "nucleo": "int32"})
         r = _rc(*a, **k).drop_duplicates()
+    elif str(a[0]).endswith("deviazioni.csv.gz") and not k.get("chunksize"):  # i file con la sola intestazione
+        r = _rc(*a, **k)                                                        # si leggono con colonne intere (dev. 9/12)
+        for c in ("replica", "nucleo", "lotto"):
+            if c in r.columns: r[c] = r[c].astype("int64")
     else:
         r = _rc(*a, **k)
     def m(df): return df.assign(variante=df.variante.map(lambda v: inv.get(v, v))) if "variante" in df.columns else df
