@@ -260,7 +260,7 @@ def t08_fine_a_fine():
     esito("t08m_cella t̄ senza i non raggiungibili: sensibilità riportata per primaria e secondarie, stessa decisione su dati identici",
           all(v.get("uguale") for v in st.values()) and st["H-K1a"]["decisione"] == "passa")
     ctr = D["_controllo_riuso"]
-    esito("t08k_nessun riuso fuori da 'cambia input' = 0", ctr["riuso_non_ammesso"] == [])
+    esito("t08k_nessun riuso fuori da 'cambia input' = 0", ctr["riuso_non_ammesso_tolto"] == [] and ctr["violazioni_tolte"] == [])
     # rovescio: stessi dati, chiave scambiata (B6 <-> B2): la primaria non deve passare
     c2 = dict(codici, q7="B2", k2="B6"); json.dump(c2, open(os.path.join(LAV, "chiave2.json"), "w"))
     D2 = V.fase_decidi(os.path.join(LAV, "chiave2.json"))
@@ -376,11 +376,24 @@ def t13_rigioco_pulito():
           vivo.returncode == 0 and D["conforme"] and not D2["conforme"] and any("estraneo" in x for x in D2["registro"])
           and not D3["conforme"] and D3["rigioco_codice"] != 0)
 
+# ------------------------------------------------ t14: filtro del conto e delle violazioni in decidi (deviazione 9/12)
+def t14_filtro_conto():
+    o1, o2 = os.path.join(LAV, "out"), os.path.join(LAV, "out_t14"); shutil.rmtree(o2, ignore_errors=True); shutil.copytree(o1, o2)
+    m = pd.read_csv(os.path.join(o2, "metriche.csv.gz"), dtype={"variante": str})
+    extra = m[(m.cella == "G2_base") & (m.variante == "k2")].assign(variante="zz", riuso=True)  # codice che la cella non prevede
+    m.loc[(m.cella == "G2_S9_q05") & (m.variante == "k2"), "viol_cap"] = 1                    # violazione di capacità
+    pd.concat([m, extra]).to_csv(os.path.join(o2, "metriche.csv.gz"), index=False)
+    os.environ["CONFRONTO_OUT"] = o2; D = V.fase_decidi(os.path.join(LAV, "chiave.json")); os.environ["CONFRONTO_OUT"] = o1
+    c = D["_controllo_riuso"]
+    esito("t14_decidi toglie le varianti fuori dal conto e quelle con violazioni; la primaria resta, l'etichetta di reddito segnala la cella mancante",
+          c["varianti_fuori_dal_conto_tolte"] == ["G2_base zz"] and c["violazioni_tolte"] == ["G2_S9_q05 B2"]
+          and D["H-K1a"]["esito"] == "passa" and D["H-K1a"]["reddito"] == "manca una cella")
+
 
 if __name__ == "__main__":
     t01_ranghi(); t02_t03_invidia_ottenibili(); t04_considerati_autovalutazione(); t05_metriche_a_mano(); t05b_esposizione_fuori_milano(); t05c_fermate()
     t06_controlli_riserve(); t07_p_holm(); t11_guadagni()
-    tv, td = t08_fine_a_fine(); t12_controlli_5_2(); t13_rigioco_pulito(); t09_hk4a_iniettato(); pot = t10_taglia_potenza()
+    tv, td = t08_fine_a_fine(); t12_controlli_5_2(); t13_rigioco_pulito(); t14_filtro_conto(); t09_hk4a_iniettato(); pot = t10_taglia_potenza()
     json.dump(dict(esiti=ESITI, secondi_per_valutazione=tv, secondi_decidi=td, potenza={k: list(v) for k, v in pot.items()}),
               open(os.path.join(LAV, "test_esito.json"), "w"), indent=1)
     print("TUTTI PASSANO" if all(v == "passa" for v in ESITI.values()) else "ALCUNI NON PASSANO")

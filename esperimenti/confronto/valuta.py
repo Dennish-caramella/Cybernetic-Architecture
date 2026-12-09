@@ -406,13 +406,20 @@ def hk4a(M, pre="G2"):
 
 def fase_decidi(chiave_file):
     chiave = json.load(open(chiave_file)); met = pd.read_csv(os.path.join(OUT(), "metriche.csv.gz"), dtype={"variante": str})
-    M = Tabella(met, chiave); spec = specifiche(M); esiti, dett = {}, []
     conto = pd.read_csv(os.environ.get("CONFRONTO_CONTO", os.path.join(QUI, "..", "preparatore", "conto_esecuzioni.csv")))
     cv = conto[conto.deviazione.isna()].set_index(["cella", "variante"]).cambia_input
-    mv = met.assign(variante=met.variante.map(lambda v: chiave.get(v, v))).groupby(["cella", "variante"]).riuso.first()
+    met = met.assign(variante=met.variante.map(lambda v: chiave.get(v, v)))
+    esiti = {}; mv = met.groupby(["cella", "variante"]).agg(riuso=("riuso", "first"), viol=("viol_cap", "sum"), vr=("viol_ris", "sum"))
+    fuori = [(c, v) for c, v in mv.index if (c, v) not in cv.index]  # dev. 9/12: riuso H-V12 di varianti che la cella non prevede
+    non_amm = [(c, v) for (c, v), x in mv.iterrows() if x.riuso and cv.get((c, v), 0) == 1]
+    viol = [(c, v) for (c, v), x in mv.iterrows() if x.viol + x.vr > 0 and (c, v) not in fuori]
+    togli = set(fuori) | set(non_amm) | set(viol)
     esiti["_controllo_riuso"] = dict(  # riuso ammesso solo dove il conto dice "cambia input" = 0 (§5.4); celle del conto senza esito
-        riuso_non_ammesso=[f"{c} {v}" for (c, v), x in mv.items() if x and cv.get((c, v), 1) == 1 and (c, v) in cv.index],
+        varianti_fuori_dal_conto_tolte=[f"{c} {v}" for c, v in fuori], riuso_non_ammesso_tolto=[f"{c} {v}" for c, v in non_amm],
+        violazioni_tolte=[f"{c} {v}" for c, v in viol],
         mancanti=[f"{c} {v}" for (c, v) in cv.index if (c, v) not in mv.index and (base_spinta(c) is None or v == "B6")])
+    met = met[[(c, v) not in togli for c, v in zip(met.cella, met.variante)]]
+    M = Tabella(met, chiave); spec = specifiche(M); dett = []
     for h, sp in spec.items():
         try: pH, rr = valuta_ipotesi(sp, M, soglia_alt=True)
         except KeyError as ex: esiti[h] = dict(p=np.nan, nota=f"non calcolabile: {ex}"); continue
