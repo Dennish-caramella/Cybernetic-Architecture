@@ -1,0 +1,252 @@
+{
+ "_controllo_riuso": {
+  "varianti_fuori_dal_conto_tolte": [
+   "G1_DD1a B6-U",
+   "G1_DD1c B6-U",
+   "G1_S10_s0 B6-U",
+   "G1_S10_s1 B6-U",
+   "G1_S5_ris_senza_C B6-U",
+   "G1_S9_q05 B6-U",
+   "G1_S9_q09 B6-U",
+   "G1_alpha0.0 B6-U",
+   "G1_alpha0.5 B6-U",
+   "G1_alpha2.0 B6-U",
+   "G1_cura_residenza B6-U",
+   "G1_ris_senza_C B6-U",
+   "G1_sigma0.1 B6-U",
+   "G1_sigma1.0 B6-U",
+   "G1_sup0.85 B6-U",
+   "G1_sup1.18 B6-U",
+   "G1_tbar_raggiungibili B6-U",
+   "G2_DD1a B6-U",
+   "G2_DD1c B6-U",
+   "G2_FAR05 B6-U",
+   "G2_FAR2 B6-U",
+   "G2_K10 B6-U",
+   "G2_K3 B6-U",
+   "G2_S10_s0 B6-U",
+   "G2_S10_s1 B6-U",
+   "G2_S2_stud50k B6-U",
+   "G2_S2_stud90k B6-U",
+   "G2_S3_annunci B6-U",
+   "G2_S5_ris_senza_C B6-U",
+   "G2_S9_q05 B6-U",
+   "G2_S9_q09 B6-U",
+   "G2_alpha0.0 B6-U",
+   "G2_alpha0.5 B6-U",
+   "G2_alpha2.0 B6-U",
+   "G2_beta1.0 B6-U",
+   "G2_beta20.0 B6-U",
+   "G2_cstar_bandi_deserti B6-U",
+   "G2_cstar_cubo B6-U",
+   "G2_cstar_q05 B6-U",
+   "G2_cstar_q95 B6-U",
+   "G2_cura_residenza B6-U",
+   "G2_kappa10.4 B6-U",
+   "G2_kappa2.0 B6-U",
+   "G2_kappa4.7 B6-U",
+   "G2_kappa8.6 B6-U",
+   "G2_lotti_F3_senza_AdP B6-U",
+   "G2_lotti_F4_senza_riuso B6-U",
+   "G2_lotti_F5_con_GFU B6-U",
+   "G2_m0 B6-U",
+   "G2_m1_0 B6-U",
+   "G2_mL B6-U",
+   "G2_passo0.02 B6-U",
+   "G2_passo0.5 B6-U",
+   "G2_pesi_media B6-U",
+   "G2_pesi_mediana B6-U",
+   "G2_ris_aperti_prima B6-U",
+   "G2_ris_fisse10 B6-U",
+   "G2_ris_proporzionali_richiedenti B6-U",
+   "G2_ris_senza_C B6-U",
+   "G2_sigma0.1 B6-U",
+   "G2_sigma1.0 B6-U",
+   "G2_sup0.85 B6-U",
+   "G2_sup1.18 B6-U",
+   "G2_tbar_raggiungibili B6-U",
+   "G2_veto90 B6-U",
+   "G2_veto95 B6-U"
+  ],
+  "riuso_non_ammesso_tolto": [],
+  "violazioni_tolte": [],
+  "mancanti": []
+ },
+ "H-K1a": {
+  "p": 9.999000099990002e-05,
+  "comp": {
+   "G1_S5_conviventi": 0.05796407927143866,
+   "G1_base": 0.05780853860092719,
+   "G2_S5_conviventi": 0.0821777187897056,
+   "G2_base": 0.08199765243337867
+  },
+  "interpretabile": true,
+  "alfa": 0.025,
+  "esito": "passa",
+  "sensibilita_tbar": {
+   "p": 9.999000099990002e-05,
+   "decisione": "passa",
+   "uguale": true
+  },
+  "reddito_decisioni": [
+   "passa",
+   "passa",
+   "passa",
+   "passa"
+  ],
+  "reddito": "regge al reddito"
+ },
+ "H-K1b": {
+  "p": 9.999000099990002e-05,
+  "comp": {
+   "G1_S5_conviventi": -0.08327278271101798,
+   "G1_base": -0.08324047239683181,
+   "G2_S5_conviventi": -0.07225345352898782,
+   "G2_base": -0.07223339922757704
+  },
+  "interpretabile": false,
+  "alfa": 0.004166666666666667,
+  "esito": "non interpretabile",
+  "sensibilita_tbar": {
+   "p": 9.999000099990002e-05,
+   "decisione": "non interpretabile",
+   "uguale": true
+  },
+  "reddito_decisioni": [
+   "non interpretabile",
+   "non interpretabile",
+   "non interpretabile",
+   "non interpretabile"
+  ],
+  "reddito": "regge al reddito"
+ },
+ "H-K1c": {
+  "p": 9.999000099990002e-05,
+  "comp": {
+   "G2_S5_conviventi": -0.005998861112933601,
+   "G2_base": -0.006005366871276621
+  },
+  "interpretabile": true,
+  "alfa": 0.0035714285714285718,
+  "esito": "passa",
+  "sensibilita_tbar": {
+   "p": 9.999000099990002e-05,
+   "decisione": "passa",
+   "uguale": true
+  },
+  "reddito_decisioni": [
+   "passa",
+   "passa",
+   "passa",
+   "passa"
+  ],
+  "reddito": "regge al reddito"
+ },
+ "H-K1d": {
+  "p": 1.0,
+  "comp": {},
+  "interpretabile": true,
+  "alfa": 0.005,
+  "esito": "non passa",
+  "sensibilita_tbar": {
+   "p": 1.0,
+   "decisione": "non passa",
+   "uguale": true
+  },
+  "reddito_decisioni": [
+   "non passa",
+   "non passa",
+   "non passa",
+   "non passa"
+  ],
+  "reddito": "regge al reddito"
+ },
+ "H-K2": {
+  "p": 1.0,
+  "comp": {},
+  "interpretabile": true,
+  "alfa": 0.00625,
+  "esito": "non passa",
+  "sensibilita_tbar": {
+   "p": 1.0,
+   "decisione": "non passa",
+   "uguale": true
+  }
+ },
+ "H-K3": {
+  "p": 1.0,
+  "comp": {},
+  "interpretabile": true,
+  "alfa": 0.008333333333333333,
+  "esito": "non passa",
+  "sensibilita_tbar": {
+   "p": 1.0,
+   "decisione": "non passa",
+   "uguale": true
+  },
+  "reddito_decisioni": [
+   "non passa",
+   "non passa",
+   "non passa",
+   "non passa"
+  ],
+  "reddito": "regge al reddito"
+ },
+ "H-D": {
+  "p": 1.0,
+  "comp": {},
+  "interpretabile": true,
+  "alfa": 0.0125,
+  "esito": "non passa",
+  "sensibilita_tbar": {
+   "p": 1.0,
+   "decisione": "non passa",
+   "uguale": true
+  },
+  "reddito_decisioni": [
+   "non passa",
+   "non passa",
+   "non passa",
+   "non passa"
+  ],
+  "reddito": "regge al reddito"
+ },
+ "H-S": {
+  "p": 1.0,
+  "comp": {},
+  "interpretabile": true,
+  "alfa": 0.025,
+  "esito": "non passa",
+  "sensibilita_tbar": {
+   "p": 1.0,
+   "decisione": "non passa",
+   "uguale": true
+  },
+  "reddito_decisioni": [
+   "non passa",
+   "non passa",
+   "non passa",
+   "non passa"
+  ],
+  "reddito": "regge al reddito"
+ },
+ "H-K4a": {
+  "p": 0.004299570042995701,
+  "alfa": 0.025,
+  "esito": "passa",
+  "gamma0": 0.009492983424438117,
+  "p_ott": 0.012349073294814187,
+  "I_exc": 0.00228325,
+  "gamma_tilde": {
+   "0.1": 0.08854198161625239,
+   "0.3": 0.2638316741279375
+  },
+  "reddito_decisioni": [
+   "non passa",
+   "passa",
+   "passa",
+   "non passa"
+  ],
+  "reddito": "non regge al reddito"
+ }
+}
