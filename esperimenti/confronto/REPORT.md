@@ -19,45 +19,95 @@ Istanze d'esempio del preparatore (seme finto 12345, ingressi PROVVISORI); veri 
 - Tempi stimati: metriche circa 4,4 h, decisione circa 1 min; disco circa 2,8 GB di cache [I].
 
 ## 5. Esito
-**Sviluppo (29/11).** Il valutatore passa in sviluppo, poi viene congelato: `valuta.py` 4ebf8c85…, dopo la correzione del riuso del 9/12, 28/28 test.
+**Sviluppo e congelamento.**
+- 29/11: il valutatore passa in sviluppo (19/19). Poi cambia con il simulatore definitivo (1-bis, 1/12, 1-quater) e con la correzione R = 200 (8/12).
+- 9/12, 04:02, **dopo le metriche cieche e prima della chiave:** aggiunto il filtro del riuso in `fase_decidi` (commit fdbb3fa; deviazione nella congiunta). Da qui l'hash attuale `valuta.py` 4ebf8c85…, 28/28 test.
 
-**Confronto (9/12).** Le decisioni vengono da `valuta.py decidi`, eseguito sulla chiave ecec996f… dopo il commit della §5 cieca. Dettagli in `risultati_ciechi.md` (prima della chiave) e `risultati_decisi.md` (dopo); tabelle in `risultati/decisi/`. Controllo del riuso pulito: tolte solo le 66 celle non principali di B6-U, fuori dal conto [V].
+**Confronto (9/12).**
+- Le decisioni vengono da `valuta.py decidi`, eseguito con la chiave ecec996f… dopo il commit della §5 cieca. Dettagli in `risultati_ciechi.md` (prima della chiave) e `risultati_decisi.md` (dopo); tabelle in `risultati/decisi/`.
+- **Riuso [V].**
+  - Nessuna violazione e nessun riuso non ammesso. Tolte le 66 coppie di B6-U fuori dalle celle principali.
+  - Il conto "cambia input" è verificato su tutte le repliche r < R (387 righe, 0 differenze; revisione C5). Il multiverso e le sensibilità sotto si possono quindi citare.
 
 | Ipotesi | Decisione [V] | Numeri chiave [V] |
 |---|---|---|
 | **H-K1a (primaria)** | **passa** (p = 0,0001) | Δr̄(B6 − B2) da −0,256 a −0,273, soglia −0,05; comparabilità +0,06/+0,08; regge al reddito |
-| H-K1c (B6 contro B5, G2) | passa (Holm, 1° gradino) | Δr̄ = −0,071; intersezione −0,023 |
-| H-K1b (B6 contro B1) | non interpretabile | comparabilità da −0,072 a −0,083 |
-| H-K1d, H-K2, H-K3, H-D, H-S | non passano | p = 1, direzione contraria (vedi `risultati_decisi.md` §3) |
-| H-K4a | passa (p = 0,0043) | non regge al reddito; misura fragile |
+| H-K1c (B6 contro B5, G2) | passa (Holm, 1° gradino) | Δr̄ = −0,071; sull'intersezione −0,023 |
+| H-K1b (B6 contro B1) | non interpretabile; in Holm con p = 1 [H] | comparabilità da −0,072 a −0,083 |
+| H-K1d, H-K2, H-K3, H-D, H-S | non passano | p = 1, effetti di segno contrario (`risultati_decisi.md` §3) |
+| H-K4a | passa, non regge al reddito, validità debole (p = 0,0043) | vedi (e) |
 | B6 contro B6-U (descrittivo) | — | Δr̄ da −0,005 a −0,010 |
 
-**Avvertenze che accompagnano ogni lettura:**
-- **(a) S5 quasi duplicata [V].** S5 cambia solo le giovani coppie. La differenza massima con la base è di 0,002 su r̄. Le 4 celle principali sono quindi 2 coppie quasi duplicate, e "4 celle su 4" pesa come "2 su 2".
-- **(b) Potenza [V, simulazione].** La potenza congiunta della primaria è 0,43 a −0,05 − 0,125 sd. Qui non conta: lo scarto osservato è di circa 5 volte la soglia. Le secondarie che non passano hanno p = 1 per effetti di segno contrario, non per mancanza di potenza [I].
-- **(c) J dominata dall'esclusione [V].** Circa il 90% di T\* resta escluso. J va da 0,08 (B0) a 0,997 (B2) e misura soprattutto chi resta fuori. H-K1d si legge con questa avvertenza.
-- **(d) Comparabilità [V, poi I].**
-  - B2 assegna solo circa 70 nuclei di T\*, con J = 0,997 e scrematura 0,70.
-  - La primaria regge sull'intersezione appaiata (−0,17/−0,19), ma vale per questo B2 e non per l'allocazione dall'alto in generale.
-  - H-K1b non è interpretabile.
-- **(e) Fragilità di H-K4a [V, poi I].**
-  - p̂_ott = 0,012, contro 0,082 nel pilota; γ̂(0) = 0,0095.
-  - Lo scarto a γ = 0,3 usa il 72% della banda.
-  - Non regge al reddito.
-  - Vale come validità debole della misura di influenza.
-- **(f) [I] I pesi personali di B6 contano poco** (B6-U quasi uguale a B6). Conta il meccanismo di proposta (B6 contro placebo: da −0,06 a −0,15). È una lettura dei dati, non un'ipotesi pre-registrata.
-- **(g) Celle senza riesecuzione pulita; cecità parziale [V].** Le celle non principali non hanno riesecuzione pulita. Un codice è stato rivelato dai messaggi di commit prima della chiave, senza effetto sulla primaria.
+**Letture.**
 
-Lettura per CONFRONTO §4.3 [I]:
-- l'argomento bottom up **non** va riformulato contro questo B2;
-- la raccomandazione contro B5 resta in piedi (H-K1c);
-- le affermazioni su invidia, diversità, esposizione, decompressione e scrematura **non** sono sostenute dai dati simulati.
+**(d) H-K1a: il B2 pre-registrato è un avversario debole** [V, poi I; revisione C1].
+- **Dati [V].**
+  - **B2 serve poco T\*.** B2 assegna 70–72 nuclei di T\* (la lotteria B0 ne assegna 414, B6 304–399).
+  - **Rango sugli assegnati.** r̄(B2) è di poco migliore della lotteria: B2 − B0 = −0,067 (G1) e −0,036 (G2).
+  - **Rango con gli esclusi:** B2 è **peggiore** della lotteria, B2 − B0 = +0,030 (G1) e +0,034 (G2).
+  - **B5 batte B2:** B5 − B2 = −0,11 (G1) e −0,19 (G2).
+  - **Con gli esclusi (congiunta §3.1), Δ(B6 − B2) vale solo −0,045 (G1, IC [−0,046; −0,044]) e −0,061 (G2, IC [−0,061; −0,060]),** cioè intorno alla soglia.
+  - **L'intersezione appaiata A_B6 ∩ A_B2 ∩ T\* conta in media 8,6 nuclei per replica in G1 e 10,1 in G2 (minimo 1).** Il −0,17/−0,19 sull'intersezione poggia quindi su circa 10 nuclei per replica: non basta a escludere un effetto di composizione.
+- **Lettura [I].**
+  - Per regola l'argomento bottom up non va riformulato.
+  - Il test però non aveva potere di smentita contro un'allocazione dall'alto mirata a T\*: qualunque metodo con liste individuali batte questo B2.
+  - La comparabilità pre-registrata è asimmetrica: protegge solo dal caso in cui B6 copra meno.
+  - Un B2 mirato va pre-registrato da capo in F2, non aggiunto ora.
+
+**(h) H-K1c: vantaggio su B5 piccolo e condizionato** [V, poi I; revisione C2].
+- **Composizione [V].**
+  - L'intersezione A_B6 ∩ A_B5 ∩ T\* conta in media 309 nuclei per replica in G2. Lì Δr̄ = −0,023: meno della soglia di 0,05. Il vantaggio è quindi in gran parte di composizione.
+  - Con gli esclusi, B6 − B5 = −0,003 in G2 e +0,001 in G1.
+- **σ_self di rottura contro B5 [V]:** 0,68 in G2 e 0,95 in G1.
+- **Ricerca propria [V].** Senza ricerca propria (G2_m1_0) B6 − B5 = +0,019. Nel multiverso 8 celle su 72 non superano −0,05.
+- **Lettura [I].** Per regola la raccomandazione non si toglie. Il vantaggio però è piccolo sui nuclei comuni e dipende da σ_self ≤ 0,68 e dalla ricerca propria.
+
+**(e) H-K4a: passa, non regge al reddito, validità debole** [V, poi I; revisione C3].
+- **Divisore piccolo [V].**
+  - p̂_ott = 0,012, contro 0,082 nel pilota; γ̂(0) = 0,0095.
+  - Il divisore (1 − γ̂(0))·p̂_ott = 0,0122 moltiplica per circa 82 un eccesso assoluto di circa 0,003.
+- **Regime non pilotato [V].** I nuclei in Ω sono il 23,8% (mediana), contro il 6,6% del pilota.
+- **Margine [V].**
+  - Lo scarto a γ = 0,3 usa il 72% della banda; il margine sul bordo è 0,004.
+  - Il p dipende dal seme del bootstrap: 0,0043, contro 0,0054 nella revisione. La decisione no.
+- **Lettura [I].** Prima di usare I_exc in F2 come misura validata serve un pilota nel regime osservato.
+
+**(f) Pesi personali e meccanismo** [I, esplorativa, non pre-registrata; revisione 7.5].
+- **Pesi personali.** B6-U è quasi uguale a B6, quindi i pesi personali contano poco nelle celle principali.
+- **Meccanismo di proposta.** B6 contro placebo vale da −0,06 a −0,15. L'idea che "conti il meccanismo di proposta" è però contraddetta da G2_m1_0: senza ricerca propria B6 − B5 = +0,019 e B6 − B2 = −0,035. Il vantaggio dipende anche dalla ricerca propria, non dalla sola proposta.
+
+**(a) S5 quasi duplicata [V].**
+- S5 cambia solo le giovani coppie: la differenza massima con la base è di 0,002 su r̄.
+- "4 celle su 4" pesa come "2 su 2". Lo smentisce anche la congiunta §2.5 (M5): vedi le Deviazioni del 9/12.
+
+**(b) Potenza [V, simulazione; poi I].**
+- La potenza congiunta della primaria è 0,43, a −0,05 − 0,125 sd.
+- Sul rango degli assegnati lo scarto osservato è di circa 5 volte la soglia, ma con gli esclusi è vicino alla soglia (d).
+- Le secondarie che non passano hanno p = 1 per effetti di segno contrario.
+
+**(c) J dominata dall'esclusione [V].** Circa il 90% di T\* resta escluso, e J va da 0,08 (B0) a 0,997 (B2).
+
+**(g) Cecità [V, poi I].**
+- **Cosa era visibile prima della chiave.**
+  - B0 era identificabile dai messaggi di commit e dal conto.
+  - B6 si riconosce per costruzione: Ω, a_sys e le corse con spinta esistono solo per i suoi codici.
+  - B2 si riconosce dai pochi assegnati.
+- **Su cosa poggia la garanzia.** Sulla regola meccanica (codice e soglie fissati prima), non sulla cecità.
+- **Riesecuzione pulita.** Le celle non principali e le corse deviate di B6 non ce l'hanno.
+
+**Lettura per CONFRONTO §4.3 [I].**
+- **Argomento bottom up.** Per regola non va riformulato, ma il test non poteva smentirlo contro un'allocazione dall'alto mirata (d).
+- **Raccomandazione contro B5.** Per regola non si toglie. Il vantaggio è piccolo sui nuclei comuni e dipende da σ_self e dalla ricerca propria (h).
+- **Affermazioni non sostenute.** I dati simulati non sostengono le affermazioni su invidia, diversità, esposizione, decompressione e scrematura.
 
 ## 6. Limiti
-- G1 e G3 non collaudati (mancano veri finti); celle a R = 200 con riuso reale non provate; `b4_registro` non letto.
-- Esposizione E con l'ISEE come proxy finché `netto_eq` non è nei veri.
-- La potenza dichiarata nel §4.4 vale per cella, non per la primaria sulle 4 celle (sopra).
-- Cecità parziale (§5.2 p.6).
+- **Riesecuzione pulita.** Il §5.2 p.6 (a) copre solo 20 repliche per cella principale. Mancano le celle non principali e le corse deviate di B6, quindi il guadagno dalla manipolazione di B6 (esplorativo) è senza riesecuzione pulita.
+- **Comparabilità asimmetrica** e B2 non mirato a T\* (§5 d): limite del disegno.
+- **Celle principali non indipendenti** (S5 ≈ base; congiunta, Deviazioni del 9/12, M5).
+- **J dominata dall'esclusione; H-K4a fuori dal regime del pilota.**
+- **Esposizione E.** Usa `netto_eq` se è nei veri, altrimenti l'ISEE proxy. Non ho controllato quale dei due sia stato usato, perché i veri sono fuori dal mio perimetro [L].
+- **Indipendenza (M3).** Valutatore, controllo del codice, riesecuzione pulita e decisioni sono dello stesso agente. La revisione del §7 è di una sessione diversa.
+- **Mondo reale.** Le metriche sono simulate: per H-D e H-S la parte sul mondo reale resta [L].
 
 ## 7. Revisione indipendente
 Scritta il 9/12 dal `revisore-metodologico`, in una sessione che non ha scritto `valuta.py` e non ha eseguito né metodi né metriche. Ho letto: congiunta §1–§5, §8, §9 e Deviazioni; questo REPORT; `risultati_ciechi.md`; `risultati_decisi.md`; `risultati/decisi/` (CSV, JSON, SHA256); `controllo_codice.md`; `riesecuzione_pulita.md`; i diff di `valuta.py` e `test_valuta.py`; i commit da fdbb3fa a 3a8377f. Non ho letto `prereg_pilota/` né `/root/prep_privato` (quindi neppure la chiave).
@@ -142,5 +192,17 @@ Nessuno che invalidi l'applicazione della regola o le decisioni.
 Nessuna richiede di rieseguire metodi o di cambiare decisioni.
 
 ## 8. Cosa passa alla prova successiva
-Fatto: valutatore congelato (4ebf8c85…) e decisioni prese il 9/12. Prossima prova: revisione indipendente (§7) dei risultati decisi da parte di un revisore che non ha scritto valuta.py. I percorsi dei veri si ricevono solo dopo la chiusura di tutti i sigilli.
+Fatto: revisione indipendente (§7), "accettato con riserve". Risposte punto per punto (9/12, agente del confronto):
+- **C1.** Fatto nel §5 (d): aggiunti Δr̄ con gli esclusi (−0,045 in G1, −0,061 in G2), B2 contro B0 (−0,067/−0,036; con gli esclusi +0,030/+0,034), B5 − B2 (−0,11/−0,19) e la dimensione dell'intersezione (8,6/10,1 nuclei per replica). Lettura riscritta.
+- **C2.** Fatto nel §5 (h): σ_self di rottura contro B5 (0,68 in G2, 0,95 in G1), intersezione (309 nuclei, −0,023), G2_m1_0 (+0,019). "Resta in piedi" sostituito con "non si toglie per regola; vantaggio piccolo e condizionato".
+- **C3.** Fatto nel §5 (e): titolo "validità debole", divisore 0,0122, Ω al 23,8%, margine 0,004, dipendenza del p dal seme; serve un pilota nel regime osservato prima di F2.
+- **C4.** Aggiunta la deviazione datata nella congiunta (filtro di `fase_decidi`, dopo le metriche cieche, con lo scostamento dall'arresto del §4.5 p.2). Corretta la frase sul congelamento. Il giornale lo aggiorna il coordinatore.
+- **C5.** Conto "cambia input" ricontrollato su tutte le repliche: 387 righe, 0 differenze, nessun manifest mancante. Niente da rilanciare; deviazione registrata. Script in scratchpad, fuori dal repo.
+- **M1.** §6 aggiornato al confronto.
+- **M2.** Deviazione del 9/12 nella congiunta (M5 smentita nei fatti).
+- **M3.** Dichiarato nel §6.
+- **M4.** H-K1b in Holm con p = 1 marcata [H] nella tabella del §5.
+- **(f) e (g).** Corrette secondo il §7.5 e il §7.4.
+- **Decisioni.** Nessuna cambia.
+Prossima prova: Sintesi; in F2 un B2 mirato a T\* pre-registrato da capo e un pilota di H-K4a nel regime osservato.
 Uso: `PREP_VERI=<veri> CONFRONTO_LAVORO=<cache fuori repo> python3 -I valuta.py metriche <dati>::<SIGILLO.txt> ...`; poi `python3 -I valuta.py decidi <chiave.json>`. Test: `PREP_VERI=<veri finti> python3 -I test_valuta.py <cartella>`.

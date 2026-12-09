@@ -49,7 +49,7 @@ Scritto dall'agente del confronto dopo il commit della §5 cieca (06d46f1). Marc
   - La scrematura di B2 è 0,70 (B0: 0,03).
   - r̄ con gli esclusi: B2 0,992, B6 0,932–0,947.
 - **Lettura [I].** Il B2 implementato (programma del §5.1 con w̄ di Independent Markets) assegna quasi solo fuori da T\*.
-- **Intersezione appaiata [V].** Sugli stessi nuclei di T\* assegnati da entrambi, B6 resta molto migliore: −0,169 (G1_base), −0,188 (G2_base). La vittoria quindi non è solo un effetto di composizione.
+- **Intersezione appaiata [V].** Sugli stessi nuclei di T\* assegnati da entrambi, B6 resta molto migliore: −0,169 (G1_base), −0,188 (G2_base). **Correzione del 9/12 (revisione C1):** l'intersezione conta solo 8,6 (G1) e 10,1 (G2) nuclei per replica, con minimo 1, quindi non esclude un effetto di composizione. Con gli esclusi Δ(B6 − B2) vale −0,045 (G1) e −0,061 (G2), intorno alla soglia. Vedi REPORT §5 (d).
 - **Portata [I].** La comparabilità pre-registrata protegge solo dal caso in cui B6 copra meno; non da un avversario che serve poco T\*. Il risultato vale per **questo** B2, non per "l'allocazione dall'alto" in generale.
 
 ## 2. B6 contro B6-U (descrittivo, fuori da Holm; decisione di Dennis del 29/11)
@@ -75,12 +75,12 @@ B6-U è B6 con pesi uguali per tutti, cioè la media dei segnali proiettati.
 | G2_base | assegnati di T\* | 399 | 401 |
 
 - **[V]** B6 contro B6-placebo: da −0,061 a −0,152.
-- **Lettura [I].** Il vantaggio di B6 non viene dai pesi personali; viene dal meccanismo di proposta e scelta, che il placebo toglie. È una lettura dei dati, non un'ipotesi pre-registrata.
+- **Lettura [I].** Il vantaggio di B6 non viene dai pesi personali; viene dal meccanismo di proposta e scelta, che il placebo toglie. È una lettura dei dati, non un'ipotesi pre-registrata. **Correzione del 9/12 (revisione 7.5):** la lettura è contraddetta da G2_m1_0, dove senza ricerca propria B6 − B5 = +0,019 e B6 − B2 = −0,035. Il vantaggio dipende anche dalla ricerca propria. Vedi REPORT §5 (f).
 
 ## 3. Secondarie (Holm a 0,025 su 7)
 | Ipotesi | Decisione | p | Lettura dei numeri [V] |
 |---|---|---|---|
-| H-K1c (B6 contro B5; decide solo G2) | **passa** (gradino 1, α = 0,0036) | 0,0001 | Δr̄ = −0,071 in G2_base e G2_S5; comparabilità −0,006 (≥ −0,02). Sull'intersezione appaiata solo −0,023. Multiverso: 8 celle su 72 sopra −0,05; G2_mL 0,000; G2_m1_0 +0,019 |
+| H-K1c (B6 contro B5; decide solo G2) | **passa** (gradino 1, α = 0,0036) | 0,0001 | Δr̄ = −0,071 in G2_base e G2_S5; comparabilità −0,006 (≥ −0,02). Sull'intersezione appaiata (309 nuclei per replica) solo −0,023; con gli esclusi −0,003; σ_self di rottura 0,68 (G2) e 0,95 (G1). Multiverso: 8 celle su 72 sopra −0,05; G2_mL 0,000; G2_m1_0 +0,019 |
 | H-K1b (B6 contro B1) | **non interpretabile** (p = 1 in Holm) | 0,0001 grezzo | Δr̄ da −0,08 a −0,20, ma B6 copre da 0,072 a 0,083 di T\* in meno di B1 (soglia −0,02) |
 | H-K1d (J, B6 contro B5) | non passa | 1 | J(B6) − J(B5) = +0,13 (G1) e +0,22 (G2): B6 ha più invidia giustificata, non meno |
 | H-K2 (diversità contro B3-R) | non passa | 1 | ΔD̃cat da −0,045 a −0,002 (serviva > +0,10). La condizione sul rango invece regge: Δr̄ ≈ −0,25 |
