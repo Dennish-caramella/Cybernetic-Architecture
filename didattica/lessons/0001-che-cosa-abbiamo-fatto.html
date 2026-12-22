@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Che cosa abbiamo fatto</title><link rel="stylesheet" href="../assets/stile.css"></head><body><main>
+<h1>Che cosa abbiamo fatto finora</h1>
+<p class="intro">Lezione 1, circa dieci minuti. Alla fine saprai raccontare il lavoro senza sigle e dire che cosa dimostra e che cosa no.</p>
+
+<h2>La domanda</h2>
+<p>A Milano molte famiglie non riescono a pagare un affitto di mercato. Immagina che alcuni lotti diventino case a costo contenuto. <strong>Chi decide quale famiglia va in quale lotto?</strong> Può deciderlo un ufficio, il caso, un computer, oppure le famiglie stesse.</p>
+<p>La tua proposta è una via di mezzo: il sistema suggerisce alcuni lotti e spiega perché, la famiglia sceglie, e una regola pubblica risolve i conflitti. Abbiamo costruito una Milano simulata per confrontarla con le alternative.</p>
+
+<h2>1. Costruire la città di prova</h2>
+<ul>
+<li><strong>I lotti.</strong> Dal piano urbanistico di Milano abbiamo ricavato 345 lotti usabili: 215 edificabili e 130 da riusare.</li>
+<li><strong>Le famiglie.</strong> Abbiamo generato al computer 343.108 nuclei che cercano casa, partendo da statistiche pubbliche. Non sono persone reali. I redditi non hanno superato la verifica: è uno dei limiti principali.</li>
+<li><strong>I costi.</strong> Abbiamo stimato quanto deve costare l'affitto perché una cooperativa vada in pari. Anche con il terreno gratis, una casa nuova richiede circa 130 € al metro quadro all'anno. Il tetto di riferimento del Piano Casa è 90.</li>
+</ul>
+<p>Le famiglie che ci interessano di più sono quelle per cui l'affitto di mercato supera il 30% del reddito, più una parte degli studenti fuori sede. Le chiameremo <strong>famiglie bersaglio</strong>; nei documenti hanno il simbolo T*.</p>
+
+<h2>2. Studiare i lotti prima di assegnarli</h2>
+<ul>
+<li><strong>Quali sono i lotti migliori?</strong> Dipende da quanto pesi verde, servizi e distanze, ma tre lotti restano quasi sempre in alto: due ad Affori e uno a Maciachini–Maggiolina.</li>
+<li><strong>Quanto sono lontani dalla vita quotidiana?</strong> Abbiamo calcolato i tempi con mezzi e strade reali. Per una famiglia con figli il valore tipico è circa 25 minuti. Una verifica automatica non è passata e quella a mano, tua, è ancora da fare.</li>
+<li><strong>Chi può permetterseli?</strong> Con terreno gratis e casa nuova, circa il 28% delle famiglie bersaglio non studentesche. Con il recupero di edifici esistenti, circa il 44%.</li>
+</ul>
+
+<h2>3. Scrivere le regole prima di giocare</h2>
+<p>Prima di vedere i risultati abbiamo scritto ipotesi, misure e soglie. Si chiama <a href="https://www.cos.io/initiatives/prereg">pre-registrazione</a>. Serve a non cambiare le regole dopo aver visto chi vince, come fissare la porta prima di tirare.</p>
+
+<h2>4. Mettere in gara sette modi di assegnare</h2>
+<p>In ogni prova ci sono 40 lotti, 8.000 famiglie e circa 824 case. Nelle situazioni principali l'abbiamo ripetuta 500 volte.</p>
+<div class="scorri"><table>
+<tr><th>Metodo</th><th>Chi decide</th></tr>
+<tr><td>B0 Lotteria</td><td>Il caso.</td></tr>
+<tr><td>B1 Graduatoria</td><td>Un punteggio di bisogno. Chi è più in alto sceglie prima.</td></tr>
+<tr><td>B2 Pianificatore</td><td>Un calcolo centrale che massimizza un punteggio totale.</td></tr>
+<tr><td>B3 Gruppi simili</td><td>Gruppi di famiglie con preferenze simili scelgono insieme.</td></tr>
+<tr><td>B4 Consenso</td><td>Chi è già dentro può dire no a chi arriva.</td></tr>
+<tr><td>B5 Scelta libera</td><td>Le famiglie ordinano i lotti e una regola pubblica risolve i conflitti.</td></tr>
+<tr><td><strong>B6 La tua proposta</strong></td><td>Come B5, ma il sistema suggerisce cinque lotti e impara dalle risposte.</td></tr>
+</table></div>
+<p>La regola di B5 e B6 si chiama <a href="https://www.nobelprize.org/prizes/economic-sciences/2012/popular-information/">accettazione differita</a>. Ogni famiglia chiede il lotto preferito; il lotto tiene, in via provvisoria, chi ha la priorità; chi resta fuori chiede il lotto successivo.</p>
+
+<h2>5. Guardare i risultati</h2>
+<p>La misura principale è questa: nella classifica personale di ogni famiglia bersaglio, <strong>in che posizione sta il lotto ricevuto?</strong> 1 è il preferito, 40 il peggiore. Barra più corta, risultato migliore. Prova i due pulsanti.</p>
+<div id="grafico"></div>
+<p class="nota">Posizione media nella situazione principale più informativa (G2 base), ricavata da <code>riepilogo.csv</code>. B3 e B4 sono nella versione con posti riservati. Nella seconda vista chi resta senza casa conta come 41ª posizione.</p>
+<p><strong>Che cosa si vede.</strong> Fra chi ottiene casa, la tua proposta dà il lotto più gradito. Se conti anche chi resta fuori, le differenze quasi spariscono e la graduatoria passa davanti, perché dà casa a più famiglie bersaglio: circa 688, contro 399 della tua proposta e 70 del pianificatore. In ogni caso circa nove famiglie bersaglio su dieci restano senza: <strong>nessun metodo crea case che non ci sono</strong>.</p>
+
+<h2>6. Farsi controllare</h2>
+<p>Un revisore automatico separato, cioè un altro agente di IA e non una persona, ha ricalcolato due dei risultati e ha dato il verdetto «accettato con riserve». Ecco che cosa resta in piedi.</p>
+<div class="scorri"><table>
+<tr><th>Puoi dire</th><th>Non puoi dire</th></tr>
+<tr><td>Nella simulazione, la proposta batte il pianificatore che avevamo definito.</td><td>Scegliere dal basso è sempre meglio che decidere dall'alto. Quel pianificatore serviva pochissime famiglie bersaglio.</td></tr>
+<tr><td>Rispetto alla scelta libera, il vantaggio dei suggerimenti è piccolo e dipende dalle condizioni.</td><td>I suggerimenti personalizzati fanno la differenza. Con pesi uguali per tutti il risultato è quasi identico.</td></tr>
+<tr><td>La proposta non ha mostrato i vantaggi previsti su diversità, invidia giustificata e selezione dei redditi.</td><td>La proposta è migliore sotto ogni aspetto.</td></tr>
+</table></div>
+<p>«Invidia giustificata» vuol dire che una famiglia vede un lotto che preferiva dato a qualcuno con meno priorità di lei.</p>
+
+<h2>A che punto siamo</h2>
+<p>Il confronto è chiuso. Abbiamo preparato una seconda gara contro un pianificatore che serve solo le famiglie bersaglio, ma è ferma: il cambio di macchina ha cancellato i dati grezzi, che vanno recuperati. Regole, codice e risultati finali sono salvi.</p>
+
+<h2>Prova a ricordare</h2>
+<p>Rispondi senza tornare su.</p>
+<fieldset class="quiz" data-giusta="2" data-spiega="Fissare prima le soglie impedisce di adattarle, anche senza volerlo, al risultato che si spera."><legend>Perché abbiamo scritto le regole prima di eseguire?</legend><div class="comandi"><button type="button">Per rendere più veloci i calcoli</button><button type="button">Per avere più famiglie nel campione</button><button type="button">Per non adattarle ai risultati ottenuti</button></div><p class="esito" aria-live="polite"></p></fieldset>
+<fieldset class="quiz" data-giusta="0" data-spiega="Assegnava una casa a circa 70 famiglie bersaglio per prova, contro le 399 della proposta. Batterlo dimostra poco."><legend>Perché vincere contro il pianificatore dimostra poco?</legend><div class="comandi"><button type="button">Serviva pochissime famiglie del gruppo bersaglio</button><button type="button">Usava un numero diverso di lotti</button><button type="button">Era stato eseguito una volta sola</button></div><p class="esito" aria-live="polite"></p></fieldset>
+<fieldset class="quiz" data-giusta="1" data-spiega="La graduatoria dà casa a più famiglie bersaglio, quindi meno di loro pesano come escluse. È una lettura descrittiva: il test formale fra i due è risultato non interpretabile."><legend>Contando gli esclusi, quale metodo risulta primo?</legend><div class="comandi"><button type="button">La proposta con i suggerimenti</button><button type="button">La graduatoria basata sul bisogno</button><button type="button">La lotteria basata sul caso</button></div><p class="esito" aria-live="polite"></p></fieldset>
+
+<h2>Per continuare</h2>
+<p>La lettura da fare adesso è la sezione 5 di <code>esperimenti/confronto/REPORT.md</code>: è la fonte dei risultati. Per il metodo, leggi la pagina del <a href="https://www.nobelprize.org/prizes/economic-sciences/2012/popular-information/">Nobel 2012</a>.</p>
+<p>Poi scrivimi in chat, con parole tue e in cinque righe, che cosa abbiamo dimostrato: ti dico dove tiene e dove un relatore attaccherebbe. Se qualcosa non è chiaro, chiedi pure.</p>
+<p class="nota">Fonti dei numeri: report di Base L v7, Base P v4, Base E v2, A1, A2, A3 e del confronto, più la pre-registrazione congiunta (§2.4, §5). Questa lezione è un aiuto allo studio, non una fonte da citare.</p>
+</main><script src="../assets/quiz.js"></script><script src="../assets/barre.js"></script>
+<script>
+// posizione = 1 + r̄·39 (assegnati); 1 + r̄_esclusi·40 (con gli esclusi al posto 41). Cella G2_base.
+barre(document.getElementById("grafico"), {max: 41, viste: {
+ "Solo chi ottiene casa": [["B6 La tua proposta",13.6,1],["B4 Consenso",14.4],["B5 Scelta libera",16.3],["B1 Graduatoria",16.9],["B2 Pianificatore",23.6],["B3 Gruppi simili",23.9],["B0 Lotteria",25.0]],
+ "Contando chi resta fuori": [["B1 Graduatoria",36.9],["B6 La tua proposta",38.3,1],["B5 Scelta libera",38.4],["B3 Gruppi simili",39.1],["B0 Lotteria",39.3],["B4 Consenso",39.7],["B2 Pianificatore",40.7]]}});
+</script></body></html>

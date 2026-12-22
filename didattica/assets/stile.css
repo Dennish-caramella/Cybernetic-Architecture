@@ -1,0 +1,19 @@
+:root{--bg:#fbfaf7;--ink:#1f1e1b;--muted:#625f58;--line:#dcd8ce;--accent:#1f5fa8;--bar:#a9a69d;--ok:#1d6b3a;--no:#a3341f;--card:#f2efe7}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#1a1a18;--ink:#eceae4;--muted:#aaa69c;--line:#3b3a35;--accent:#7db2ec;--bar:#6d6b64;--ok:#7cc796;--no:#f09a84;--card:#252420}}
+:root[data-theme=dark]{--bg:#1a1a18;--ink:#eceae4;--muted:#aaa69c;--line:#3b3a35;--accent:#7db2ec;--bar:#6d6b64;--ok:#7cc796;--no:#f09a84;--card:#252420}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.6 Georgia,"Times New Roman",serif}
+main{max-width:42rem;margin:0 auto;padding:40px 16px 64px}
+h1{font-size:2rem;line-height:1.2;margin:0 0 12px;text-wrap:balance}h2{font-size:1.3rem;line-height:1.3;margin:44px 0 8px}
+p,ul,ol{margin:0 0 14px}li{margin-bottom:6px}a{color:var(--accent)}.intro{color:var(--muted)}
+.scorri{overflow-x:auto;margin:0 0 14px}table{border-collapse:collapse;width:100%;font-size:.9rem;line-height:1.4}
+th,td{text-align:left;vertical-align:top;padding:8px 12px 8px 0;border-bottom:1px solid var(--line)}
+button{font:inherit;font-size:.92rem;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:6px;padding:9px 12px;cursor:pointer;text-align:left}
+button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}button[aria-pressed=true]{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+.nota{font-size:.85rem;color:var(--muted)}
+.comandi{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}
+.riga{display:grid;grid-template-columns:9.5rem 1fr;gap:10px;align-items:center;font-size:.88rem;line-height:1.25;padding:4px 0}
+.riga>div{display:flex;align-items:center;gap:8px}.riga i{display:block;height:14px;border-radius:0 4px 4px 0;background:var(--bar);transition:width .3s}.riga.evid i{background:var(--accent)}.riga.evid span{font-weight:bold}.riga b{font-weight:normal;font-variant-numeric:tabular-nums}
+fieldset{border:0;border-top:1px solid var(--line);margin:0;padding:16px 0}legend{float:left;width:100%;font-weight:bold;margin-bottom:10px}fieldset .comandi{clear:both;flex-direction:column}
+.esito:empty{display:none}.esito.si b{color:var(--ok)}.esito.non b{color:var(--no)}
+@media (prefers-reduced-motion:reduce){.riga i{transition:none}}
+@media print{button{border:0;padding:0}}

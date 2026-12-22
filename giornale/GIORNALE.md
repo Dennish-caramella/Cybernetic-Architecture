@@ -4,6 +4,7 @@ Una riga per giorno, dal più recente. Le date vengono dal registro storico e da
 
 | Giorno | Cosa è stato fatto | Dove |
 |---|---|---|
+| 2026-12-22 | Lezione 1 per Dennis: il percorso fatto finora in linguaggio comune, con grafico e domande. Rilevato: contando gli esclusi la graduatoria B1 ha il rango migliore (G2_base 0,896 contro 0,932 di B6), lettura descrittiva | `didattica/` |
 | 2026-12-12 | Dennis sceglie (b): bozza della pre-registrazione esplorativa E (B6 contro B2 mirato a T\*, disegno 2×2 + B2-TI); bracci B2-T/B2-TI/B6-T in `E_B2_forte/bracci.py` (B2-T 3/3 test sull'istanza d'esempio, B6-T non testato: veri finti non rigenerabili). Container nuovo: persi Base P, cache di A2, istanze, veri, sigilli locali; `dati.comune.milano.it` 403 dal cloud (firewall del sito) | `prereg/01_esplorativa_B2_forte.md`, `E_B2_forte/` |
 | 2026-12-09 | Metriche ricalcolate per DD1a; chiave aperta, `valuta decidi`; revisione indipendente §7: accettato con riserve; correzioni C1–C5, M1–M4 applicate (nessuna decisione cambia; H-K1a regge per regola ma con gli esclusi è al bordo della soglia e l'intersezione con B2 è ~9 nuclei). Deviazione: filtro aggiunto a `fase_decidi` dopo le metriche cieche (fdbb3fa), registrata | `esperimenti/confronto/REPORT.md`, `risultati_decisi.md` |
 | 2026-12-07/08 | A1 secondo tempo con revisione e correzioni; veri costruiti con S dal coordinatore (MANIFEST registrato prima dell'uso); 92 celle di istanze vere verificate (ripartenze dopo riavvii, un componente troncato rigenerato identico); conto dagli hash; avvio delle campagne sigillate B0–B6 | `esperimenti/preparatore/`, `confronto/campagna.py` |
@@ -30,4 +31,4 @@ Una riga per giorno, dal più recente. Le date vengono dal registro storico e da
 | 2026-10-10 | Rilettura integrale delle schede 01–24; second brain v1/v2; audit | `secondo_cervello/mappe/`, `secondo_cervello/fonti/AUDIT_CARTELLA_2026-10-10.md` |
 | 2026-10-07 | Gioco "regole comuni" (data del file, non accertata altrimenti) | `prove/archivio/2026-10-07_gioco/` |
 
-Ultimo aggiornamento del giornale: 2026-12-12.
+Ultimo aggiornamento del giornale: 2026-12-22.
